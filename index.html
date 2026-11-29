@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmos — NASA Deep Space Ambient Canvas</title>
+  <!-- Tailwind CSS for clean, modern minimal UI controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp telemetry & metadata typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Reset & Full-Viewport Lockdown */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #03040a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Multi-layered Procedural Nebula Fallback (Always active underneath for seamless offline/loading grace) */
+    #procedural-backdrop {
+      position: fixed;
+      inset: -10%;
+      width: 120%;
+      height: 120%;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 25% 30%, rgba(56, 189, 248, 0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 75% 70%, rgba(168, 85, 247, 0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(244, 63, 94, 0.10) 0%, transparent 65%),
+        radial-gradient(circle at 50% 50%, #090d1e 0%, #020308 100%);
+      animation: nebulaDrift 45s ease-in-out infinite alternate;
+    }
+
+    @keyframes nebulaDrift {
+      0% {
+        transform: scale(1) translate(0%, 0%) rotate(0deg);
+      }
+      50% {
+        transform: scale(1.06) translate(-1.5%, 1%) rotate(1deg);
+      }
+      100% {
+        transform: scale(1.03) translate(1.5%, -1.5%) rotate(-1deg);
+      }
+    }
+
+    /* NASA Image Crossfade & Ken Burns Layers */
+    .nasa-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 3.2s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    .nasa-layer.active {
+      opacity: 0.92;
+    }
+
+    .nasa-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: contrast(1.06) saturate(1.12) brightness(0.88);
+      will-change: transform;
+    }
+
+    /* Distinct Ken Burns motion profiles for organic depth */
+    .kb-zoom-in img {
+      animation: kbZoomIn 36s ease-in-out infinite alternate;
+    }
+    .kb-zoom-out img {
+      animation: kbZoomOut 38s ease-in-out infinite alternate;
+    }
+    .kb-pan-right img {
+      animation: kbPanRight 40s ease-in-out infinite alternate;
+    }
+    .kb-pan-left img {
+      animation: kbPanLeft 35s ease-in-out infinite alternate;
+    }
+
+    @keyframes kbZoomIn {
+      0% { transform: scale(1.02) translate(0%, 0%); }
+      100% { transform: scale(1.16) translate(-1.8%, -1.2%); }
+    }
+
+    @keyframes kbZoomOut {
+      0% { transform: scale(1.16) translate(1.5%, 1%); }
+      100% { transform: scale(1.02) translate(-1%, -0.8%); }
+    }
+
+    @keyframes kbPanRight {
+      0% { transform: scale(1.12) translate(-2.2%, -0.8%); }
+      100% { transform: scale(1.14) translate(2.2%, 1.2%); }
+    }
+
+    @keyframes kbPanLeft {
+      0% { transform: scale(1.13) translate(2%, 1.2%); }
+      100% { transform: scale(1.10) translate(-2%, -1%); }
+    }
+
+    /* Atmospheric Vignette & Deep Space Depth Gradient */
+    #cosmic-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 42%, rgba(2, 3, 10, 0.68) 100%),
+        linear-gradient(to top, rgba(2, 3, 10, 0.72) 0%, transparent 25%);
+    }
+
+    /* Interactive Starfield, Dust & Meteor Canvas */
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Subtle Glassmorphic Minimal HUD */
+    .glass-panel {
+      background: rgba(10, 14, 28, 0.52);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Custom subtle transition for HUD collapse */
+    #hud-drawer {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+    }
+    #hud-drawer.hud-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layer 0: Procedural Nebula Fallback (Always visible underneath) -->
+  <div id="procedural-backdrop" aria-hidden="true"></div>
+
+  <!-- Layer 1: Dual Buffer NASA Deep-Space Imagery Crossfade Containers -->
+  <div id="nasa-layer-a" class="nasa-layer kb-zoom-in" aria-hidden="true">
+    <img id="nasa-img-a" alt="NASA Deep Space Imagery" crossorigin="anonymous" />
+  </div>
+  <div id="nasa-layer-b" class="nasa-layer kb-zoom-out" aria-hidden="true">
+    <img id="nasa-img-b" alt="NASA Deep Space Imagery" crossorigin="anonymous" />
+  </div>
+
+  <!-- Layer 2: Cinematic Vignette Overlay -->
+  <div id="cosmic-vignette" aria-hidden="true"></div>
+
+  <!-- Layer 3: Interactive HTML5 Starfield, Parallax Dust & Shooting Stars -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- Foreground: Completely empty canvas except for a ultra-minimal corner toggle & collapsible telemetry HUD -->
+  <main class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-end items-end p-4 sm:p-6">
+
+    <!-- Collapsible Scene & Telemetry Drawer (Hidden by default so canvas stays pure & empty) -->
+    <aside id="hud-drawer" class="hud-hidden pointer-events-auto glass-panel rounded-2xl p-4 mb-3 w-full max-w-xs sm:max-w-sm text-slate-100">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="status-dot" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <span class="text-[11px] uppercase tracking-widest text-sky-300/90 font-medium">NASA Deep Space Archive</span>
+          </div>
+          <h1 id="scene-title" class="text-sm sm:text-base font-semibold text-white mt-1 leading-snug">
+            Carina Nebula — Cosmic Cliffs
+          </h1>
+        </div>
+      </div>
+
+      <p id="scene-subtitle" class="text-xs text-slate-300/80 leading-relaxed mb-3">
+        NGC 3324 • James Webb Space Telescope (NIRCam)
+      </p>
+
+      <!-- Scene Selector & Playback Controls -->
+      <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev" title="Previous NASA Scene" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200" aria-label="Previous Scene">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button id="btn-autoplay" title="Toggle Auto-Cycle" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs font-medium text-slate-200 flex items-center gap-1.5">
+            <span id="autoplay-icon">❚❚</span>
+            <span id="autoplay-label">Auto</span>
+          </button>
+          <button id="btn-next" title="Next NASA Scene" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200" aria-label="Next Scene">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Visual Effects Toggles -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-meteor" title="Trigger Shooting Star" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs text-slate-300">
+            ✦ Meteor
+          </button>
+          <button id="btn-stars" title="Toggle Starfield Overlay" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 hover:bg-sky-500/30 active:scale-95 transition text-xs text-sky-200">
+            Stars: On
+          </button>
+        </div>
+      </div>
+
+      <!-- Scene Dots Indicator -->
+      <div id="scene-dots" class="flex items-center justify-center gap-1.5 mt-3"></div>
+    </aside>
+
+    <!-- Ultra-minimal Corner Toggle Button -->
+    <button
+      id="btn-hud-toggle"
+      title="Toggle Cosmos Controls & NASA Credits"
+      aria-label="Toggle Cosmos Controls"
+      class="pointer-events-auto group flex items-center gap-2 px-3 py-2 rounded-full glass-panel hover:bg-white/10 active:scale-95 transition-all opacity-45 hover:opacity-100 focus:opacity-100"
+    >
+      <svg class="w-4 h-4 text-sky-300 group-hover:rotate-45 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+      </svg>
+      <span class="text-[11px] font-medium tracking-wider uppercase text-slate-200 pr-0.5">Cosmos</span>
+    </button>
+
+  </main>
+
+  <script>
+    /**
+     * Curated Public-Domain NASA Deep Space Imagery Collection
+     * Sourced directly from NASA's Image & Video Library (images-assets.nasa.gov)
+     * with reliable high-resolution endpoints and procedural fallback palettes.
+     */
+    const NASA_SCENES = [
+      {
+        title: "Carina Nebula — Cosmic Cliffs",
+        subtitle: "NGC 3324 • James Webb Space Telescope (NIRCam)",
+        url: "https://images-assets.nasa.gov/image/PIA25433/PIA25433~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA25433/PIA25433~medium.jpg",
+        motionClass: "kb-zoom-in",
+        accentColor: "rgba(251, 146, 60, 0.22)"
+      },
+      {
+        title: "Pillars of Creation",
+        subtitle: "Eagle Nebula (M16) • James Webb Space Telescope",
+        url: "https://images-assets.nasa.gov/image/PIA25434/PIA25434~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA25434/PIA25434~medium.jpg",
+        motionClass: "kb-pan-right",
+        accentColor: "rgba(56, 189, 248, 0.22)"
+      },
+      {
+        title: "Orion Nebula — Stellar Nursery",
+        subtitle: "Messier 42 • Hubble Space Telescope Mosaic",
+        url: "https://images-assets.nasa.gov/image/PIA08653/PIA08653~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA08653/PIA08653~medium.jpg",
+        motionClass: "kb-zoom-out",
+        accentColor: "rgba(244, 63, 94, 0.20)"
+      },
+      {
+        title: "Whirlpool Galaxy & Companion",
+        subtitle: "Messier 51 (NGC 5194) • Hubble Space Telescope",
+        url: "https://images-assets.nasa.gov/image/PIA15416/PIA15416~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA15416/PIA15416~medium.jpg",
+        motionClass: "kb-pan-left",
+        accentColor: "rgba(168, 85, 247, 0.22)"
+      },
+      {
+        title: "Andromeda Galaxy — Neighbors in Space",
+        subtitle: "Messier 31 • NASA GALEX & Spitzer Space Telescopes",
+        url: "https://images-assets.nasa.gov/image/PIA15417/PIA15417~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA15417/PIA15417~medium.jpg",
+        motionClass: "kb-zoom-in",
+        accentColor: "rgba(99, 102, 241, 0.24)"
+      },
+      {
+        title: "Sombrero Galaxy",
+        subtitle: "Messier 104 • Hubble & Spitzer Composite",
+        url: "https://images-assets.nasa.gov/image/PIA04215/PIA04215~orig.jpg",
+        fallbackUrl: "https://images-assets.nasa.gov/image/PIA04215/PIA04215~medium.jpg",
+        motionClass: "kb-pan-right",
+        accentColor: "rgba(234, 179, 8, 0.20)"
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const state = {
+      currentIndex: 0,
+      activeBuffer: 'a', // 'a' or 'b' for smooth double-buffered crossfades
+      autoPlay: true,
+      autoPlayIntervalMs: 22000,
+      autoPlayTimer: null,
+      starsEnabled: true,
+      hudVisible: false,
+      mouse: { x: 0, y: 0, targetX: 0, targetY: 0 }
+    };
+
+    // DOM Elements
+    const layerA = document.getElementById('nasa-layer-a');
+    const layerB = document.getElementById('nasa-layer-b');
+    const imgA = document.getElementById('nasa-img-a');
+    const imgB = document.getElementById('nasa-img-b');
+    const proceduralBackdrop = document.getElementById('procedural-backdrop');
+    const sceneTitleEl = document.getElementById('scene-title');
+    const sceneSubtitleEl = document.getElementById('scene-subtitle');
+    const sceneDotsEl = document.getElementById('scene-dots');
+    const statusDotEl = document.getElementById('status-dot');
+    const hudDrawer = document.getElementById('hud-drawer');
+    const btnHudToggle = document.getElementById('btn-hud-toggle');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnAutoplay = document.getElementById('btn-autoplay');
+    const autoplayIcon = document.getElementById('autoplay-icon');
+    const autoplayLabel = document.getElementById('autoplay-label');
+    const btnMeteor = document.getElementById('btn-meteor');
+    const btnStars = document.getElementById('btn-stars');
+
+    /**
+     * Preload and transition to a NASA deep-space scene with double buffering
+     * and multi-tier fallback (orig -> medium -> procedural nebula).
+     */
+    function loadScene(index) {
+      const normalizedIndex = (index + NASA_SCENES.length) % NASA_SCENES.length;
+      state.currentIndex = normalizedIndex;
+      const scene = NASA_SCENES[normalizedIndex];
+
+      // Update UI metadata immediately
+      sceneTitleEl.textContent = scene.title;
+      sceneSubtitleEl.textContent = scene.subtitle;
+      updateDots();
+
+      // Determine target inactive buffer
+      const incomingLayer = state.activeBuffer === 'a' ? layerB : layerA;
+      const incomingImg = state.activeBuffer === 'a' ? imgB : imgA;
+      const outgoingLayer = state.activeBuffer === 'a' ? layerA : layerB;
+
+      // Apply Ken Burns animation class
+      incomingLayer.className = `nasa-layer ${scene.motionClass}`;
+
+      // Tint procedural backdrop subtly to harmonize with current scene
+      proceduralBackdrop.style.background = `
+        radial-gradient(ellipse at 25% 30%, ${scene.accentColor} 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 70%, rgba(168, 85, 247, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, #090d1e 0%, #020308 100%)
+      `;
+
+      // Helper to perform the crossfade once image is ready
+      const revealIncoming = () => {
+        statusDotEl.className = "inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        incomingLayer.classList.add('active');
+        outgoingLayer.classList.remove('active');
+        state.activeBuffer = state.activeBuffer === 'a' ? 'b' : 'a';
+      };
+
+      // Preload image cleanly before revealing
+      const loader = new Image();
+      loader.crossOrigin = "anonymous";
+
+      loader.onload = () => {
+        incomingImg.src = loader.src;
+        requestAnimationFrame(() => revealIncoming());
+      };
+
+      loader.onerror = () => {
+        // Fallback 1: Try medium resolution NASA asset
+        const fallbackLoader = new Image();
+        fallbackLoader.crossOrigin = "anonymous";
+        fallbackLoader.onload = () => {
+          incomingImg.src = fallbackLoader.src;
+          requestAnimationFrame(() => revealIncoming());
+        };
+        fallbackLoader.onerror = () => {
+          // Fallback 2: Pure procedural nebula + starfield mode (never broken)
+          statusDotEl.className = "inline-block w-2 h-2 rounded-full bg-amber-400";
+          outgoingLayer.classList.remove('active');
+        };
+        fallbackLoader.src = scene.fallbackUrl;
+      };
+
+      statusDotEl.className = "inline-block w-2 h-2 rounded-full bg-sky-400 animate-ping";
+      loader.src = scene.url;
+
+      // Preload next scene silently in background for seamless future transition
+      const nextScene = NASA_SCENES[(normalizedIndex + 1) % NASA_SCENES.length];
+      const prefetcher = new Image();
+      prefetcher.src = nextScene.fallbackUrl;
+    }
+
+    /**
+     * Render interactive pagination dots inside the minimal HUD
+     */
+    function updateDots() {
+      sceneDotsEl.innerHTML = '';
+      NASA_SCENES.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.ariaLabel = `Switch to scene ${idx + 1}`;
+        dot.className = idx === state.currentIndex
+          ? 'w-5 h-1.5 rounded-full bg-sky-400 transition-all duration-300'
+          : 'w-1.5 h-1.5 rounded-full bg-white/25 hover:bg-white/50 transition-all duration-300';
+        dot.addEventListener('click', () => {
+          loadScene(idx);
+          resetAutoPlayTimer();
+        });
+        sceneDotsEl.appendChild(dot);
+      });
+    }
+
+    /**
+     * Autoplay Cycle Management
+     */
+    function startAutoPlayTimer() {
+      stopAutoPlayTimer();
+      if (!state.autoPlay) return;
+      state.autoPlayTimer = setInterval(() => {
+        loadScene(state.currentIndex + 1);
+      }, state.autoPlayIntervalMs);
+    }
+
+    function stopAutoPlayTimer() {
+      if (state.autoPlayTimer) {
+        clearInterval(state.autoPlayTimer);
+        state.autoPlayTimer = null;
+      }
+    }
+
+    function resetAutoPlayTimer() {
+      if (state.autoPlay) {
+        startAutoPlayTimer();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * Interactive HTML5 Canvas Cosmic Particle Engine
+     * Renders multi-depth twinkling stars, cosmic dust motes, mouse parallax,
+     * and sporadic shooting stars/meteors.
+     * =========================================================================
+     */
+    const canvas = document.getElementById('starfield-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars = [];
+    let dustMotes = [];
+    let meteors = [];
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initParticles();
+    }
+
+    function initParticles() {
+      const area = width * height;
+      const starCount = Math.min(Math.floor(area / 4500), 360);
+      const dustCount = Math.min(Math.floor(area / 28000), 55);
+
+      const starTints = [
+        '255, 255, 255',   // Pure white
+        '202, 228, 255',   // Blue-white O/B star
+        '255, 237, 213',   // Warm K-type star
+        '186, 230, 253',   // Ice cyan
+        '233, 213, 255'    // Soft violet
+      ];
+
+      stars = Array.from({ length: starCount }, () => {
+        const depth = Math.random(); // 0 (far) to 1 (near)
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: 0.4 + depth * 1.45,
+          depth,
+          baseAlpha: 0.25 + depth * 0.65,
+          twinkleSpeed: 0.008 + Math.random() * 0.025,
+          twinklePhase: Math.random() * Math.PI * 2,
+          driftX: (Math.random() - 0.5) * 0.04 * (depth + 0.2),
+          driftY: -0.015 - depth * 0.035,
+          color: starTints[Math.floor(Math.random() * starTints.length)],
+          hasSpike: depth > 0.88 && Math.random() > 0.55
+        };
+      });
+
+      dustMotes = Array.from({ length: dustCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 1.5 + Math.random() * 3.5,
+        alpha: 0.04 + Math.random() * 0.09,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -0.04 - Math.random() * 0.1,
+        hue: Math.random() > 0.5 ? '125, 211, 252' : '216, 180, 254'
+      }));
+    }
+
+    function spawnMeteor() {
+      const startX = Math.random() * width * 0.85 + width * 0.1;
+      const startY = Math.random() * height * 0.45;
+      const angle = (Math.PI / 5) + (Math.random() * 0.25); // Diagonal trajectory
+      const speed = 11 + Math.random() * 9;
+
+      meteors.push({
+        x: startX,
+        y: startY,
+        vx: -Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 90 + Math.random() * 110,
+        alpha: 1,
+        decay: 0.014 + Math.random() * 0.01
+      });
+    }
+
+    function renderLoop(timestamp) {
+      ctx.clearRect(0, 0, width, height);
+
+      if (state.starsEnabled) {
+        // Smooth mouse parallax interpolation
+        state.mouse.x += (state.mouse.targetX - state.mouse.x) * 0.04;
+        state.mouse.y += (state.mouse.targetY - state.mouse.y) * 0.04;
+
+        // 1. Render Soft Cosmic Dust Motes
+        for (let i = 0; i < dustMotes.length; i++) {
+          const d = dustMotes[i];
+          d.x += d.vx;
+          d.y += d.vy;
+
+          if (d.x < -10) d.x = width + 10;
+          if (d.x > width + 10) d.x = -10;
+          if (d.y < -10) d.y = height + 10;
+
+          const grad = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.radius * 2.5);
+          grad.addColorStop(0, `rgba(${d.hue}, ${d.alpha})`);
+          grad.addColorStop(1, `rgba(${d.hue}, 0)`);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.radius * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Render Multi-depth Twinkling Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.x += s.driftX;
+          s.y += s.driftY;
+          s.twinklePhase += s.twinkleSpeed;
+
+          // Wrap around screen edges seamlessly
+          if (s.x < 0) s.x += width;
+          if (s.x > width) s.x -= width;
+          if (s.y < 0) s.y += height;
+          if (s.y > height) s.y -= height;
+
+          const parallaxX = state.mouse.x * (s.depth * 24);
+          const parallaxY = state.mouse.y * (s.depth * 24);
+          const drawX = s.x + parallaxX;
+          const drawY = s.y + parallaxY;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(s.twinklePhase);
+          const alpha = Math.max(0.08, Math.min(1, s.baseAlpha * twinkle));
+
+          ctx.fillStyle = `rgba(${s.color}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle diffraction cross-spike on brightest foreground stars
+          if (s.hasSpike && alpha > 0.6) {
+            ctx.strokeStyle = `rgba(${s.color}, ${alpha * 0.45})`;
+            ctx.lineWidth = 0.6;
+            const spikeLen = s.radius * 3.6;
+            ctx.beginPath();
+            ctx.moveTo(drawX - spikeLen, drawY);
+            ctx.lineTo(drawX + spikeLen, drawY);
+            ctx.moveTo(drawX, drawY - spikeLen);
+            ctx.lineTo(drawX, drawY + spikeLen);
+            ctx.stroke();
+          }
+        }
+
+        // 3. Occasional Natural Shooting Stars
+        if (Math.random() < 0.0028 && meteors.length < 2) {
+          spawnMeteor();
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.alpha -= m.decay;
+
+          if (m.alpha <= 0 || m.x < -200 || m.y > height + 200) {
+            meteors.splice(i, 1);
+            continue;
+          }
+
+          const norm = Math.hypot(m.vx, m.vy);
+          const tailX = m.x - (m.vx / norm) * m.length;
+          const tailY = m.y - (m.vy / norm) * m.length;
+
+          const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
+          grad.addColorStop(0.3, `rgba(186, 230, 253, ${m.alpha * 0.55})`);
+          grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /**
+     * Event Listeners & Interactive Controls
+     */
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('mousemove', (e) => {
+      state.mouse.targetX = (e.clientX / width - 0.5) * 2;
+      state.mouse.targetY = (e.clientY / height - 0.5) * 2;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length > 0) {
+        state.mouse.targetX = (e.touches[0].clientX / width - 0.5) * 2;
+        state.mouse.targetY = (e.touches[0].clientY / height - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    // Toggle minimal HUD Drawer
+    btnHudToggle.addEventListener('click', () => {
+      state.hudVisible = !state.hudVisible;
+      hudDrawer.classList.toggle('hud-hidden', !state.hudVisible);
+      btnHudToggle.classList.toggle('opacity-100', state.hudVisible);
+      btnHudToggle.classList.toggle('opacity-45', !state.hudVisible);
+    });
+
+    // Previous / Next NASA Scenes
+    btnPrev.addEventListener('click', () => {
+      loadScene(state.currentIndex - 1);
+      resetAutoPlayTimer();
+    });
+
+    btnNext.addEventListener('click', () => {
+      loadScene(state.currentIndex + 1);
+      resetAutoPlayTimer();
+    });
+
+    // Toggle Auto-Cycling
+    btnAutoplay.addEventListener('click', () => {
+      state.autoPlay = !state.autoPlay;
+      autoplayIcon.textContent = state.autoPlay ? '❚❚' : '▶';
+      autoplayLabel.textContent = state.autoPlay ? 'Auto' : 'Paused';
+      if (state.autoPlay) {
+        startAutoPlayTimer();
+      } else {
+        stopAutoPlayTimer();
+      }
+    });
+
+    // Trigger Shooting Star manually
+    btnMeteor.addEventListener('click', () => {
+      spawnMeteor();
+    });
+
+    // Toggle Starfield Overlay
+    btnStars.addEventListener('click', () => {
+      state.starsEnabled = !state.starsEnabled;
+      btnStars.textContent = state.starsEnabled ? 'Stars: On' : 'Stars: Off';
+      btnStars.className = state.starsEnabled
+        ? 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 hover:bg-sky-500/30 active:scale-95 transition text-xs text-sky-200'
+        : 'px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/15 active:scale-95 transition text-xs text-slate-400';
+    });
+
+    // Keyboard Shortcuts (Arrow keys for scenes, Space for meteor, 'H' for HUD)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        loadScene(state.currentIndex + 1);
+        resetAutoPlayTimer();
+      } else if (e.key === 'ArrowLeft') {
+        loadScene(state.currentIndex - 1);
+        resetAutoPlayTimer();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        spawnMeteor();
+      } else if (e.key.toLowerCase() === 'h') {
+        btnHudToggle.click();
+      }
+    });
+
+    /**
+     * Initialize Application on Window Load
+     */
+    window.onload = function () {
+      resizeCanvas();
+      loadScene(0);
+      startAutoPlayTimer();
+      requestAnimationFrame(renderLoop);
+      // Spawn an introductory shooting star shortly after load
+      setTimeout(spawnMeteor, 1800);
+    };
+  </script>
+</body>
+</html>
