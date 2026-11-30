@@ -1,0 +1,9 @@
+{
+  "name": "Shri Hanuman Chalisa",
+  "short_name": "HC",
+  "description": "Shri Hanuman Chalisa",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any"
+}
