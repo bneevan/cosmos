@@ -1,7 +1,7 @@
 {
-  "name": "Shri Hanuman Chalisa",
-  "short_name": "HC",
-  "description": "Shri Hanuman Chalisa",
+  "name": "Cosmos",
+  "short_name": "Cosmos",
+  "description": "Cosmos",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

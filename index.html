@@ -11,6 +11,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
+<link rel="manifest" href="./manifest.webmanifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch(error => {
+            console.error("Service worker registration failed:", error);
+          });
+      });
+    }
+  </script>
+
   <style>
     /* Base Reset & Full-Viewport Lockdown */
     *, *::before, *::after {
@@ -246,6 +259,8 @@
       </svg>
       <span class="text-[11px] font-medium tracking-wider uppercase text-slate-200 pr-0.5">Cosmos</span>
     </button>
+
+    <a href="hanuman-chalisa/">[1]</a>
 
   </main>
 

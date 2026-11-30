@@ -1,9 +1,10 @@
-const CACHE_NAME = "hanuman-chalisa-v1";
+const CACHE_NAME = "cosmos-v1";
 
 const APP_FILES = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./hanuman-chalisa/index.html"
 ];
 
 self.addEventListener("install", event => {

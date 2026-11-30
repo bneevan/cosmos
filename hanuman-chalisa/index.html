@@ -13,19 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Rozha+One&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
 
-  <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-          .catch(error => {
-            console.error("Service worker registration failed:", error);
-          });
-      });
-    }
-  </script>
-
   <style>
     :root {
       --saffron-deep: #8b2500;
