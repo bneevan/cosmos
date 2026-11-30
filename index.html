@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-<link rel="manifest" href="./manifest.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     if ("serviceWorker" in navigator) {
@@ -26,13 +27,16 @@
 
   <style>
     /* Base Reset & Full-Viewport Lockdown */
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    html, body {
+    html,
+    body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
@@ -62,9 +66,11 @@
       0% {
         transform: scale(1) translate(0%, 0%) rotate(0deg);
       }
+
       50% {
         transform: scale(1.06) translate(-1.5%, 1%) rotate(1deg);
       }
+
       100% {
         transform: scale(1.03) translate(1.5%, -1.5%) rotate(-1deg);
       }
@@ -100,34 +106,57 @@
     .kb-zoom-in img {
       animation: kbZoomIn 36s ease-in-out infinite alternate;
     }
+
     .kb-zoom-out img {
       animation: kbZoomOut 38s ease-in-out infinite alternate;
     }
+
     .kb-pan-right img {
       animation: kbPanRight 40s ease-in-out infinite alternate;
     }
+
     .kb-pan-left img {
       animation: kbPanLeft 35s ease-in-out infinite alternate;
     }
 
     @keyframes kbZoomIn {
-      0% { transform: scale(1.02) translate(0%, 0%); }
-      100% { transform: scale(1.16) translate(-1.8%, -1.2%); }
+      0% {
+        transform: scale(1.02) translate(0%, 0%);
+      }
+
+      100% {
+        transform: scale(1.16) translate(-1.8%, -1.2%);
+      }
     }
 
     @keyframes kbZoomOut {
-      0% { transform: scale(1.16) translate(1.5%, 1%); }
-      100% { transform: scale(1.02) translate(-1%, -0.8%); }
+      0% {
+        transform: scale(1.16) translate(1.5%, 1%);
+      }
+
+      100% {
+        transform: scale(1.02) translate(-1%, -0.8%);
+      }
     }
 
     @keyframes kbPanRight {
-      0% { transform: scale(1.12) translate(-2.2%, -0.8%); }
-      100% { transform: scale(1.14) translate(2.2%, 1.2%); }
+      0% {
+        transform: scale(1.12) translate(-2.2%, -0.8%);
+      }
+
+      100% {
+        transform: scale(1.14) translate(2.2%, 1.2%);
+      }
     }
 
     @keyframes kbPanLeft {
-      0% { transform: scale(1.13) translate(2%, 1.2%); }
-      100% { transform: scale(1.10) translate(-2%, -1%); }
+      0% {
+        transform: scale(1.13) translate(2%, 1.2%);
+      }
+
+      100% {
+        transform: scale(1.10) translate(-2%, -1%);
+      }
     }
 
     /* Atmospheric Vignette & Deep Space Depth Gradient */
@@ -164,6 +193,7 @@
     #hud-drawer {
       transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
     }
+
     #hud-drawer.hud-hidden {
       opacity: 0;
       transform: translateY(10px) scale(0.97);
@@ -172,6 +202,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Layer 0: Procedural Nebula Fallback (Always visible underneath) -->
@@ -195,12 +226,14 @@
   <main class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-end items-end p-4 sm:p-6">
 
     <!-- Collapsible Scene & Telemetry Drawer (Hidden by default so canvas stays pure & empty) -->
-    <aside id="hud-drawer" class="hud-hidden pointer-events-auto glass-panel rounded-2xl p-4 mb-3 w-full max-w-xs sm:max-w-sm text-slate-100">
+    <aside id="hud-drawer"
+      class="hud-hidden pointer-events-auto glass-panel rounded-2xl p-4 mb-3 w-full max-w-xs sm:max-w-sm text-slate-100">
       <div class="flex items-start justify-between gap-3 mb-2">
         <div>
           <div class="flex items-center gap-2">
             <span id="status-dot" class="inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-            <span class="text-[11px] uppercase tracking-widest text-sky-300/90 font-medium">NASA Deep Space Archive</span>
+            <span class="text-[11px] uppercase tracking-widest text-sky-300/90 font-medium">NASA Deep Space
+              Archive</span>
           </div>
           <h1 id="scene-title" class="text-sm sm:text-base font-semibold text-white mt-1 leading-snug">
             Carina Nebula — Cosmic Cliffs
@@ -215,16 +248,21 @@
       <!-- Scene Selector & Playback Controls -->
       <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
         <div class="flex items-center gap-1.5">
-          <button id="btn-prev" title="Previous NASA Scene" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200" aria-label="Previous Scene">
+          <button id="btn-prev" title="Previous NASA Scene"
+            class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200"
+            aria-label="Previous Scene">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button id="btn-autoplay" title="Toggle Auto-Cycle" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs font-medium text-slate-200 flex items-center gap-1.5">
+          <button id="btn-autoplay" title="Toggle Auto-Cycle"
+            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs font-medium text-slate-200 flex items-center gap-1.5">
             <span id="autoplay-icon">❚❚</span>
             <span id="autoplay-label">Auto</span>
           </button>
-          <button id="btn-next" title="Next NASA Scene" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200" aria-label="Next Scene">
+          <button id="btn-next" title="Next NASA Scene"
+            class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-slate-200"
+            aria-label="Next Scene">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
@@ -233,10 +271,12 @@
 
         <!-- Visual Effects Toggles -->
         <div class="flex items-center gap-1.5">
-          <button id="btn-meteor" title="Trigger Shooting Star" class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs text-slate-300">
+          <button id="btn-meteor" title="Trigger Shooting Star"
+            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition text-xs text-slate-300">
             ✦ Meteor
           </button>
-          <button id="btn-stars" title="Toggle Starfield Overlay" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 hover:bg-sky-500/30 active:scale-95 transition text-xs text-sky-200">
+          <button id="btn-stars" title="Toggle Starfield Overlay"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/30 hover:bg-sky-500/30 active:scale-95 transition text-xs text-sky-200">
             Stars: On
           </button>
         </div>
@@ -247,21 +287,21 @@
     </aside>
 
     <!-- Ultra-minimal Corner Toggle Button -->
-    <button
-      id="btn-hud-toggle"
-      title="Toggle Cosmos Controls & NASA Credits"
-      aria-label="Toggle Cosmos Controls"
-      class="pointer-events-auto group flex items-center gap-2 px-3 py-2 rounded-full glass-panel hover:bg-white/10 active:scale-95 transition-all opacity-45 hover:opacity-100 focus:opacity-100"
-    >
-      <svg class="w-4 h-4 text-sky-300 group-hover:rotate-45 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+    <button id="btn-hud-toggle" title="Toggle Cosmos Controls & NASA Credits" aria-label="Toggle Cosmos Controls"
+      class="pointer-events-auto group flex items-center gap-2 px-3 py-2 rounded-full glass-panel hover:bg-white/10 active:scale-95 transition-all opacity-45 hover:opacity-100 focus:opacity-100">
+      <svg class="w-4 h-4 text-sky-300 group-hover:rotate-45 transition-transform duration-500" fill="none"
+        stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="3" />
-        <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+        <path stroke-linecap="round"
+          d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
       </svg>
       <span class="text-[11px] font-medium tracking-wider uppercase text-slate-200 pr-0.5">Cosmos</span>
     </button>
-
-    <a href="hanuman-chalisa/">[1]</a>
-
+    <br/>
+    <button id="btn-hud-toggle" title="Toggle Cosmos Controls & NASA Credits" aria-label="Toggle Cosmos Controls"
+      class="pointer-events-auto group flex items-center gap-2 px-3 py-2 rounded-full glass-panel hover:bg-white/10 active:scale-95 transition-all opacity-45 hover:opacity-100 focus:opacity-100">
+      <span class="text-[11px] font-medium tracking-wider uppercase text-slate-200 pr-0.5"><a href="./hanuman-chalisa/">Go</a></span>
+    </button>
   </main>
 
   <script>
@@ -332,7 +372,7 @@
       autoPlayTimer: null,
       starsEnabled: true,
       hudVisible: false,
-      mouse: { x: 0, y: 0, targetX: 0, targetY: 0 }
+      mouse: {x: 0, y: 0, targetX: 0, targetY: 0}
     };
 
     // DOM Elements
@@ -509,7 +549,7 @@
         '233, 213, 255'    // Soft violet
       ];
 
-      stars = Array.from({ length: starCount }, () => {
+      stars = Array.from({length: starCount}, () => {
         const depth = Math.random(); // 0 (far) to 1 (near)
         return {
           x: Math.random() * width,
@@ -526,7 +566,7 @@
         };
       });
 
-      dustMotes = Array.from({ length: dustCount }, () => ({
+      dustMotes = Array.from({length: dustCount}, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         radius: 1.5 + Math.random() * 3.5,
@@ -668,14 +708,14 @@
     window.addEventListener('mousemove', (e) => {
       state.mouse.targetX = (e.clientX / width - 0.5) * 2;
       state.mouse.targetY = (e.clientY / height - 0.5) * 2;
-    }, { passive: true });
+    }, {passive: true});
 
     window.addEventListener('touchmove', (e) => {
       if (e.touches && e.touches.length > 0) {
         state.mouse.targetX = (e.touches[0].clientX / width - 0.5) * 2;
         state.mouse.targetY = (e.touches[0].clientY / height - 0.5) * 2;
       }
-    }, { passive: true });
+    }, {passive: true});
 
     // Toggle minimal HUD Drawer
     btnHudToggle.addEventListener('click', () => {
@@ -751,4 +791,5 @@
     };
   </script>
 </body>
+
 </html>
