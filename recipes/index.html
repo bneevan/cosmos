@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mise en Place — Actionable Schema.org Recipe Companion</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Display Serif), Plus Jakarta Sans (Clean UI), JetBrains Mono (Timers & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F2EDE4',
+            espresso: '#1F1D1A',
+            muted: '#6B655E',
+            terracotta: {
+              DEFAULT: '#C85A32',
+              dark: '#A84622',
+              light: '#FDF1EC'
+            },
+            sage: {
+              DEFAULT: '#3D7A5B',
+              light: '#EEF6F1'
+            },
+            saffron: {
+              DEFAULT: '#D9822B',
+              light: '#FEF6EB'
+            }
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          boxShadow: {
+            'editorial': '0 4px 20px -2px rgba(31, 29, 26, 0.06), 0 1px 3px 0 rgba(31, 29, 26, 0.04)',
+            'floating': '0 12px 36px -4px rgba(31, 29, 26, 0.16), 0 4px 12px -2px rgba(31, 29, 26, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base custom styles & smooth transitions */
+    body {
+      background-color: #FAF8F5;
+      color: #1F1D1A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EDE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1C9BC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B5AA99;
+    }
+
+    /* Inline timer pill pulse on hover */
+    .timer-pill {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .timer-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(200, 90, 50, 0.22);
+    }
+
+    /* Dropzone active state */
+    .dropzone-active {
+      border-color: #C85A32 !important;
+      background-color: #FDF1EC !important;
+    }
+
+    /* Pulse ring for ringing timer */
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 90, 50, 0.6); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 8px rgba(200, 90, 50, 0); }
+    }
+    .timer-ringing {
+      animation: timerPulse 1.2s infinite;
+      border-color: #C85A32 !important;
+      background-color: #FDF1EC !important;
+    }
+
+    /* Active voice-over highlight */
+    .tts-active-card {
+      border-color: #C85A32 !important;
+      box-shadow: 0 0 0 3px rgba(200, 90, 50, 0.16), 0 8px 24px -4px rgba(31, 29, 26, 0.08) !important;
+      background-color: #FFFDFB !important;
+    }
+
+    .tts-active-ing {
+      background-color: #FDF1EC !important;
+      border-radius: 10px;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    /* Print Stylesheet — Publication-Grade Editorial Recipe & PDF Card */
+    @page {
+      size: auto;
+      margin: 14mm 15mm 16mm 15mm;
+    }
+
+    @media print {
+      html,
+      body {
+        background: #FFFFFF !important;
+        color: #1F1D1A !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        position: static !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        font-size: 10.5pt !important;
+        line-height: 1.48 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      header,
+      main,
+      .no-print,
+      #schemaWarningsBar,
+      #timerDock,
+      #voiceNarratorDock,
+      #cookModeOverlay,
+      #importModal,
+      #printPreviewModal,
+      #toastContainer {
+        display: none !important;
+      }
+
+      #printSheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        background: #FFFFFF !important;
+        color: #1F1D1A !important;
+      }
+
+      .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-section-head {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso pb-32">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a8 8 0 00-8 8v1h16v-1a8 8 0 00-8-8zm-9 9h18m-16 0v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-serif font-bold text-lg sm:text-xl tracking-tight text-espresso">Mise en Place</span>
+            <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sand text-muted border border-stone-200/80">
+              Schema.org Recipe
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Bar -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Sample Recipe Quick Switcher -->
+        <div class="relative hidden md:block">
+          <select id="sampleSelect" aria-label="Load sample recipe"
+            class="appearance-none bg-white border border-stone-200 hover:border-stone-300 text-espresso text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/30 transition">
+            <option value="kalathappam">Sample: Kalathappam (Kerala)</option>
+            <option value="sourdough">Sample: Rustic Country Sourdough</option>
+            <option value="shakshuka">Sample: Spiced Harissa Shakshuka</option>
+          </select>
+          <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <!-- Listen to Full Recipe Voice-Over Button -->
+        <button id="headerListenRecipeBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta hover:bg-terracotta-light/40 transition shadow-xs">
+          <svg id="headerListenIcon" class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span id="headerListenText">Listen</span>
+        </button>
+
+        <!-- Load / Paste Schema Button -->
+        <button id="openImportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-espresso hover:bg-sand/60 hover:border-stone-300 transition shadow-xs">
+          <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Load Recipe</span>
+          <span class="sm:hidden">Load</span>
+        </button>
+
+        <!-- Start Cook Mode Button -->
+        <button id="startCookModeBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-terracotta hover:bg-terracotta-dark text-white transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Cook Mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sleek Attached Voice-Over Narrator Strip inside Header (Shown above Active Timers when active) -->
+    <div id="voiceNarratorDock" class="hidden bg-terracotta-light/95 border-t border-terracotta/25 text-espresso transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Now Reading Info -->
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="w-6 h-6 rounded-lg bg-terracotta text-white flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta shrink-0">Voice-Over</span>
+            <span id="ttsQueueCounter" class="text-[10px] font-mono font-semibold text-terracotta-dark bg-white/80 border border-terracotta/20 px-1.5 py-0.5 rounded shrink-0">1 / 1</span>
+            <p id="ttsNowReadingTitle" class="text-xs font-semibold text-espresso truncate">Ready to read</p>
+          </div>
+        </div>
+
+        <!-- Compact Transport & Voice Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="ttsPrevBtn" type="button" title="Previous segment"
+            class="w-6 h-6 rounded-lg bg-white hover:bg-sand border border-stone-200/80 text-espresso text-[11px] font-semibold inline-flex items-center justify-center transition">
+            ⏮
+          </button>
+          <button id="ttsPlayPauseBtn" type="button"
+            class="px-2.5 py-1 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-[11px] font-semibold transition">
+            Pause
+          </button>
+          <button id="ttsNextBtn" type="button" title="Next segment"
+            class="w-6 h-6 rounded-lg bg-white hover:bg-sand border border-stone-200/80 text-espresso text-[11px] font-semibold inline-flex items-center justify-center transition">
+            ⏭
+          </button>
+          <button id="ttsStopBtn" type="button" title="Stop Voice-Over"
+            class="px-2 py-1 rounded-lg bg-white hover:bg-red-50 hover:text-red-700 border border-stone-200/80 text-espresso text-[11px] font-semibold transition">
+            Stop
+          </button>
+
+          <select id="ttsRateSelect" aria-label="Speech speed"
+            class="bg-white border border-stone-200/80 rounded-lg px-1.5 py-1 font-mono text-[11px] font-semibold text-espresso focus:outline-none">
+            <option value="0.8">0.8×</option>
+            <option value="0.95" selected>1.0×</option>
+            <option value="1.15">1.15×</option>
+            <option value="1.3">1.3×</option>
+          </select>
+
+          <select id="ttsVoiceSelect" aria-label="Narrator voice"
+            class="hidden md:block max-w-[140px] bg-white border border-stone-200/80 rounded-lg px-2 py-1 text-[11px] text-espresso truncate focus:outline-none">
+            <option value="">Default Voice</option>
+          </select>
+
+          <label class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-espresso/80 cursor-pointer select-none pl-1">
+            <input id="ttsAutoAdvanceCheckbox" type="checkbox" checked class="accent-[#C85A32] rounded" />
+            <span>Auto</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attached Timers Strip inside Header (Always visible, sits below Voice-Over when active) -->
+    <div id="headerTimersBar" class="bg-espresso text-white border-t border-stone-800/90 transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0 overflow-x-auto">
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="headerTimersDot" class="w-2 h-2 rounded-full bg-stone-500"></span>
+            <span id="headerTimersSummary" class="text-[11px] font-bold uppercase tracking-wider text-stone-300">Timers</span>
+          </div>
+          <div id="headerTimersList" class="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto py-0.5">
+            <span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>
+          </div>
+        </div>
+
+        <!-- Quick Add Custom Timer Form attached to Header -->
+        <form id="customTimerForm" novalidate class="flex items-center gap-1.5 shrink-0">
+          <input id="customTimerLabel" type="text" placeholder="Label (e.g. Simmer)"
+            class="w-28 sm:w-36 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-terracotta" />
+          <input id="customTimerMinutes" type="number" min="0" step="any" inputmode="decimal" placeholder="Min"
+            class="w-16 sm:w-20 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 font-mono text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-terracotta" />
+          <button type="submit"
+            class="px-2.5 py-1 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition shrink-0">
+            + Timer
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mobile Sample Switcher Bar -->
+    <div class="md:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
+      <label for="sampleSelectMobile" class="text-xs font-medium text-muted shrink-0">Preset:</label>
+      <select id="sampleSelectMobile"
+        class="w-full bg-white border border-stone-200 text-espresso text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none">
+        <option value="kalathappam">Kalathappam (Malabar Cooker Appam)</option>
+        <option value="sourdough">Rustic Country Sourdough (HowToSection)</option>
+        <option value="shakshuka">Spiced Harissa Shakshuka (With Nutrition)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+
+    <!-- Schema Validation & Diagnostics Banner (Collapsible) -->
+    <div id="schemaWarningsBar" class="hidden mb-6 rounded-2xl bg-saffron-light border border-saffron/30 p-4 no-print">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-saffron shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <h3 class="text-sm font-semibold text-espresso">Schema.org Recommendations</h3>
+            <ul id="schemaWarningsList" class="mt-1 text-xs text-muted space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+        <button id="dismissWarningsBtn" type="button" class="text-muted hover:text-espresso p-1 rounded-lg">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Recipe Hero Header Card -->
+    <section class="bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6 sm:p-8 mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+        <div class="flex-1 min-w-0">
+          <!-- Category, Cuisine & Rating Pills -->
+          <div id="recipeBadges" class="flex flex-wrap items-center gap-2 mb-3"></div>
+
+          <!-- Title -->
+          <h1 id="recipeTitle" class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-espresso leading-tight tracking-tight mb-3">
+            Loading Recipe...
+          </h1>
+
+          <!-- Author & Published Date -->
+          <div id="recipeByline" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted mb-4"></div>
+
+          <!-- Description -->
+          <p id="recipeDescription" class="text-base text-espresso/85 leading-relaxed max-w-3xl mb-5"></p>
+
+          <!-- Keywords / Tags -->
+          <div id="recipeKeywords" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Right Side: Timing & Yield Metrics Grid + Export / PDF Tools -->
+        <div class="lg:w-80 xl:w-96 shrink-0 flex flex-col gap-4">
+          <div id="recipeMetricsGrid" class="grid grid-cols-2 gap-2.5 bg-cream rounded-2xl p-3.5 border border-stone-200/70"></div>
+
+          <!-- Quick Utility Actions -->
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button id="copyMarkdownBtn" type="button"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sand/70 hover:bg-sand text-espresso border border-stone-200/80 transition">
+              <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Markdown</span>
+            </button>
+            <button id="copyJsonLdBtn" type="button"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-sand/70 hover:bg-sand text-espresso border border-stone-200/80 transition">
+              <svg class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+              <span>JSON-LD</span>
+            </button>
+            <button id="openPrintPreviewBtn" type="button" title="Preview & Save Attractive PDF / Print"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-espresso hover:bg-stone-800 text-white transition shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>Print / PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional VideoObject Banner -->
+      <div id="videoBanner" class="hidden mt-6 pt-5 border-t border-stone-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Video Tutorial</span>
+              <span id="videoDurationBadge" class="text-[11px] font-mono text-muted bg-sand px-1.5 py-0.5 rounded"></span>
+            </div>
+            <p id="videoTitle" class="text-sm font-semibold text-espresso line-clamp-1 mt-0.5"></p>
+          </div>
+        </div>
+        <a id="videoWatchLink" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-espresso hover:bg-stone-800 text-white transition shrink-0 no-print">
+          <span>Watch Video</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Two-Column Kitchen Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left Column: Smart Ingredient Scaler & Mise en Place Checklist (4 cols on lg) -->
+      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-6">
+        <div class="bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="font-serif text-2xl font-bold text-espresso">Ingredients</h2>
+              <p id="scaledYieldDisplay" class="text-xs text-muted mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="readIngredientsBtn" type="button" title="Read ingredients list aloud"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta hover:bg-terracotta hover:text-white transition no-print">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>Read</span>
+              </button>
+              <span id="ingredientProgressBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-sage-light text-sage">
+                0 / 0
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-1.5 bg-sand rounded-full overflow-hidden mb-5 no-print">
+            <div id="ingredientProgressBar" class="h-full bg-sage transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+
+          <!-- Interactive Batch Multiplier Controls -->
+          <div class="bg-cream rounded-2xl p-3 border border-stone-200/70 mb-5 no-print">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-muted uppercase tracking-wider">Scale Batch</span>
+              <div class="flex items-center gap-1.5">
+                <label for="customMultiplierInput" class="text-xs text-muted">Custom:</label>
+                <input id="customMultiplierInput" type="number" step="0.25" min="0.1" max="50" value="1"
+                  class="w-16 text-right font-mono text-xs font-semibold bg-white border border-stone-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-terracotta/30" />
+                <span class="text-xs font-mono text-muted">×</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" id="scalePresetButtons">
+              <button type="button" data-scale="0.5" class="scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition">0.5×</button>
+              <button type="button" data-scale="1" class="scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-terracotta text-white border border-terracotta transition">1×</button>
+              <button type="button" data-scale="1.5" class="scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition">1.5×</button>
+              <button type="button" data-scale="2" class="scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition">2×</button>
+              <button type="button" data-scale="3" class="scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition">3×</button>
+            </div>
+          </div>
+
+          <!-- Ingredient Checklist -->
+          <ul id="ingredientsList" class="divide-y divide-stone-100"></ul>
+
+          <!-- Bottom Ingredient Actions -->
+          <div class="mt-5 pt-4 border-t border-stone-200/70 flex items-center justify-between gap-2 no-print">
+            <button id="resetIngredientsBtn" type="button"
+              class="text-xs font-medium text-muted hover:text-espresso transition">
+              Reset checks
+            </button>
+            <button id="copyShoppingListBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-light text-terracotta hover:bg-terracotta hover:text-white transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>Copy Unchecked List</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Nutrition Facts Card -->
+        <div id="nutritionCard" class="hidden bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-serif text-lg font-bold text-espresso">Nutrition Facts</h3>
+            <span class="text-[11px] font-medium text-muted bg-sand px-2 py-0.5 rounded-full">Per Serving</span>
+          </div>
+          <div id="nutritionGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5"></div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Step-by-Step Actionable Instructions (8 cols on lg) -->
+      <section class="lg:col-span-7 xl:col-span-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200/80 px-5 py-3.5 shadow-editorial no-print">
+          <div class="flex items-center gap-3">
+            <h2 class="font-serif text-2xl font-bold text-espresso">Method</h2>
+            <span id="stepsProgressBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-terracotta-light text-terracotta">
+              0 / 0 steps
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="narrateStepsBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-light text-terracotta hover:bg-terracotta hover:text-white transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              </svg>
+              <span>Narrate Steps</span>
+            </button>
+            <button id="resetStepsBtn" type="button" class="text-xs font-medium text-muted hover:text-espresso transition">
+              Reset steps
+            </button>
+          </div>
+        </div>
+
+        <!-- Steps Container -->
+        <div id="instructionsContainer" class="space-y-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full-Screen Distraction-Free Cook Mode Overlay -->
+  <div id="cookModeOverlay" class="hidden fixed inset-0 z-50 bg-cream flex flex-col overflow-hidden">
+    <div class="bg-white border-b border-stone-200 px-4 sm:px-8 h-16 flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="px-2.5 py-1 rounded-lg bg-terracotta text-white text-xs font-bold uppercase tracking-wider shrink-0">Cook Mode</span>
+        <h2 id="cookModeRecipeTitle" class="font-serif font-bold text-lg text-espresso truncate"></h2>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="toggleWakeLockBtn" type="button" title="Keep screen awake while cooking"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-sand text-espresso border border-stone-200 hover:bg-stone-200/70 transition">
+          <span id="wakeLockDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span class="hidden sm:inline" id="wakeLockText">Screen Awake: Off</span>
+        </button>
+
+        <button id="toggleCookIngredientsBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sand text-espresso border border-stone-200 hover:bg-stone-200/70 transition">
+          <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Ingredients</span>
+        </button>
+
+        <button id="exitCookModeBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-espresso text-white hover:bg-stone-800 transition">
+          <span>Exit</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Attached Timers Strip inside Cook Mode -->
+    <div id="cookModeTimersBar" class="bg-espresso text-white border-b border-stone-800/90 shrink-0 transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0 overflow-x-auto">
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="cookTimersDot" class="w-2 h-2 rounded-full bg-stone-500"></span>
+            <span id="cookTimersSummary" class="text-[11px] font-bold uppercase tracking-wider text-stone-300">Timers</span>
+          </div>
+          <div id="cookTimersList" class="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto py-0.5">
+            <span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>
+          </div>
+        </div>
+
+        <form id="cookCustomTimerForm" novalidate class="flex items-center gap-1.5 shrink-0">
+          <input id="cookCustomTimerLabel" type="text" placeholder="Label (e.g. Simmer)"
+            class="w-28 sm:w-36 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-terracotta" />
+          <input id="cookCustomTimerMinutes" type="number" min="0" step="any" inputmode="decimal" placeholder="Min"
+            class="w-16 sm:w-20 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 font-mono text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-terracotta" />
+          <button type="submit"
+            class="px-2.5 py-1 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition shrink-0">
+            + Timer
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="w-full h-1.5 bg-sand shrink-0">
+      <div id="cookModeProgressBar" class="h-full bg-terracotta transition-all duration-300" style="width: 0%"></div>
+    </div>
+
+    <div class="flex-1 flex overflow-hidden relative">
+      <div class="flex-1 overflow-y-auto px-4 sm:px-10 lg:px-16 py-8 flex flex-col justify-between max-w-4xl mx-auto w-full">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="flex items-center gap-2.5">
+              <span id="cookStepCounter" class="font-mono text-sm font-bold text-terracotta bg-terracotta-light px-3 py-1 rounded-full">
+                Step 1 of 7
+              </span>
+              <span id="cookStepSectionBadge" class="hidden text-xs font-semibold text-muted bg-sand px-2.5 py-1 rounded-full"></span>
+            </div>
+
+            <button id="speakStepBtn" type="button"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition shadow-xs">
+              <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span id="speakStepBtnText">Read Step Aloud</span>
+            </button>
+          </div>
+
+          <h3 id="cookStepTitle" class="font-serif text-2xl sm:text-3xl font-bold text-espresso mb-4"></h3>
+
+          <div id="cookStepText" class="text-xl sm:text-2xl lg:text-[26px] text-espresso/90 leading-relaxed font-normal mb-8"></div>
+
+          <div id="cookStepIngredientsBox" class="hidden bg-white rounded-2xl border border-stone-200/80 p-4 mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-muted block mb-2">Ingredients Mentioned in This Step</span>
+            <div id="cookStepIngredientsChips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="pt-6 pb-20 sm:pb-16 border-t border-stone-200/80 flex items-center justify-between gap-4">
+          <button id="cookPrevBtn" type="button"
+            class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold bg-white border border-stone-200 text-espresso hover:bg-sand disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Previous</span>
+          </button>
+
+          <button id="cookMarkDoneBtn" type="button"
+            class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold border transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="cookMarkDoneText">Mark Step Done</span>
+          </button>
+
+          <button id="cookNextBtn" type="button"
+            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold bg-terracotta hover:bg-terracotta-dark text-white transition shadow-sm">
+            <span id="cookNextBtnText">Next Step</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="cookIngredientsDrawer" class="hidden w-full sm:w-96 bg-white border-l border-stone-200 shadow-2xl p-6 overflow-y-auto absolute inset-y-0 right-0 z-20">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+          <div>
+            <h4 class="font-serif text-xl font-bold text-espresso">Ingredients</h4>
+            <span id="cookDrawerScaleNote" class="text-xs text-muted"></span>
+          </div>
+          <button id="closeCookDrawerBtn" type="button" class="p-1.5 rounded-lg text-muted hover:text-espresso hover:bg-sand">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <ul id="cookDrawerIngredientsList" class="divide-y divide-stone-100"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editorial Print & Save PDF Preview Modal -->
+  <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-espresso/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-cream rounded-3xl border border-stone-200 shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Modal Header & PDF Options -->
+      <div class="bg-white px-5 sm:px-6 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-espresso">Print &amp; PDF Edition</h3>
+          <p class="text-xs text-muted">Editorial two-column recipe card — choose "Save as PDF" in your browser print dialog.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-espresso cursor-pointer">
+            <input id="pdfIncludeDescCheckbox" type="checkbox" checked class="accent-[#C85A32] rounded" />
+            <span>Description</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-espresso cursor-pointer">
+            <input id="pdfIncludeNutritionCheckbox" type="checkbox" checked class="accent-[#C85A32] rounded" />
+            <span>Nutrition</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-espresso cursor-pointer">
+            <input id="pdfIncludeStepChecksCheckbox" type="checkbox" checked class="accent-[#C85A32] rounded" />
+            <span>Step Checkboxes</span>
+          </label>
+
+          <button id="confirmPrintPdfBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save as PDF</span>
+          </button>
+
+          <button id="closePrintPreviewBtn" type="button" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-sand transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulated Paper Sheet Preview -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-stone-200/70">
+        <div id="printPreviewPaper" class="max-w-[820px] mx-auto bg-white rounded-xl shadow-editorial border border-stone-300/80 p-6 sm:p-10"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import / Paste Schema.org JSON-LD Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl font-bold text-espresso">Import Schema.org Recipe</h3>
+          <p class="text-xs text-muted mt-0.5">Upload a .json / .jsonld file, paste raw JSON-LD, or paste HTML with a &lt;script type="application/ld+json"&gt; tag.</p>
+        </div>
+        <button id="closeImportModalBtn" type="button" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-sand transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div id="fileDropZone"
+          class="border-2 border-dashed border-stone-300 rounded-2xl p-6 text-center cursor-pointer hover:border-terracotta hover:bg-terracotta-light/30 transition">
+          <input id="recipeFileInput" type="file" accept=".json,.jsonld,.txt,.html" class="hidden" />
+          <svg class="w-8 h-8 text-terracotta mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <p class="text-sm font-semibold text-espresso">Drop your Schema.org recipe file here, or <span class="text-terracotta underline">browse</span></p>
+          <p class="text-xs text-muted mt-1">Supports JSON-LD, @graph arrays, or full webpage HTML source</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="rawJsonInput" class="text-xs font-semibold text-espresso">Or Paste JSON-LD / HTML Snippet</label>
+            <button id="loadCurrentToEditorBtn" type="button" class="text-xs text-terracotta hover:underline font-medium">
+              Load current recipe JSON
+            </button>
+          </div>
+          <textarea id="rawJsonInput" rows="9"
+            placeholder='{"@context": "https://schema.org/", "@type": "Recipe", "name": "...", "recipeIngredient": [...], "recipeInstructions": [...]}'
+            class="w-full font-mono text-xs bg-cream border border-stone-200 rounded-2xl p-3.5 text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/30"></textarea>
+          <p id="importErrorMsg" class="hidden mt-2 text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-cream border-t border-stone-200/80 flex items-center justify-end gap-2.5">
+        <button id="cancelImportBtn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-espresso hover:bg-sand transition">
+          Cancel
+        </button>
+        <button id="parseAndLoadBtn" type="button"
+          class="px-5 py-2 rounded-xl text-xs font-semibold bg-terracotta hover:bg-terracotta-dark text-white transition shadow-sm">
+          Parse &amp; Render Recipe
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Dedicated Publication-Grade Print / PDF Sheet (Hidden on screen, revealed in @media print) -->
+  <article id="printSheet" class="hidden" aria-hidden="true"></article>
+
+  <script>
+    /*************************************************************************
+     * 1. SAMPLE SCHEMA.ORG RECIPES
+     *************************************************************************/
+    const SAMPLE_RECIPES = {
+      kalathappam: {
+        "@context": "https://schema.org/",
+        "@type": "Recipe",
+        "name": "Kalathappam (Malabar Cooker Appam)",
+        "description": "An authentic Kerala Malabar steamed rice and jaggery cake (appam) flavored with cardamom, cumin, fried shallots, and coconut pieces, cooked in a pressure cooker.",
+        "author": {
+          "@type": "Person",
+          "name": "Veena's Curryworld"
+        },
+        "datePublished": "2018-05-28",
+        "recipeCategory": "Snack",
+        "recipeCuisine": "Malabar / Kerala",
+        "keywords": "Kalathappam, Malabar Snack, Cooker Appam, Kerala Recipe, Ramadan Special",
+        "prepTime": "PT4H15M",
+        "cookTime": "PT20M",
+        "totalTime": "PT4H35M",
+        "recipeYield": "1 cake (approx. 3 cups batter)",
+        "recipeIngredient": [
+          "1 cup Kaima rice (Jeerakasala) or white rice (240 ml cup)",
+          "250 g to 300 g jaggery",
+          "1 green cardamom pod (seeds only)",
+          "1 pinch cumin seeds",
+          "1 tbsp cooked rice (any variety)",
+          "3 small onions (shallots), sliced",
+          "2 tbsp coconut, finely chopped",
+          "1 pinch salt",
+          "1.5 cups water (divided)",
+          "4 tbsp coconut oil (divided)",
+          "2 pinches baking soda"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToStep",
+            "name": "Soak and grind the rice",
+            "text": "Soak the rice for a minimum of 4 hours, then wash well and drain. Add the drained rice, cooked rice, cumin seeds, cardamom seeds, and 1/2 cup of water to a mixer jar. Grind into a smooth, fine paste."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Thin the batter",
+            "text": "Add another 1/2 cup of water to the paste and blend well until smooth. Transfer the batter to a mixing bowl and set aside."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Melt the jaggery",
+            "text": "In a saucepan, combine the jaggery with the remaining 1/2 cup of water. Melt over medium flame, stirring occasionally, until completely dissolved."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Fry coconut and shallots",
+            "text": "Heat 2 tablespoons of coconut oil in a pan and roast the sliced small onions (shallots) and finely chopped coconut pieces until golden brown. Remove the fried mixture and set aside, reserving the remaining oil."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Combine jaggery syrup and batter",
+            "text": "Strain the hot melted jaggery directly into the rice batter, pouring with one hand while stirring continuously with the other to prevent lumps. Add a pinch of salt and 2 pinches of baking soda, and mix thoroughly into a loose batter."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Cook in a pressure cooker",
+            "text": "Heat a 5-liter heavy-bottomed aluminum pressure cooker on high flame. Pour in the leftover coconut oil from frying along with the remaining 2 tablespoons of coconut oil, swirling to coat the sides. Once the oil is piping hot, pour in the jaggery-rice batter and top with the fried coconut and shallots."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Steam without whistle",
+            "text": "Close the cooker lid with the gasket on, remove the weight (whistle), and cook on high flame for 2 minutes. Reduce to the lowest flame and cook for 15 minutes. Turn off the heat and allow the cooker to cool for 15 minutes before opening, slicing, and serving."
+          }
+        ],
+        "video": {
+          "@type": "VideoObject",
+          "name": "കലത്തപ്പം || Perfect Kalathappam -Malabar Snack ||Easy Cooker Appam |Ramadan Special |Ep:367",
+          "description": "Authentic Kerala Dishes with my personal Touch - Kalathappam - A perfect foolproof Recipe",
+          "uploadDate": "2018-05-28",
+          "duration": "PT20M10S",
+          "contentUrl": "http://www.youtube.com/watch?v=hR9WvEyPetA"
+        }
+      },
+
+      sourdough: {
+        "@context": "https://schema.org/",
+        "@type": "Recipe",
+        "name": "Rustic Country Sourdough Boule",
+        "description": "A naturally leavened artisan sourdough loaf with an open, custardy crumb and deeply caramelized blistered crust, structured with HowToSection phases.",
+        "author": { "@type": "Person", "name": "Elena Rostova" },
+        "datePublished": "2025-11-12",
+        "recipeCategory": "Bread",
+        "recipeCuisine": "Artisan Bakery",
+        "keywords": "Sourdough, Naturally Leavened, Boule, Artisan Bread, Fermentation",
+        "prepTime": "PT45M",
+        "cookTime": "PT45M",
+        "totalTime": "PT16H",
+        "recipeYield": "1 large boule (900g)",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.9",
+          "ratingCount": "318"
+        },
+        "nutrition": {
+          "@type": "NutritionInformation",
+          "calories": "210 kcal",
+          "carbohydrateContent": "42 g",
+          "proteinContent": "7 g",
+          "fatContent": "0.5 g",
+          "sodiumContent": "430 mg"
+        },
+        "recipeIngredient": [
+          "450 g unbleached bread flour",
+          "50 g whole wheat flour",
+          "375 g warm water (28°C / 82°F)",
+          "100 g active bubbly sourdough starter (100% hydration)",
+          "10 g fine sea salt"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToSection",
+            "name": "Autolyse & Mix",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "name": "Autolyse flour and water",
+                "text": "Whisk the bread flour and whole wheat flour together. Pour in 350 g of the warm water and mix by hand until no dry flour remains. Cover and rest for 45 minutes."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Incorporate starter and salt",
+                "text": "Dimple the sourdough starter into the dough and knead for 3 minutes. Add the sea salt with the remaining 25 g water and pinch until smooth."
+              }
+            ]
+          },
+          {
+            "@type": "HowToSection",
+            "name": "Bulk Fermentation & Shaping",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "name": "Coil folds",
+                "text": "Perform 4 sets of gentle coil folds spaced 30 minutes apart during the first 2 hours of bulk fermentation. Let rise for another 2 hours until domed and airy."
+              },
+              {
+                "@type": "HowToStep",
+                "name": "Shape and cold proof",
+                "text": "Preshape into a tight round, bench rest for 20 minutes, then shape into a taut boule and place seam-side up in a floured banneton. Refrigerate overnight for 12 hours."
+              }
+            ]
+          },
+          {
+            "@type": "HowToSection",
+            "name": "Bake",
+            "itemListElement": [
+              {
+                "@type": "HowToStep",
+                "name": "Bake in Dutch oven",
+                "text": "Preheat a Dutch oven at 250°C (480°F) for 30 minutes. Score the cold dough, transfer carefully into the hot pot, cover, and bake for 20 minutes. Remove the lid, lower heat to 230°C (450°F), and bake for 22 minutes until deeply mahogany."
+              }
+            ]
+          }
+        ]
+      },
+
+      shakshuka: {
+        "@context": "https://schema.org/",
+        "@type": "Recipe",
+        "name": "Spiced Harissa & Roasted Pepper Shakshuka",
+        "description": "Eggs gently poached in a smoky, vibrant sauce of charred bell peppers, crushed tomatoes, rose harissa, and toasted cumin, finished with creamy feta and fresh herbs.",
+        "author": { "@type": "Organization", "name": "Levant Table Kitchen" },
+        "datePublished": "2026-01-18",
+        "recipeCategory": "Breakfast / Brunch",
+        "recipeCuisine": "Middle Eastern / North African",
+        "keywords": "Shakshuka, Poached Eggs, Harissa, Vegetarian, Skillet Meal",
+        "prepTime": "PT15M",
+        "cookTime": "PT25M",
+        "totalTime": "PT40M",
+        "recipeYield": "4 servings",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "ratingCount": "142"
+        },
+        "nutrition": {
+          "@type": "NutritionInformation",
+          "calories": "320 kcal",
+          "proteinContent": "17 g",
+          "fatContent": "21 g",
+          "carbohydrateContent": "18 g",
+          "fiberContent": "4 g"
+        },
+        "recipeIngredient": [
+          "3 tbsp extra-virgin olive oil",
+          "1 large yellow onion, finely diced",
+          "2 red bell peppers, cored and sliced into strips",
+          "4 cloves garlic, thinly sliced",
+          "2 tbsp rose harissa paste",
+          "1.5 tsp ground cumin",
+          "1 tsp smoked paprika",
+          "800 g canned crushed San Marzano tomatoes",
+          "6 large free-range eggs",
+          "75 g sheep's milk feta cheese, crumbled",
+          "1/2 cup fresh cilantro and flat-leaf parsley leaves, roughly chopped"
+        ],
+        "recipeInstructions": [
+          {
+            "@type": "HowToStep",
+            "name": "Soften aromatics",
+            "text": "Warm the olive oil in a wide 12-inch skillet over medium heat. Add the diced onion and sliced red bell peppers with a pinch of salt and sauté for 10 minutes until sweet and tender."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Bloom spices and harissa",
+            "text": "Stir in the sliced garlic, rose harissa paste, ground cumin, and smoked paprika. Cook for 90 seconds until intensely fragrant."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Simmer tomato base",
+            "text": "Pour in the crushed tomatoes, reduce heat to medium-low, and simmer gently for 12 minutes until thickened enough to hold a spoon trail."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Poach eggs and garnish",
+            "text": "Make 6 shallow wells in the sauce and crack an egg into each. Cover the skillet and cook for 6 minutes until egg whites are set and yolks remain jammy. Scatter crumbled feta and fresh herbs over the top before serving."
+          }
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    const state = {
+      rawSchema: null,
+      recipe: null,
+      scaleFactor: 1,
+      checkedIngredients: new Set(),
+      completedSteps: new Set(),
+      timers: [],
+      cookMode: {
+        active: false,
+        currentStepIndex: 0,
+        wakeLock: null
+      },
+      tts: {
+        active: false,
+        paused: false,
+        queue: [], // { type: 'intro'|'ingredient'|'step', index: number, title: string, text: string }
+        currentIndex: 0,
+        rate: 0.95,
+        voiceURI: "",
+        autoAdvance: true
+      },
+      printOptions: {
+        includeDescription: true,
+        includeNutrition: true,
+        includeStepCheckboxes: true
+      }
+    };
+
+    /*************************************************************************
+     * 3. SCHEMA.ORG PARSER & NORMALIZER
+     *************************************************************************/
+    function extractRecipeFromInput(inputString) {
+      const trimmed = inputString.trim();
+      if (!trimmed) {
+        throw new Error("Please paste JSON-LD content or upload a recipe file.");
+      }
+
+      if (trimmed.startsWith("<") || trimmed.includes("application/ld+json")) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(trimmed, "text/html");
+        const scripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+        if (scripts.length === 0) {
+          throw new Error('No <script type="application/ld+json"> tags found in the pasted HTML.');
+        }
+        for (const script of scripts) {
+          try {
+            const candidate = JSON.parse(script.textContent);
+            const found = findRecipeEntity(candidate);
+            if (found) return found;
+          } catch (_) {
+            // Continue searching
+          }
+        }
+        throw new Error('Found JSON-LD script block(s), but none contained "@type": "Recipe".');
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch (err) {
+        throw new Error("Invalid JSON syntax: " + err.message);
+      }
+
+      const recipeEntity = findRecipeEntity(parsed);
+      if (!recipeEntity) {
+        throw new Error('Could not find an object with "@type": "Recipe" (checked root, arrays, and @graph).');
+      }
+      return recipeEntity;
+    }
+
+    function findRecipeEntity(node) {
+      if (!node || typeof node !== "object") return null;
+
+      const isRecipeType = (typeVal) => {
+        if (!typeVal) return false;
+        if (Array.isArray(typeVal)) return typeVal.some(t => String(t).toLowerCase().includes("recipe"));
+        return String(typeVal).toLowerCase().includes("recipe");
+      };
+
+      if (isRecipeType(node["@type"])) return node;
+
+      if (Array.isArray(node)) {
+        for (const item of node) {
+          const found = findRecipeEntity(item);
+          if (found) return found;
+        }
+      }
+
+      if (Array.isArray(node["@graph"])) {
+        for (const item of node["@graph"]) {
+          const found = findRecipeEntity(item);
+          if (found) return found;
+        }
+      }
+
+      return null;
+    }
+
+    function normalizeRecipe(raw) {
+      const warnings = [];
+
+      const name = raw.name || "Untitled Recipe";
+      if (!raw.name) warnings.push("Missing 'name' property; defaulted to 'Untitled Recipe'.");
+
+      const description = raw.description || "";
+      if (!raw.description) warnings.push("Recommended property 'description' is missing.");
+
+      let author = "";
+      if (typeof raw.author === "string") {
+        author = raw.author;
+      } else if (Array.isArray(raw.author)) {
+        author = raw.author.map(a => (typeof a === "string" ? a : a.name)).filter(Boolean).join(", ");
+      } else if (raw.author && typeof raw.author === "object") {
+        author = raw.author.name || "";
+      }
+
+      const ingredients = Array.isArray(raw.recipeIngredient)
+        ? raw.recipeIngredient.map(String)
+        : Array.isArray(raw.ingredients)
+          ? raw.ingredients.map(String)
+          : [];
+      if (ingredients.length === 0) {
+        warnings.push("No 'recipeIngredient' list found in schema.");
+      }
+
+      const steps = [];
+      const rawInstructions = raw.recipeInstructions;
+
+      const pushStep = (stepObj, sectionName = null) => {
+        if (typeof stepObj === "string") {
+          const clean = stepObj.trim();
+          if (clean) steps.push({ name: "", text: clean, section: sectionName });
+        } else if (stepObj && typeof stepObj === "object") {
+          if (stepObj["@type"] === "HowToSection" && Array.isArray(stepObj.itemListElement)) {
+            const secTitle = stepObj.name || sectionName;
+            stepObj.itemListElement.forEach(sub => pushStep(sub, secTitle));
+          } else {
+            const text = stepObj.text || stepObj.description || stepObj.name || "";
+            const stepName = stepObj.name && stepObj.name !== text ? stepObj.name : "";
+            if (text.trim()) {
+              steps.push({ name: stepName.trim(), text: text.trim(), section: sectionName });
+            }
+          }
+        }
+      };
+
+      if (typeof rawInstructions === "string") {
+        rawInstructions.split(/\n+/).forEach(line => pushStep(line));
+      } else if (Array.isArray(rawInstructions)) {
+        rawInstructions.forEach(item => pushStep(item));
+      } else if (rawInstructions && typeof rawInstructions === "object") {
+        pushStep(rawInstructions);
+      }
+
+      if (steps.length === 0) {
+        warnings.push("No 'recipeInstructions' steps found in schema.");
+      }
+
+      if (!raw.prepTime && !raw.cookTime && !raw.totalTime) {
+        warnings.push("Timing metadata ('prepTime', 'cookTime', 'totalTime') is not specified.");
+      }
+
+      let recipeYield = "";
+      if (Array.isArray(raw.recipeYield)) {
+        recipeYield = raw.recipeYield[0] || "";
+      } else if (raw.recipeYield != null) {
+        recipeYield = String(raw.recipeYield);
+      }
+
+      let keywords = [];
+      if (Array.isArray(raw.keywords)) {
+        keywords = raw.keywords.map(k => String(k).trim()).filter(Boolean);
+      } else if (typeof raw.keywords === "string") {
+        keywords = raw.keywords.split(",").map(k => k.trim()).filter(Boolean);
+      }
+
+      const toArray = (v) => (Array.isArray(v) ? v : v ? [v] : []).map(String);
+      const categories = toArray(raw.recipeCategory);
+      const cuisines = toArray(raw.recipeCuisine);
+
+      let video = null;
+      const rawVid = Array.isArray(raw.video) ? raw.video[0] : raw.video;
+      if (rawVid && typeof rawVid === "object") {
+        video = {
+          name: rawVid.name || "Recipe Video",
+          url: rawVid.contentUrl || rawVid.embedUrl || rawVid.url || "",
+          duration: rawVid.duration ? formatIsoDuration(rawVid.duration) : ""
+        };
+      }
+
+      return {
+        raw,
+        name,
+        description,
+        author,
+        datePublished: raw.datePublished || "",
+        categories,
+        cuisines,
+        keywords,
+        prepTime: raw.prepTime ? formatIsoDuration(raw.prepTime) : "",
+        cookTime: raw.cookTime ? formatIsoDuration(raw.cookTime) : "",
+        totalTime: raw.totalTime ? formatIsoDuration(raw.totalTime) : "",
+        recipeYield,
+        rating: raw.aggregateRating || null,
+        nutrition: raw.nutrition || null,
+        ingredients,
+        steps,
+        video,
+        warnings
+      };
+    }
+
+    /*************************************************************************
+     * 4. UTILITY PARSERS (ISO 8601 Durations, Ingredient Scaling, Timers)
+     *************************************************************************/
+    function formatIsoDuration(iso) {
+      if (!iso || typeof iso !== "string") return "";
+      const match = iso.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i);
+      if (!match) return iso;
+      const days = parseInt(match[1] || 0, 10);
+      const hours = parseInt(match[2] || 0, 10);
+      const mins = parseInt(match[3] || 0, 10);
+      const secs = parseInt(match[4] || 0, 10);
+
+      const parts = [];
+      if (days) parts.push(`${days}d`);
+      if (hours) parts.push(`${hours} hr${hours > 1 ? "s" : ""}`);
+      if (mins) parts.push(`${mins} min`);
+      if (secs) parts.push(`${secs} sec`);
+      return parts.join(" ") || iso;
+    }
+
+    function formatScaledNumber(num) {
+      if (isNaN(num)) return "";
+      const rounded = Math.round(num * 100) / 100;
+      const whole = Math.floor(rounded);
+      const frac = rounded - whole;
+
+      const fractionMap = [
+        [0.125, "⅛"],
+        [0.25, "¼"],
+        [0.333, "⅓"],
+        [0.375, "⅜"],
+        [0.5, "½"],
+        [0.625, "⅝"],
+        [0.666, "⅔"],
+        [0.75, "¾"],
+        [0.875, "⅞"]
+      ];
+
+      for (const [val, glyph] of fractionMap) {
+        if (Math.abs(frac - val) < 0.025) {
+          return whole > 0 ? `${whole} ${glyph}` : glyph;
+        }
+      }
+
+      return Number.isInteger(rounded) ? String(rounded) : String(Number(rounded.toFixed(2)));
+    }
+
+    function scaleIngredientText(text, factor) {
+      if (factor === 1) return text;
+      return text.replace(/(^|\s|to\s+)(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?=\s|$|[a-zA-Z])/g, (match, prefix, numToken) => {
+        let numericVal = 0;
+        if (numToken.includes(" ") && numToken.includes("/")) {
+          const [w, f] = numToken.split(/\s+/);
+          const [n, d] = f.split("/");
+          numericVal = parseFloat(w) + parseFloat(n) / parseFloat(d);
+        } else if (numToken.includes("/")) {
+          const [n, d] = numToken.split("/");
+          numericVal = parseFloat(n) / parseFloat(d);
+        } else {
+          numericVal = parseFloat(numToken);
+        }
+
+        if (isNaN(numericVal)) return match;
+        const scaled = formatScaledNumber(numericVal * factor);
+        return `${prefix}<strong class="text-terracotta font-semibold">${scaled}</strong>`;
+      });
+    }
+
+    function getPlainScaledIngredient(ing, factor) {
+      return scaleIngredientText(ing, factor).replace(/<[^>]+>/g, "");
+    }
+
+    function scaleYieldText(yieldText, factor) {
+      if (!yieldText || factor === 1) return yieldText;
+      return yieldText.replace(/(\d+(?:\.\d+)?)/, (m) => {
+        const val = parseFloat(m);
+        return isNaN(val) ? m : formatScaledNumber(val * factor);
+      });
+    }
+
+    function renderInstructionWithTimers(text, stepIndex) {
+      const escaped = escapeHtml(text);
+      const timeRegex = /\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
+
+      return escaped.replace(timeRegex, (fullMatch, amountStr, unitStr) => {
+        const amount = parseFloat(amountStr);
+        const unitLower = unitStr.toLowerCase();
+        let seconds = 0;
+        if (unitLower.startsWith("h")) seconds = Math.round(amount * 3600);
+        else if (unitLower.startsWith("m")) seconds = Math.round(amount * 60);
+        else if (unitLower.startsWith("s")) seconds = Math.round(amount);
+
+        if (seconds <= 0) return fullMatch;
+
+        const safeLabel = escapeHtml(`Step ${stepIndex + 1} (${fullMatch})`);
+        return `<button type="button"
+          onclick="launchTimer(${seconds}, '${safeLabel}')"
+          title="Click to start a ${fullMatch} countdown timer"
+          class="timer-pill inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-lg bg-terracotta-light text-terracotta border border-terracotta/30 font-mono text-[0.88em] font-semibold hover:bg-terracotta hover:text-white align-baseline cursor-pointer">
+          <span>⏱</span><span>${fullMatch}</span>
+        </button>`;
+      });
+    }
+
+    function detectIngredientsInStep(stepText, ingredients) {
+      const lowerStep = stepText.toLowerCase();
+      const stopWords = new Set([
+        "cup", "cups", "tbsp", "tsp", "tablespoon", "tablespoons", "teaspoon", "teaspoons",
+        "pinch", "pinches", "divided", "chopped", "finely", "sliced", "large", "small",
+        "fresh", "warm", "cold", "any", "variety", "only", "seeds", "pod", "pods", "into",
+        "with", "and", "the", "for", "from", "white", "green", "red", "yellow"
+      ]);
+
+      return ingredients.filter(ing => {
+        const cleaned = ing
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, "")
+          .replace(/\b\d+(?:\.\d+)?\s*(?:g|kg|ml|l|oz|lb|cup|cups|tbsp|tsp)?\b/g, "");
+
+        const tokens = cleaned
+          .split(/[^a-z]+/)
+          .filter(w => w.length >= 4 && !stopWords.has(w));
+
+        return tokens.some(tok => lowerStep.includes(tok));
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /*************************************************************************
+     * 5. WEB AUDIO API CHIME & MULTI-TIMER ENGINE
+     *************************************************************************/
+    let audioCtx = null;
+    function playChimeSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const notes = [587.33, 880, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + idx * 0.12 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.12 + 1.1);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.12);
+          osc.stop(audioCtx.currentTime + idx * 0.12 + 1.15);
+        });
+      } catch (_) {}
+    }
+
+    function formatClock(totalSecs) {
+      const hrs = Math.floor(totalSecs / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+    }
+
+    window.launchTimer = function(seconds, label = "Kitchen Timer") {
+      const id = "tmr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      state.timers.push({
+        id,
+        label,
+        totalSeconds: seconds,
+        remainingSeconds: seconds,
+        running: true,
+        ringing: false
+      });
+      renderTimers();
+      showToast(`Started timer: ${label}`);
+    };
+
+    window.toggleTimer = function(id) {
+      const t = state.timers.find(item => item.id === id);
+      if (!t) return;
+      if (t.ringing) {
+        t.ringing = false;
+        t.running = false;
+      } else if (t.remainingSeconds > 0) {
+        t.running = !t.running;
+      }
+      renderTimers();
+    };
+
+    window.addMinuteToTimer = function(id) {
+      const t = state.timers.find(item => item.id === id);
+      if (!t) return;
+      t.remainingSeconds += 60;
+      t.totalSeconds += 60;
+      t.ringing = false;
+      t.running = true;
+      renderTimers();
+    };
+
+    window.resetTimer = function(id) {
+      const t = state.timers.find(item => item.id === id);
+      if (!t) return;
+      t.remainingSeconds = t.totalSeconds;
+      t.running = false;
+      t.ringing = false;
+      renderTimers();
+    };
+
+    window.removeTimer = function(id) {
+      state.timers = state.timers.filter(item => item.id !== id);
+      renderTimers();
+    };
+
+    setInterval(() => {
+      let needsRender = false;
+      state.timers.forEach(t => {
+        if (t.running && t.remainingSeconds > 0) {
+          t.remainingSeconds -= 1;
+          needsRender = true;
+          if (t.remainingSeconds === 0) {
+            t.running = false;
+            t.ringing = true;
+            playChimeSound();
+            showToast(`⏰ Timer finished: ${t.label}`);
+          }
+        }
+      });
+      if (needsRender) renderTimers();
+    }, 1000);
+
+    function renderTimers() {
+      const headerListEl = document.getElementById("headerTimersList");
+      const headerSummaryEl = document.getElementById("headerTimersSummary");
+      const headerDotEl = document.getElementById("headerTimersDot");
+      const cookListEl = document.getElementById("cookTimersList");
+      const cookSummaryEl = document.getElementById("cookTimersSummary");
+      const cookDotEl = document.getElementById("cookTimersDot");
+
+      if (state.timers.length === 0) {
+        const emptyHtml = `<span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>`;
+        if (headerDotEl) headerDotEl.className = "w-2 h-2 rounded-full bg-stone-500";
+        if (headerSummaryEl) headerSummaryEl.textContent = "Timers";
+        if (headerListEl) headerListEl.innerHTML = emptyHtml;
+
+        if (cookDotEl) cookDotEl.className = "w-2 h-2 rounded-full bg-stone-500";
+        if (cookSummaryEl) cookSummaryEl.textContent = "Timers";
+        if (cookListEl) cookListEl.innerHTML = emptyHtml;
+        return;
+      }
+
+      const activeCount = state.timers.filter(t => t.running).length;
+      const dotClass = activeCount > 0
+        ? "w-2 h-2 rounded-full bg-terracotta animate-pulse"
+        : "w-2 h-2 rounded-full bg-amber-400";
+      const summaryText = `Timers (${activeCount}/${state.timers.length})`;
+
+      const pillsHtml = state.timers.map(t => {
+        const pillStateClass = t.ringing
+          ? "timer-ringing bg-terracotta-light border-terracotta text-espresso"
+          : "bg-stone-800/95 border-stone-700/90 text-white";
+        const clockClass = t.ringing
+          ? "text-terracotta font-extrabold"
+          : t.running
+            ? "text-amber-300"
+            : "text-stone-400";
+
+        return `
+          <div class="inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 shrink-0 transition ${pillStateClass}">
+            <span class="text-[11px] font-medium max-w-[130px] truncate ${t.ringing ? "text-espresso font-bold" : "text-stone-300"}" title="${escapeHtml(t.label)}">
+              ${escapeHtml(t.label)}
+            </span>
+            <span class="font-mono text-xs font-bold tabular-nums ${clockClass}">
+              ${t.ringing ? "DONE!" : formatClock(t.remainingSeconds)}
+            </span>
+            <div class="flex items-center gap-0.5 pl-1 border-l ${t.ringing ? "border-terracotta/30" : "border-stone-700"}">
+              <button type="button" onclick="toggleTimer('${t.id}')" title="${t.ringing ? "Silence" : t.running ? "Pause" : "Resume"}"
+                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold transition ${
+                  t.ringing ? "bg-terracotta text-white" : "hover:bg-stone-700 text-stone-200"
+                }">
+                ${t.ringing ? "■" : t.running ? "⏸" : "▶"}
+              </button>
+              <button type="button" onclick="addMinuteToTimer('${t.id}')" title="Add 1 minute"
+                class="px-1.5 h-5 rounded-full inline-flex items-center justify-center font-mono text-[10px] hover:bg-stone-700 text-stone-300 transition">
+                +1m
+              </button>
+              <button type="button" onclick="resetTimer('${t.id}')" title="Reset timer"
+                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] hover:bg-stone-700 text-stone-300 transition">
+                ↺
+              </button>
+              <button type="button" onclick="removeTimer('${t.id}')" title="Dismiss timer"
+                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] hover:bg-red-500/25 text-stone-400 hover:text-red-300 transition">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (headerDotEl) headerDotEl.className = dotClass;
+      if (headerSummaryEl) headerSummaryEl.textContent = summaryText;
+      if (headerListEl) headerListEl.innerHTML = pillsHtml;
+
+      if (cookDotEl) cookDotEl.className = dotClass;
+      if (cookSummaryEl) cookSummaryEl.textContent = summaryText;
+      if (cookListEl) cookListEl.innerHTML = pillsHtml;
+    }
+
+    /*************************************************************************
+     * 6. RECIPE VOICE-OVER NARRATOR ENGINE (Full Recipe, Ingredients, Steps)
+     *************************************************************************/
+    function populateTtsVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const select = document.getElementById("ttsVoiceSelect");
+      if (!select) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">Default Voice</option>` + voices.map(v =>
+        `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`
+      ).join("");
+      if (currentVal) select.value = currentVal;
+    }
+
+    if ("speechSynthesis" in window) {
+      populateTtsVoices();
+      window.speechSynthesis.onvoiceschanged = populateTtsVoices;
+    }
+
+    function buildFullRecipeSpeechQueue() {
+      const r = state.recipe;
+      const queue = [];
+
+      // 1. Recipe Intro
+      const introParts = [r.name];
+      if (r.author) introParts.push(`by ${r.author}`);
+      if (r.description) introParts.push(r.description);
+      if (r.totalTime) introParts.push(`Total time: ${r.totalTime}.`);
+      if (r.recipeYield) introParts.push(`Yield: ${scaleYieldText(r.recipeYield, state.scaleFactor)}.`);
+      queue.push({
+        type: "intro",
+        index: 0,
+        title: `Introduction: ${r.name}`,
+        text: introParts.join(". ")
+      });
+
+      // 2. Ingredients
+      r.ingredients.forEach((ing, idx) => {
+        const plain = getPlainScaledIngredient(ing, state.scaleFactor);
+        queue.push({
+          type: "ingredient",
+          index: idx,
+          title: `Ingredient ${idx + 1} of ${r.ingredients.length}`,
+          text: idx === 0 ? `Ingredients (${state.scaleFactor}x batch). ${plain}` : plain
+        });
+      });
+
+      // 3. Method Steps
+      let lastSection = null;
+      r.steps.forEach((step, idx) => {
+        const sectionPrefix = (step.section && step.section !== lastSection)
+          ? `Section: ${step.section}. `
+          : "";
+        if (step.section) lastSection = step.section;
+        queue.push({
+          type: "step",
+          index: idx,
+          title: `Step ${idx + 1}${step.name ? `: ${step.name}` : ""}`,
+          text: `${sectionPrefix}Step ${idx + 1}. ${step.name ? step.name + ". " : ""}${step.text}`
+        });
+      });
+
+      return queue;
+    }
+
+    function buildIngredientsSpeechQueue() {
+      const r = state.recipe;
+      return r.ingredients.map((ing, idx) => {
+        const plain = getPlainScaledIngredient(ing, state.scaleFactor);
+        return {
+          type: "ingredient",
+          index: idx,
+          title: `Ingredient ${idx + 1} of ${r.ingredients.length}`,
+          text: idx === 0 ? `Ingredients list. ${plain}` : plain
+        };
+      });
+    }
+
+    function buildStepsSpeechQueue(startStepIdx = 0) {
+      const r = state.recipe;
+      const queue = [];
+      let lastSection = null;
+      for (let idx = startStepIdx; idx < r.steps.length; idx++) {
+        const step = r.steps[idx];
+        const sectionPrefix = (step.section && step.section !== lastSection)
+          ? `Section: ${step.section}. `
+          : "";
+        if (step.section) lastSection = step.section;
+        queue.push({
+          type: "step",
+          index: idx,
+          title: `Step ${idx + 1}${step.name ? `: ${step.name}` : ""}`,
+          text: `${sectionPrefix}Step ${idx + 1}. ${step.name ? step.name + ". " : ""}${step.text}`
+        });
+      }
+      return queue;
+    }
+
+    function startVoiceQueue(queue) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Voice-over speech synthesis is not supported in this browser.");
+        return;
+      }
+      if (!queue || queue.length === 0) return;
+
+      window.speechSynthesis.cancel();
+      state.tts.queue = queue;
+      state.tts.currentIndex = 0;
+      state.tts.active = true;
+      state.tts.paused = false;
+
+      speakCurrentQueueItem();
+    }
+
+    function speakCurrentQueueItem() {
+      if (!state.tts.active) return;
+      const item = state.tts.queue[state.tts.currentIndex];
+      if (!item) {
+        stopVoiceOver();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      state.tts.paused = false;
+      updateVoiceNarratorUI();
+      highlightActiveTtsItem(item, true);
+
+      const utterance = new SpeechSynthesisUtterance(item.text);
+      utterance.rate = state.tts.rate;
+
+      if (state.tts.voiceURI) {
+        const chosen = window.speechSynthesis.getVoices().find(v => v.voiceURI === state.tts.voiceURI);
+        if (chosen) utterance.voice = chosen;
+      }
+
+      utterance.onend = () => {
+        if (!state.tts.active) return;
+        if (state.tts.autoAdvance && state.tts.currentIndex < state.tts.queue.length - 1) {
+          state.tts.currentIndex += 1;
+          speakCurrentQueueItem();
+        } else {
+          stopVoiceOver();
+          showToast("Finished reading recipe.");
+        }
+      };
+
+      utterance.onerror = (ev) => {
+        if (ev.error === "interrupted" || ev.error === "canceled") return;
+        stopVoiceOver();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.speakSingleStep = function(stepIdx) {
+      startVoiceQueue(buildStepsSpeechQueue(stepIdx));
+    };
+
+    function stopVoiceOver() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      state.tts.active = false;
+      state.tts.paused = false;
+      state.tts.queue = [];
+      state.tts.currentIndex = 0;
+      updateVoiceNarratorUI();
+      highlightActiveTtsItem(null, false);
+    }
+
+    function updateVoiceNarratorUI() {
+      const dock = document.getElementById("voiceNarratorDock");
+      const headerBtnText = document.getElementById("headerListenText");
+      const playPauseBtn = document.getElementById("ttsPlayPauseBtn");
+      const titleEl = document.getElementById("ttsNowReadingTitle");
+      const counterEl = document.getElementById("ttsQueueCounter");
+
+      if (!state.tts.active) {
+        dock.classList.add("hidden");
+        headerBtnText.textContent = "Listen";
+        return;
+      }
+
+      dock.classList.remove("hidden");
+      headerBtnText.textContent = "Listening";
+      const item = state.tts.queue[state.tts.currentIndex];
+      titleEl.textContent = item ? item.title : "Narrating Recipe";
+      counterEl.textContent = `${state.tts.currentIndex + 1} / ${state.tts.queue.length}`;
+      playPauseBtn.textContent = state.tts.paused ? "Resume" : "Pause";
+    }
+
+    function highlightActiveTtsItem(item, shouldScroll = false) {
+      document.querySelectorAll(".tts-active-card").forEach(el => el.classList.remove("tts-active-card"));
+      document.querySelectorAll(".tts-active-ing").forEach(el => el.classList.remove("tts-active-ing"));
+      document.querySelectorAll(".step-speaking-badge").forEach(el => el.classList.add("hidden"));
+
+      if (!item) return;
+
+      if (item.type === "ingredient") {
+        const ingEl = document.getElementById(`ingredient-row-${item.index}`);
+        if (ingEl) {
+          ingEl.classList.add("tts-active-ing");
+          if (shouldScroll) ingEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else if (item.type === "step") {
+        const stepCard = document.getElementById(`step-card-${item.index}`);
+        const badge = document.getElementById(`step-speaking-badge-${item.index}`);
+        if (stepCard) {
+          stepCard.classList.add("tts-active-card");
+          if (shouldScroll) stepCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (badge) badge.classList.remove("hidden");
+      }
+    }
+
+    /*************************************************************************
+     * 7. EDITORIAL PRINT / PDF RENDERER
+     *************************************************************************/
+    function buildPrintSheetMarkup() {
+      const r = state.recipe;
+      if (!r) return "";
+
+      const isScaled = state.scaleFactor !== 1;
+      const scaledYield = r.recipeYield
+        ? scaleYieldText(r.recipeYield, state.scaleFactor)
+        : (isScaled ? `${state.scaleFactor}× Batch` : "—");
+
+      const overlineParts = [...r.categories, ...r.cuisines];
+      const overlineText = overlineParts.join("  •  ");
+
+      const bylineParts = [];
+      if (r.author) bylineParts.push(`By <strong>${escapeHtml(r.author)}</strong>`);
+      if (r.datePublished) bylineParts.push(`Published ${escapeHtml(r.datePublished)}`);
+      if (r.rating && r.rating.ratingValue) {
+        const count = r.rating.ratingCount || r.rating.reviewCount || "";
+        bylineParts.push(`★ ${escapeHtml(r.rating.ratingValue)}${count ? ` (${escapeHtml(count)} reviews)` : ""}`);
+      }
+
+      const metaCells = [
+        { label: "Prep Time", value: r.prepTime || "—" },
+        { label: "Cook Time", value: r.cookTime || "—" },
+        { label: "Total Time", value: r.totalTime || "—" },
+        {
+          label: isScaled ? `Scaled Yield (${state.scaleFactor}×)` : "Yield",
+          value: scaledYield,
+          badge: isScaled ? `${state.scaleFactor}× Batch` : ""
+        }
+      ];
+
+      // Left column: Scaled Ingredients with square print checkboxes
+      const ingredientsHtml = r.ingredients.map((ing, idx) => {
+        const isChecked = state.checkedIngredients.has(idx);
+        const scaledHtml = scaleIngredientText(escapeHtml(ing), state.scaleFactor)
+          .replace(/class="text-terracotta font-semibold"/g, 'style="color:#C85A32;font-weight:700;"');
+        return `
+          <li class="print-avoid-break" style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dotted #E7E5E4;font-size:13px;line-height:1.42;">
+            <span style="display:inline-block;width:11px;height:11px;margin-top:3px;border:1.5px solid ${isChecked ? "#1F1D1A" : "#78716C"};background:${isChecked ? "#1F1D1A" : "#FFFFFF"};border-radius:2px;flex-shrink:0;"></span>
+            <span style="${isChecked ? "text-decoration:line-through;color:#78716C;" : "color:#1F1D1A;"}">${scaledHtml}</span>
+          </li>
+        `;
+      }).join("");
+
+      // Optional Nutrition Facts box in left column
+      let nutritionBoxHtml = "";
+      if (state.printOptions.includeNutrition && r.nutrition && typeof r.nutrition === "object") {
+        const labelMap = {
+          calories: "Calories",
+          proteinContent: "Protein",
+          carbohydrateContent: "Carbs",
+          fatContent: "Fat",
+          fiberContent: "Fiber",
+          sugarContent: "Sugar",
+          sodiumContent: "Sodium"
+        };
+        const entries = Object.entries(r.nutrition).filter(([k, v]) => k !== "@type" && v);
+        if (entries.length > 0) {
+          nutritionBoxHtml = `
+            <div class="print-avoid-break" style="margin-top:18px;padding:12px;border:1px solid #D6D3D1;border-radius:10px;background:#FAF8F5;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6B655E;margin-bottom:8px;border-bottom:1px solid #E7E5E4;padding-bottom:4px;">
+                Nutrition Facts <span style="font-weight:400;text-transform:none;">(Per Serving)</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px;">
+                ${entries.map(([k, v]) => `
+                  <div>
+                    <span style="color:#6B655E;">${escapeHtml(labelMap[k] || k)}:</span>
+                    <strong style="font-family:'JetBrains Mono',monospace;color:#1F1D1A;">${escapeHtml(v)}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Right column: Numbered Method steps grouped by HowToSection headers
+      let lastSection = null;
+      const stepsHtml = r.steps.map((step, idx) => {
+        let sectionHtml = "";
+        if (step.section && step.section !== lastSection) {
+          lastSection = step.section;
+          sectionHtml = `
+            <div class="print-section-head" style="margin-top:${idx === 0 ? "0" : "16px"};margin-bottom:8px;padding-bottom:3px;border-bottom:1px solid #FDBA74;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#C85A32;">
+              ${escapeHtml(step.section)}
+            </div>
+          `;
+        }
+
+        const stepCheckHtml = state.printOptions.includeStepCheckboxes
+          ? `<span style="display:inline-block;width:11px;height:11px;border:1.25px solid #A8A29E;border-radius:2px;margin-left:8px;vertical-align:middle;"></span>`
+          : "";
+
+        return `
+          ${sectionHtml}
+          <div class="print-avoid-break" style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #F5F5F4;">
+            <span style="width:22px;height:22px;border-radius:9999px;background:#C85A32;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+              ${idx + 1}
+            </span>
+            <div style="flex:1;min-width:0;">
+              ${step.name ? `<div style="font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:14.5px;color:#1F1D1A;margin-bottom:3px;">${escapeHtml(step.name)}${stepCheckHtml}</div>` : ""}
+              <p style="margin:0;font-size:13.25px;line-height:1.58;color:#292524;">${escapeHtml(step.text)}${!step.name ? stepCheckHtml : ""}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const sourceAttribution = (r.video && r.video.url)
+        ? `Video Reference: ${r.video.url}`
+        : (r.raw && r.raw.url)
+          ? `Source: ${r.raw.url}`
+          : "Formatted via Mise en Place — Schema.org Recipe Companion";
+
+      const scaledBadgeMarkup = isScaled
+        ? `<span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#C85A32;">(${escapeHtml(String(state.scaleFactor))}×)</span>`
+        : "";
+
+      return `
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;color:#1F1D1A;">
+          <header class="print-avoid-break" style="border-bottom:2px solid #1F1D1A;padding-bottom:16px;margin-bottom:20px;">
+            ${overlineText ? `<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#C85A32;margin-bottom:6px;">${escapeHtml(overlineText)}</div>` : ""}
+            <h1 style="font-family:'Fraunces',Georgia,serif;font-size:30px;font-weight:700;line-height:1.15;color:#1F1D1A;margin:0 0 8px 0;">
+              ${escapeHtml(r.name)}
+            </h1>
+            ${bylineParts.length ? `<div style="font-size:12px;color:#6B655E;margin-bottom:${state.printOptions.includeDescription && r.description ? "10px" : "0"};">${bylineParts.join(" &nbsp;•&nbsp; ")}</div>` : ""}
+            ${state.printOptions.includeDescription && r.description ? `<p style="margin:0;font-size:13.5px;line-height:1.55;color:#44403C;font-style:italic;">${escapeHtml(r.description)}</p>` : ""}
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;border:1px solid #D6D3D1;border-radius:10px;background:#FAF8F5;overflow:hidden;">
+              ${metaCells.map((cell, i) => `
+                <div style="padding:9px 12px;${i < 3 ? "border-right:1px solid #D6D3D1;" : ""}">
+                  <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6B655E;">${escapeHtml(cell.label)}</div>
+                  <div style="font-size:13px;font-weight:700;color:#1F1D1A;margin-top:2px;">
+                    ${escapeHtml(cell.value)}
+                    ${cell.badge ? `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#FDF1EC;color:#C85A32;border:1px solid #FDBA74;font-family:'JetBrains Mono',monospace;font-size:10px;">${escapeHtml(cell.badge)}</span>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </header>
+
+          <div style="display:flex;align-items:flex-start;gap:26px;">
+            <div style="width:36%;flex:0 0 36%;border-right:1px solid #E7E5E4;padding-right:18px;">
+              <h2 class="print-section-head" style="font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;color:#1F1D1A;margin:0 0 10px 0;padding-bottom:6px;border-bottom:1.5px solid #1F1D1A;">
+                Ingredients ${scaledBadgeMarkup}
+              </h2>
+              <ul style="list-style:none;margin:0;padding:0;">
+                ${ingredientsHtml}
+              </ul>
+              ${nutritionBoxHtml}
+            </div>
+
+            <div style="width:64%;flex:1 1 64%;">
+              <h2 class="print-section-head" style="font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:700;color:#1F1D1A;margin:0 0 12px 0;padding-bottom:6px;border-bottom:1.5px solid #1F1D1A;">
+                Method
+              </h2>
+              <div>
+                ${stepsHtml}
+              </div>
+            </div>
+          </div>
+
+          <footer class="print-avoid-break" style="margin-top:24px;padding-top:10px;border-top:1px solid #D6D3D1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10.5px;color:#6B655E;">
+            <span>${escapeHtml(sourceAttribution)}</span>
+            <span style="font-family:'JetBrains Mono',monospace;">Scale: ${escapeHtml(String(state.scaleFactor))}×</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    function syncPrintOutputs() {
+      const markup = buildPrintSheetMarkup();
+      const printSheet = document.getElementById("printSheet");
+      const previewPaper = document.getElementById("printPreviewPaper");
+      if (printSheet) printSheet.innerHTML = markup;
+      if (previewPaper) previewPaper.innerHTML = markup;
+    }
+
+    /*************************************************************************
+     * 8. MAIN UI RENDERING ENGINE
+     *************************************************************************/
+    function loadRecipeObject(rawObj) {
+      stopVoiceOver();
+      const normalized = normalizeRecipe(rawObj);
+      state.rawSchema = rawObj;
+      state.recipe = normalized;
+      state.scaleFactor = 1;
+      state.checkedIngredients.clear();
+      state.completedSteps.clear();
+      state.cookMode.currentStepIndex = 0;
+
+      document.getElementById("customMultiplierInput").value = 1;
+      updateScaleButtonsUI(1);
+
+      renderAll();
+    }
+
+    function renderAll() {
+      const r = state.recipe;
+      if (!r) return;
+
+      const warnBar = document.getElementById("schemaWarningsBar");
+      const warnList = document.getElementById("schemaWarningsList");
+      if (r.warnings.length > 0) {
+        warnList.innerHTML = r.warnings.map(w => `<li>${escapeHtml(w)}</li>`).join("");
+        warnBar.classList.remove("hidden");
+      } else {
+        warnBar.classList.add("hidden");
+      }
+
+      const badgesEl = document.getElementById("recipeBadges");
+      const badgeParts = [];
+      r.categories.forEach(c => {
+        badgeParts.push(`<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta">${escapeHtml(c)}</span>`);
+      });
+      r.cuisines.forEach(c => {
+        badgeParts.push(`<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sand text-espresso">${escapeHtml(c)}</span>`);
+      });
+      if (r.rating && r.rating.ratingValue) {
+        const count = r.rating.ratingCount || r.rating.reviewCount || "";
+        badgeParts.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+          ★ ${escapeHtml(r.rating.ratingValue)}${count ? ` <span class="text-amber-600/80 font-normal">(${escapeHtml(count)})</span>` : ""}
+        </span>`);
+      }
+      badgesEl.innerHTML = badgeParts.join("");
+
+      document.getElementById("recipeTitle").textContent = r.name;
+      const bylineParts = [];
+      if (r.author) bylineParts.push(`<span>By <strong class="text-espresso font-semibold">${escapeHtml(r.author)}</strong></span>`);
+      if (r.datePublished) bylineParts.push(`<span>Published ${escapeHtml(r.datePublished)}</span>`);
+      document.getElementById("recipeByline").innerHTML = bylineParts.join('<span class="text-stone-300">•</span>');
+
+      const descEl = document.getElementById("recipeDescription");
+      descEl.textContent = r.description;
+      descEl.classList.toggle("hidden", !r.description);
+
+      const kwEl = document.getElementById("recipeKeywords");
+      kwEl.innerHTML = r.keywords.map(k =>
+        `<span class="text-[11px] font-medium text-muted bg-cream border border-stone-200/80 px-2.5 py-0.5 rounded-full">#${escapeHtml(k)}</span>`
+      ).join("");
+
+      const metrics = [
+        { label: "Prep Time", value: r.prepTime || "—" },
+        { label: "Cook Time", value: r.cookTime || "—" },
+        { label: "Total Time", value: r.totalTime || "—" },
+        { label: "Yield", value: r.recipeYield ? scaleYieldText(r.recipeYield, state.scaleFactor) : "—" }
+      ];
+      document.getElementById("recipeMetricsGrid").innerHTML = metrics.map(m => `
+        <div class="bg-white rounded-xl p-2.5 border border-stone-200/60">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">${m.label}</span>
+          <span class="block text-xs sm:text-sm font-semibold text-espresso mt-0.5 truncate" title="${escapeHtml(m.value)}">${escapeHtml(m.value)}</span>
+        </div>
+      `).join("");
+
+      const videoBanner = document.getElementById("videoBanner");
+      if (r.video && r.video.url) {
+        document.getElementById("videoTitle").textContent = r.video.name;
+        document.getElementById("videoWatchLink").href = r.video.url;
+        const durBadge = document.getElementById("videoDurationBadge");
+        if (r.video.duration) {
+          durBadge.textContent = r.video.duration;
+          durBadge.classList.remove("hidden");
+        } else {
+          durBadge.classList.add("hidden");
+        }
+        videoBanner.classList.remove("hidden");
+      } else {
+        videoBanner.classList.add("hidden");
+      }
+
+      const nutritionCard = document.getElementById("nutritionCard");
+      const nutritionGrid = document.getElementById("nutritionGrid");
+      if (r.nutrition && typeof r.nutrition === "object") {
+        const labelMap = {
+          calories: "Calories",
+          proteinContent: "Protein",
+          carbohydrateContent: "Carbs",
+          fatContent: "Fat",
+          fiberContent: "Fiber",
+          sugarContent: "Sugar",
+          sodiumContent: "Sodium"
+        };
+        const entries = Object.entries(r.nutrition).filter(([k, v]) => k !== "@type" && v);
+        if (entries.length > 0) {
+          nutritionGrid.innerHTML = entries.map(([k, v]) => `
+            <div class="bg-cream rounded-xl p-2.5 border border-stone-200/60">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">${escapeHtml(labelMap[k] || k)}</span>
+              <span class="block text-sm font-mono font-semibold text-espresso mt-0.5">${escapeHtml(v)}</span>
+            </div>
+          `).join("");
+          nutritionCard.classList.remove("hidden");
+        } else {
+          nutritionCard.classList.add("hidden");
+        }
+      } else {
+        nutritionCard.classList.add("hidden");
+      }
+
+      renderIngredients();
+      renderInstructions();
+      syncPrintOutputs();
+      if (state.cookMode.active) renderCookModeStep();
+    }
+
+    function renderIngredients() {
+      const r = state.recipe;
+      const listEl = document.getElementById("ingredientsList");
+      const total = r.ingredients.length;
+      const checkedCount = state.checkedIngredients.size;
+
+      document.getElementById("ingredientProgressBadge").textContent = `${checkedCount} / ${total}`;
+      const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+      document.getElementById("ingredientProgressBar").style.width = `${pct}%`;
+
+      const yieldNote = r.recipeYield
+        ? `Yield: ${scaleYieldText(r.recipeYield, state.scaleFactor)}`
+        : `Batch scale: ${state.scaleFactor}×`;
+      document.getElementById("scaledYieldDisplay").textContent = yieldNote;
+
+      listEl.innerHTML = r.ingredients.map((ing, idx) => {
+        const isChecked = state.checkedIngredients.has(idx);
+        const scaledHtml = scaleIngredientText(escapeHtml(ing), state.scaleFactor);
+        return `
+          <li id="ingredient-row-${idx}" class="py-2.5 first:pt-0 last:pb-0 transition-colors">
+            <label class="flex items-start gap-3 cursor-pointer group select-none">
+              <input type="checkbox" ${isChecked ? "checked" : ""}
+                onchange="toggleIngredientCheck(${idx})"
+                class="mt-1 w-4 h-4 rounded border-stone-300 text-sage focus:ring-sage/30 cursor-pointer accent-[#3D7A5B]" />
+              <span class="text-sm leading-snug transition ${isChecked ? "line-through text-muted/60" : "text-espresso group-hover:text-terracotta-dark"}">
+                ${scaledHtml}
+              </span>
+            </label>
+          </li>
+        `;
+      }).join("");
+
+      const drawerList = document.getElementById("cookDrawerIngredientsList");
+      document.getElementById("cookDrawerScaleNote").textContent = `${state.scaleFactor}× batch scale`;
+      drawerList.innerHTML = listEl.innerHTML;
+    }
+
+    window.toggleIngredientCheck = function(idx) {
+      if (state.checkedIngredients.has(idx)) {
+        state.checkedIngredients.delete(idx);
+      } else {
+        state.checkedIngredients.add(idx);
+      }
+      renderIngredients();
+      syncPrintOutputs();
+    };
+
+    function renderInstructions() {
+      const r = state.recipe;
+      const container = document.getElementById("instructionsContainer");
+      const total = r.steps.length;
+      const doneCount = state.completedSteps.size;
+
+      document.getElementById("stepsProgressBadge").textContent = `${doneCount} / ${total} steps`;
+
+      let lastSection = null;
+      container.innerHTML = r.steps.map((step, idx) => {
+        const isDone = state.completedSteps.has(idx);
+        const stepHtmlWithTimers = renderInstructionWithTimers(step.text, idx);
+        const matchedIngs = detectIngredientsInStep(step.text, r.ingredients);
+
+        let sectionHeaderHtml = "";
+        if (step.section && step.section !== lastSection) {
+          lastSection = step.section;
+          sectionHeaderHtml = `
+            <div class="pt-3 pb-1 flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-terracotta">${escapeHtml(step.section)}</span>
+              <div class="h-px flex-1 bg-stone-200/80"></div>
+            </div>
+          `;
+        }
+
+        const ingChipsHtml = matchedIngs.length > 0
+          ? `<div class="mt-3.5 pt-3 border-t border-stone-100 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-muted mr-1">Uses:</span>
+              ${matchedIngs.map(m => `<span class="text-[11px] bg-cream text-espresso/80 border border-stone-200/70 px-2 py-0.5 rounded-md">${scaleIngredientText(escapeHtml(m), state.scaleFactor)}</span>`).join("")}
+            </div>`
+          : "";
+
+        return `
+          ${sectionHeaderHtml}
+          <article id="step-card-${idx}" class="bg-white rounded-3xl border transition-all p-5 sm:p-6 shadow-editorial ${isDone ? "border-sage/40 bg-sage-light/20" : "border-stone-200/80"}">
+            <div class="flex items-start gap-4">
+              <button type="button" onclick="toggleStepComplete(${idx})"
+                title="${isDone ? "Mark step incomplete" : "Mark step complete"}"
+                class="w-9 h-9 rounded-2xl font-mono text-sm font-bold flex items-center justify-center shrink-0 transition cursor-pointer mt-0.5 ${
+                  isDone
+                    ? "bg-sage text-white shadow-xs"
+                    : "bg-cream text-espresso border border-stone-200 hover:border-terracotta hover:text-terracotta"
+                }">
+                ${isDone ? "✓" : idx + 1}
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    ${step.name
+                      ? `<h3 class="font-serif text-lg font-bold ${isDone ? "text-muted line-through" : "text-espresso"}">${escapeHtml(step.name)}</h3>`
+                      : `<span class="text-xs font-bold uppercase tracking-wider text-muted">Step ${idx + 1}</span>`
+                    }
+                    <span id="step-speaking-badge-${idx}" class="step-speaking-badge hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-terracotta text-white">
+                      Speaking…
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 no-print">
+                    <button type="button" onclick="speakSingleStep(${idx})" title="Read from this step"
+                      class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-terracotta transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                      </svg>
+                      <span>Listen</span>
+                    </button>
+                    <span class="text-stone-300">•</span>
+                    <button type="button" onclick="openCookModeAtStep(${idx})"
+                      class="text-xs font-medium text-muted hover:text-terracotta transition">
+                      Focus →
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-[15px] sm:text-base leading-relaxed ${isDone ? "text-muted/70" : "text-espresso/90"}">
+                  ${stepHtmlWithTimers}
+                </p>
+
+                ${ingChipsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleStepComplete = function(idx) {
+      if (state.completedSteps.has(idx)) {
+        state.completedSteps.delete(idx);
+      } else {
+        state.completedSteps.add(idx);
+      }
+      renderInstructions();
+      if (state.cookMode.active) renderCookModeStep();
+    };
+
+    /*************************************************************************
+     * 9. DISTRACTION-FREE COOK MODE
+     *************************************************************************/
+    window.openCookModeAtStep = function(idx = 0) {
+      stopVoiceOver();
+      state.cookMode.active = true;
+      state.cookMode.currentStepIndex = Math.max(0, Math.min(idx, state.recipe.steps.length - 1));
+      document.getElementById("cookModeOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      document.getElementById("cookModeRecipeTitle").textContent = state.recipe.name;
+      renderCookModeStep();
+      requestWakeLock();
+    };
+
+    function closeCookMode() {
+      state.cookMode.active = false;
+      document.getElementById("cookModeOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+      stopSpeaking();
+      releaseWakeLock();
+    }
+
+    function renderCookModeStep() {
+      const r = state.recipe;
+      if (!r || r.steps.length === 0) return;
+
+      const idx = state.cookMode.currentStepIndex;
+      const total = r.steps.length;
+      const step = r.steps[idx];
+      const isDone = state.completedSteps.has(idx);
+
+      document.getElementById("cookStepCounter").textContent = `Step ${idx + 1} of ${total}`;
+      const pct = Math.round(((idx + 1) / total) * 100);
+      document.getElementById("cookModeProgressBar").style.width = `${pct}%`;
+
+      const secBadge = document.getElementById("cookStepSectionBadge");
+      if (step.section) {
+        secBadge.textContent = step.section;
+        secBadge.classList.remove("hidden");
+      } else {
+        secBadge.classList.add("hidden");
+      }
+
+      document.getElementById("cookStepTitle").textContent = step.name || `Step ${idx + 1}`;
+      document.getElementById("cookStepText").innerHTML = renderInstructionWithTimers(step.text, idx);
+
+      const matched = detectIngredientsInStep(step.text, r.ingredients);
+      const ingBox = document.getElementById("cookStepIngredientsBox");
+      const ingChips = document.getElementById("cookStepIngredientsChips");
+      if (matched.length > 0) {
+        ingChips.innerHTML = matched.map(m =>
+          `<span class="text-xs sm:text-sm bg-cream text-espresso border border-stone-200 px-3 py-1 rounded-xl">${scaleIngredientText(escapeHtml(m), state.scaleFactor)}</span>`
+        ).join("");
+        ingBox.classList.remove("hidden");
+      } else {
+        ingBox.classList.add("hidden");
+      }
+
+      document.getElementById("cookPrevBtn").disabled = idx === 0;
+      document.getElementById("cookNextBtnText").textContent = idx === total - 1 ? "Finish Cooking" : "Next Step";
+
+      const doneBtn = document.getElementById("cookMarkDoneBtn");
+      const doneText = document.getElementById("cookMarkDoneText");
+      if (isDone) {
+        doneBtn.className = "inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold bg-sage text-white border border-sage transition";
+        doneText.textContent = "Step Completed";
+      } else {
+        doneBtn.className = "inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold bg-white text-espresso border border-stone-200 hover:border-sage transition";
+        doneText.textContent = "Mark Step Done";
+      }
+    }
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        state.cookMode.wakeLock = await navigator.wakeLock.request("screen");
+        updateWakeLockUI(true);
+        state.cookMode.wakeLock.addEventListener("release", () => updateWakeLockUI(false));
+      } catch (_) {
+        updateWakeLockUI(false);
+      }
+    }
+
+    function releaseWakeLock() {
+      if (state.cookMode.wakeLock) {
+        state.cookMode.wakeLock.release().catch(() => {});
+        state.cookMode.wakeLock = null;
+      }
+      updateWakeLockUI(false);
+    }
+
+    function updateWakeLockUI(isActive) {
+      const dot = document.getElementById("wakeLockDot");
+      const text = document.getElementById("wakeLockText");
+      if (isActive) {
+        dot.className = "w-2 h-2 rounded-full bg-sage animate-pulse";
+        text.textContent = "Screen Awake: On";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-stone-400";
+        text.textContent = "Screen Awake: Off";
+      }
+    }
+
+    function toggleSpeakStep() {
+      if (!("speechSynthesis" in window)) {
+        showToast("Text-to-speech is not supported in this browser.");
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        stopSpeaking();
+        return;
+      }
+      const step = state.recipe.steps[state.cookMode.currentStepIndex];
+      if (!step) return;
+
+      const utterance = new SpeechSynthesisUtterance(
+        `${step.name ? step.name + ". " : ""}${step.text}`
+      );
+      utterance.rate = state.tts.rate;
+      utterance.onend = () => {
+        document.getElementById("speakStepBtnText").textContent = "Read Step Aloud";
+      };
+      document.getElementById("speakStepBtnText").textContent = "Stop Reading";
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.getElementById("speakStepBtnText").textContent = "Read Step Aloud";
+    }
+
+    /*************************************************************************
+     * 10. CLIPBOARD, MARKDOWN EXPORT & EVENT HANDLERS
+     *************************************************************************/
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (_) {
+        showToast("Unable to copy to clipboard.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function generateMarkdownExport() {
+      const r = state.recipe;
+      const lines = [`# ${r.name}`];
+      if (r.author) lines.push(`*By ${r.author}*`);
+      if (r.description) lines.push(`\n${r.description}`);
+
+      const meta = [];
+      if (r.prepTime) meta.push(`**Prep:** ${r.prepTime}`);
+      if (r.cookTime) meta.push(`**Cook:** ${r.cookTime}`);
+      if (r.totalTime) meta.push(`**Total:** ${r.totalTime}`);
+      if (r.recipeYield) meta.push(`**Yield:** ${scaleYieldText(r.recipeYield, state.scaleFactor)}`);
+      if (meta.length) lines.push(`\n${meta.join(" | ")}`);
+
+      lines.push(`\n## Ingredients (${state.scaleFactor}×)`);
+      r.ingredients.forEach(ing => {
+        lines.push(`- [ ] ${getPlainScaledIngredient(ing, state.scaleFactor)}`);
+      });
+
+      lines.push(`\n## Instructions`);
+      r.steps.forEach((s, idx) => {
+        lines.push(`${idx + 1}. ${s.name ? `**${s.name}:** ` : ""}${s.text}`);
+      });
+
+      return lines.join("\n");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto bg-espresso text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-floating border border-stone-700 transition-all duration-300";
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-6px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function updateScaleButtonsUI(activeScale) {
+      document.querySelectorAll(".scale-btn").forEach(btn => {
+        const val = parseFloat(btn.dataset.scale);
+        if (val === activeScale) {
+          btn.className = "scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-terracotta text-white border border-terracotta transition";
+        } else {
+          btn.className = "scale-btn py-1.5 rounded-xl text-xs font-mono font-semibold bg-white border border-stone-200 text-espresso hover:border-terracotta transition";
+        }
+      });
+    }
+
+    function applyScaleFactor(newFactor) {
+      if (isNaN(newFactor) || newFactor <= 0) return;
+      state.scaleFactor = newFactor;
+      document.getElementById("customMultiplierInput").value = newFactor;
+      updateScaleButtonsUI(newFactor);
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadRecipeObject(SAMPLE_RECIPES.kalathappam);
+
+      // Sample Switchers
+      const handleSampleChange = (e) => {
+        const key = e.target.value;
+        if (SAMPLE_RECIPES[key]) {
+          document.getElementById("sampleSelect").value = key;
+          document.getElementById("sampleSelectMobile").value = key;
+          loadRecipeObject(SAMPLE_RECIPES[key]);
+          showToast(`Loaded "${SAMPLE_RECIPES[key].name}"`);
+        }
+      };
+      document.getElementById("sampleSelect").addEventListener("change", handleSampleChange);
+      document.getElementById("sampleSelectMobile").addEventListener("change", handleSampleChange);
+
+      document.getElementById("dismissWarningsBtn").addEventListener("click", () => {
+        document.getElementById("schemaWarningsBar").classList.add("hidden");
+      });
+
+      // Scale Controls
+      document.querySelectorAll(".scale-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyScaleFactor(parseFloat(btn.dataset.scale)));
+      });
+      document.getElementById("customMultiplierInput").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val) && val > 0) applyScaleFactor(val);
+      });
+
+      // Reset & Shopping List
+      document.getElementById("resetIngredientsBtn").addEventListener("click", () => {
+        state.checkedIngredients.clear();
+        renderIngredients();
+        syncPrintOutputs();
+      });
+      document.getElementById("resetStepsBtn").addEventListener("click", () => {
+        state.completedSteps.clear();
+        renderInstructions();
+      });
+      document.getElementById("copyShoppingListBtn").addEventListener("click", () => {
+        const unchecked = state.recipe.ingredients
+          .filter((_, idx) => !state.checkedIngredients.has(idx))
+          .map(ing => `• ${getPlainScaledIngredient(ing, state.scaleFactor)}`);
+        if (unchecked.length === 0) {
+          showToast("All ingredients are already checked off!");
+          return;
+        }
+        copyTextFallback(`Shopping List — ${state.recipe.name} (${state.scaleFactor}×)\n\n${unchecked.join("\n")}`, "Copied unchecked shopping list!");
+      });
+
+      // Markdown & JSON-LD Copy
+      document.getElementById("copyMarkdownBtn").addEventListener("click", () => {
+        copyTextFallback(generateMarkdownExport(), "Copied formatted Markdown recipe!");
+      });
+      document.getElementById("copyJsonLdBtn").addEventListener("click", () => {
+        copyTextFallback(JSON.stringify(state.rawSchema, null, 2), "Copied Schema.org JSON-LD!");
+      });
+
+      // Voice-Over Narrator Controls
+      document.getElementById("headerListenRecipeBtn").addEventListener("click", () => {
+        if (state.tts.active) {
+          stopVoiceOver();
+        } else {
+          startVoiceQueue(buildFullRecipeSpeechQueue());
+        }
+      });
+      document.getElementById("readIngredientsBtn").addEventListener("click", () => {
+        startVoiceQueue(buildIngredientsSpeechQueue());
+      });
+      document.getElementById("narrateStepsBtn").addEventListener("click", () => {
+        startVoiceQueue(buildStepsSpeechQueue(0));
+      });
+      document.getElementById("ttsPlayPauseBtn").addEventListener("click", () => {
+        if (!state.tts.active || !("speechSynthesis" in window)) return;
+        if (state.tts.paused) {
+          window.speechSynthesis.resume();
+          state.tts.paused = false;
+        } else {
+          window.speechSynthesis.pause();
+          state.tts.paused = true;
+        }
+        updateVoiceNarratorUI();
+      });
+      document.getElementById("ttsPrevBtn").addEventListener("click", () => {
+        if (state.tts.currentIndex > 0) {
+          state.tts.currentIndex -= 1;
+          speakCurrentQueueItem();
+        }
+      });
+      document.getElementById("ttsNextBtn").addEventListener("click", () => {
+        if (state.tts.currentIndex < state.tts.queue.length - 1) {
+          state.tts.currentIndex += 1;
+          speakCurrentQueueItem();
+        }
+      });
+      document.getElementById("ttsStopBtn").addEventListener("click", stopVoiceOver);
+      document.getElementById("ttsRateSelect").addEventListener("change", (e) => {
+        state.tts.rate = parseFloat(e.target.value) || 0.95;
+        if (state.tts.active && !state.tts.paused) speakCurrentQueueItem();
+      });
+      document.getElementById("ttsVoiceSelect").addEventListener("change", (e) => {
+        state.tts.voiceURI = e.target.value;
+        if (state.tts.active && !state.tts.paused) speakCurrentQueueItem();
+      });
+      document.getElementById("ttsAutoAdvanceCheckbox").addEventListener("change", (e) => {
+        state.tts.autoAdvance = e.target.checked;
+      });
+
+      // Print / Save PDF Preview Modal & Native Print Handling
+      const printModal = document.getElementById("printPreviewModal");
+      document.getElementById("openPrintPreviewBtn").addEventListener("click", () => {
+        syncPrintOutputs();
+        printModal.classList.remove("hidden");
+      });
+      document.getElementById("closePrintPreviewBtn").addEventListener("click", () => {
+        printModal.classList.add("hidden");
+      });
+      document.getElementById("pdfIncludeDescCheckbox").addEventListener("change", (e) => {
+        state.printOptions.includeDescription = e.target.checked;
+        syncPrintOutputs();
+      });
+      document.getElementById("pdfIncludeNutritionCheckbox").addEventListener("change", (e) => {
+        state.printOptions.includeNutrition = e.target.checked;
+        syncPrintOutputs();
+      });
+      document.getElementById("pdfIncludeStepChecksCheckbox").addEventListener("change", (e) => {
+        state.printOptions.includeStepCheckboxes = e.target.checked;
+        syncPrintOutputs();
+      });
+      document.getElementById("confirmPrintPdfBtn").addEventListener("click", () => {
+        printModal.classList.add("hidden");
+        document.getElementById("importModal").classList.add("hidden");
+        document.getElementById("cookIngredientsDrawer").classList.add("hidden");
+        if (state.cookMode.active) closeCookMode();
+        syncPrintOutputs();
+        window.print();
+      });
+      window.addEventListener("beforeprint", syncPrintOutputs);
+
+      // Custom Timer Forms (Main Header & Cook Mode Header)
+      const bindCustomTimerForm = (formId, labelId, minutesId) => {
+        const formEl = document.getElementById(formId);
+        if (!formEl) return;
+        formEl.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const labelInput = document.getElementById(labelId);
+          const minsInput = document.getElementById(minutesId);
+          const label = labelInput.value.trim() || "Custom Timer";
+          const rawVal = minsInput.value.trim();
+          const mins = Number(rawVal);
+
+          if (!rawVal || !Number.isFinite(mins) || mins <= 0) {
+            showToast("Please enter any positive number of minutes (e.g., 5 or 1.5).");
+            minsInput.focus();
+            return;
+          }
+
+          const totalSeconds = Math.max(1, Math.round(mins * 60));
+          window.launchTimer(totalSeconds, label);
+          labelInput.value = "";
+          minsInput.value = "";
+        });
+      };
+
+      bindCustomTimerForm("customTimerForm", "customTimerLabel", "customTimerMinutes");
+      bindCustomTimerForm("cookCustomTimerForm", "cookCustomTimerLabel", "cookCustomTimerMinutes");
+
+      // Cook Mode Controls
+      document.getElementById("startCookModeBtn").addEventListener("click", () => openCookModeAtStep(0));
+      document.getElementById("exitCookModeBtn").addEventListener("click", closeCookMode);
+      document.getElementById("speakStepBtn").addEventListener("click", toggleSpeakStep);
+      document.getElementById("toggleWakeLockBtn").addEventListener("click", () => {
+        if (state.cookMode.wakeLock) releaseWakeLock();
+        else requestWakeLock();
+      });
+      document.getElementById("toggleCookIngredientsBtn").addEventListener("click", () => {
+        document.getElementById("cookIngredientsDrawer").classList.toggle("hidden");
+      });
+      document.getElementById("closeCookDrawerBtn").addEventListener("click", () => {
+        document.getElementById("cookIngredientsDrawer").classList.add("hidden");
+      });
+      document.getElementById("cookPrevBtn").addEventListener("click", () => {
+        if (state.cookMode.currentStepIndex > 0) {
+          stopSpeaking();
+          state.cookMode.currentStepIndex -= 1;
+          renderCookModeStep();
+        }
+      });
+      document.getElementById("cookNextBtn").addEventListener("click", () => {
+        stopSpeaking();
+        if (state.cookMode.currentStepIndex < state.recipe.steps.length - 1) {
+          state.cookMode.currentStepIndex += 1;
+          renderCookModeStep();
+        } else {
+          state.completedSteps.add(state.cookMode.currentStepIndex);
+          renderInstructions();
+          closeCookMode();
+          showToast("🎉 Recipe complete! Enjoy your meal.");
+        }
+      });
+      document.getElementById("cookMarkDoneBtn").addEventListener("click", () => {
+        toggleStepComplete(state.cookMode.currentStepIndex);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          printModal.classList.add("hidden");
+          document.getElementById("importModal").classList.add("hidden");
+          if (state.cookMode.active) closeCookMode();
+          return;
+        }
+        if (!state.cookMode.active) return;
+        if (e.key === "ArrowRight") document.getElementById("cookNextBtn").click();
+        else if (e.key === "ArrowLeft") document.getElementById("cookPrevBtn").click();
+      });
+
+      // Import Modal Controls & Drag-and-Drop
+      const importModal = document.getElementById("importModal");
+      const rawInput = document.getElementById("rawJsonInput");
+      const errMsg = document.getElementById("importErrorMsg");
+      const dropZone = document.getElementById("fileDropZone");
+      const fileInput = document.getElementById("recipeFileInput");
+
+      const openImport = () => {
+        errMsg.classList.add("hidden");
+        importModal.classList.remove("hidden");
+      };
+      const closeImport = () => importModal.classList.add("hidden");
+
+      document.getElementById("openImportBtn").addEventListener("click", openImport);
+      document.getElementById("closeImportModalBtn").addEventListener("click", closeImport);
+      document.getElementById("cancelImportBtn").addEventListener("click", closeImport);
+
+      document.getElementById("loadCurrentToEditorBtn").addEventListener("click", () => {
+        rawInput.value = JSON.stringify(state.rawSchema, null, 2);
+        errMsg.classList.add("hidden");
+      });
+
+      document.getElementById("parseAndLoadBtn").addEventListener("click", () => {
+        try {
+          const extracted = extractRecipeFromInput(rawInput.value);
+          loadRecipeObject(extracted);
+          closeImport();
+          showToast(`Loaded "${extracted.name || "Recipe"}"`);
+        } catch (err) {
+          errMsg.textContent = err.message;
+          errMsg.classList.remove("hidden");
+        }
+      });
+
+      const handleFileRead = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          rawInput.value = ev.target.result;
+          try {
+            const extracted = extractRecipeFromInput(rawInput.value);
+            loadRecipeObject(extracted);
+            closeImport();
+            showToast(`Imported "${extracted.name || file.name}"`);
+          } catch (err) {
+            errMsg.textContent = err.message;
+            errMsg.classList.remove("hidden");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      dropZone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => handleFileRead(e.target.files[0]));
+
+      ["dragenter", "dragover"].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add("dropzone-active");
+        });
+      });
+      ["dragleave", "drop"].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("dropzone-active");
+        });
+      });
+      dropZone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleFileRead(file);
+      });
+    });
+  </script>
+</body>
+</html>
