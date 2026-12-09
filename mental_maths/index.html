@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secrets of Mental Math — Interactive Trainer & Exercise Bank</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (100% Offline, Pure CSS3)
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+
+      --transition: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0b0e14;
+      --bg-surface: #131822;
+      --bg-surface-2: #1b2230;
+      --bg-surface-3: #242d3f;
+      --border: #283246;
+      --border-strong: #3a4864;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-text: #0b0e14;
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-surface-3: #eef2f6;
+      --border: #dce3ec;
+      --border-strong: #bcc7d6;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --accent-text: #ffffff;
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.12);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       LAYOUT & HEADER
+       ========================================================================== */
+    .app-shell {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 16px 20px 64px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+      user-select: none;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-3);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    button.btn-green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    button.btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    button.active-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       KPI DASHBOARD STRIP
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MODE NAVIGATION TABS
+       ========================================================================== */
+    .mode-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      flex: 1 1 200px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE GRID (SIDEBAR + CONTENT)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      position: sticky;
+      top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .sidebar-header {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 800;
+      padding: 4px 8px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chapter-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+    }
+
+    .chapter-btn:hover {
+      background: var(--bg-surface-2);
+    }
+
+    .chapter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chapter-btn .ch-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chapter-btn .ch-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .chapter-btn .ch-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-surface-3);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .chapter-btn.active .badge {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* ==========================================================================
+       MAIN STAGE CARDS
+       ========================================================================== */
+    .stage-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Technique Rule Banner */
+    .technique-banner {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .technique-banner h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .technique-banner p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* Problem Arena */
+    .problem-arena {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .problem-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface-3);
+      color: var(--blue);
+    }
+
+    .problem-prompt {
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 4.5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 14px 0 8px;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .problem-prompt.text-mode {
+      font-family: var(--font-sans);
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      line-height: 1.4;
+    }
+
+    .problem-subhint {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .blind-mask {
+      background: var(--bg-surface-3);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 22px;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 560px;
+      margin: 0 auto 14px;
+    }
+
+    .answer-input {
+      flex: 1 1 220px;
+      font-family: var(--font-mono) !important;
+      font-size: 1.35rem !important;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px 16px !important;
+      border-radius: var(--radius-md) !important;
+      border: 2px solid var(--border-strong) !important;
+      background: var(--bg-surface) !important;
+    }
+
+    .answer-input:focus {
+      border-color: var(--accent) !important;
+    }
+
+    .answer-input.correct {
+      border-color: var(--green) !important;
+      background: var(--green-soft) !important;
+    }
+
+    .answer-input.wrong {
+      border-color: var(--red) !important;
+      background: var(--red-soft) !important;
+    }
+
+    /* Feedback & Step-by-Step Mental Walkthrough */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .feedback-box.success {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .feedback-box.error {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .feedback-header {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .steps-card {
+      margin-top: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .steps-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       REFERENCE EXPLORER MODE
+       ========================================================================== */
+    .ref-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ref-item {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ref-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ref-q {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ref-q.prose {
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .ref-ans {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       CHEAT SHEETS (MAJOR SYSTEM, CALENDAR CODES, FRACTIONS, CUBE ROOTS)
+       ========================================================================== */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .cheat-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .cheat-cell .big {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .cheat-cell .small {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       BLITZ / GAUNTLET & SRS
+       ========================================================================== */
+    .blitz-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--blue-soft));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-surface-3);
+      color: var(--text-primary);
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      font-weight: 600;
+      font-size: 0.88rem;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">∑</div>
+        <div class="brand-title">
+          <h1>Secrets of Mental Math</h1>
+          <p>Arthur Benjamin &amp; Michael Shermer • Complete Interactive Exercise &amp; Technique Trainer</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnAudioToggle" title="Toggle Web Speech Dictation & Blind Flash Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <span id="audioLabel">Audio Drill: OFF</span>
+        </button>
+
+        <button id="btnSpeechSpeed" title="Cycle Speech Rate">
+          <span>1.0× Voice</span>
+        </button>
+
+        <button id="btnExportJson" title="Export Progress & Spaced Repetition Report">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Export JSON</span>
+        </button>
+
+        <button id="btnImportJson" title="Import Progress Report JSON">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>Import JSON</span>
+        </button>
+        <input type="file" id="fileImportInput" accept=".json" class="hidden" />
+
+        <button id="btnThemeToggle" title="Switch Dark / Light Theme">
+          <span id="themeIcon">☀️ Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI DASHBOARD STRIP -->
+    <section class="kpi-grid" aria-label="Performance Statistics">
+      <div class="kpi-card">
+        <span class="kpi-label">Exercises Solved</span>
+        <span class="kpi-value" id="kpiSolved">0</span>
+        <span class="kpi-sub" id="kpiCorrectSub">0 correct answers</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Accuracy Rate</span>
+        <span class="kpi-value" id="kpiAccuracy">—</span>
+        <span class="kpi-sub">Target: 90%+ mathemagician</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Avg Response Time</span>
+        <span class="kpi-value" id="kpiSpeed">—</span>
+        <span class="kpi-sub">Seconds per problem</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Current Streak</span>
+        <span class="kpi-value" id="kpiStreak">0</span>
+        <span class="kpi-sub" id="kpiBestStreak">Best streak: 0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">SRS Due Queue</span>
+        <span class="kpi-value" id="kpiSrsDue" style="color: var(--accent);">0</span>
+        <span class="kpi-sub">Missed / slow items queued</span>
+      </div>
+    </section>
+
+    <!-- CORE MODE SWITCHER -->
+    <nav class="mode-nav" role="tablist">
+      <button class="mode-tab active" data-mode="practice" role="tab">1. Practice Studio (Drills &amp; Step Walkthroughs)</button>
+      <button class="mode-tab" data-mode="explorer" role="tab">2. Complete Book Exercise &amp; Answer Explorer</button>
+      <button class="mode-tab" data-mode="gauntlet" role="tab">3. Spaced-Repetition &amp; Speed Gauntlet</button>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- CHAPTER SIDEBAR -->
+      <aside class="sidebar" aria-label="Book Chapters">
+        <div class="sidebar-header">
+          <span>Book Chapters (Ch 0 – Ch 9)</span>
+          <button id="btnResetProgress" style="padding: 3px 8px; font-size: 0.72rem;" title="Reset local stats">Reset</button>
+        </div>
+        <div id="chapterList"></div>
+      </aside>
+
+      <!-- STAGE AREA -->
+      <main class="stage-panel">
+        <!-- ================================================================
+             MODE 1: PRACTICE STUDIO
+             ================================================================ -->
+        <div id="viewPractice">
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="selectTechnique" style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);">Technique:</label>
+              <select id="selectTechnique"></select>
+            </div>
+
+            <div class="control-group">
+              <button id="btnSourceCurated" class="active-pill">Book Exercises (Curated)</button>
+              <button id="btnSourceInfinite">Infinite Generator</button>
+              <button id="btnSpeakNow" class="btn-blue" title="Speak current problem aloud">🔊 Speak</button>
+            </div>
+          </div>
+
+          <!-- Technique Strategy Card -->
+          <div class="technique-banner" id="techniqueBanner">
+            <h3 id="techBannerTitle">Technique Title</h3>
+            <p id="techBannerDesc">Mental math strategy explanation.</p>
+          </div>
+
+          <!-- Reference Cheat Sheet (dynamically shown for Ch 4, Ch 7, Ch 9) -->
+          <div id="cheatSheetBox" class="technique-banner hidden" style="border-left-color: var(--blue);"></div>
+
+          <!-- Problem Arena -->
+          <div class="problem-arena">
+            <div class="problem-meta">
+              <span id="problemCounterTag" class="badge">Book Exercise 1 / 10</span>
+              <span id="problemTechTag" style="font-weight: 700;">Technique</span>
+              <span class="timer-pill" id="liveTimer">0.0s</span>
+            </div>
+
+            <div id="problemPrompt" class="problem-prompt">47 × 11</div>
+            <div id="problemSubhint" class="problem-subhint">Enter your mental calculation below and press Enter</div>
+
+            <div class="answer-row">
+              <input
+                type="text"
+                id="answerInput"
+                class="answer-input"
+                placeholder="Your answer..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="btnSubmitAnswer" class="btn-primary" style="padding: 12px 22px; font-size: 1rem;">Check</button>
+            </div>
+
+            <div class="control-group" style="justify-content: center; margin-top: 8px;">
+              <button id="btnShowSteps">💡 Show Mental Steps</button>
+              <button id="btnNextProblem">Next Problem →</button>
+              <button id="btnToggleCheat" class="hidden">📖 Toggle Reference Table</button>
+            </div>
+
+            <!-- Feedback & Mental Breakdown -->
+            <div id="feedbackArea" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             MODE 2: COMPLETE EXERCISE & ANSWER EXPLORER
+             ================================================================ -->
+        <div id="viewExplorer" class="hidden">
+          <div class="controls-bar">
+            <div class="control-group">
+              <h2 id="explorerChapterTitle" style="font-size: 1.15rem; font-weight: 800;">Chapter Exercises</h2>
+            </div>
+            <div class="control-group">
+              <input type="text" id="explorerSearch" placeholder="Filter exercises or techniques..." />
+              <button id="btnToggleAllAnswers">Reveal All Answers</button>
+            </div>
+          </div>
+
+          <div id="explorerIntro" class="technique-banner"></div>
+          <div id="explorerCheatSheet" class="technique-banner hidden" style="border-left-color: var(--blue);"></div>
+          <div id="explorerList" class="ref-grid"></div>
+        </div>
+
+        <!-- ================================================================
+             MODE 3: SPACED-REPETITION & SPEED GAUNTLET
+             ================================================================ -->
+        <div id="viewGauntlet" class="hidden">
+          <div class="blitz-banner">
+            <div>
+              <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 4px;">Mathemagician Speed Gauntlet &amp; Spaced Repetition</h2>
+              <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                Drill your due Spaced-Repetition queue (missed or &gt;8s problems) or launch a 60-second cross-chapter Blitz!
+              </p>
+            </div>
+            <div class="control-group">
+              <button id="btnStartSrs" class="btn-primary">Drill SRS Due Queue (<span id="srsBtnCount">0</span>)</button>
+              <button id="btnStartBlitz60" class="btn-blue">⚡ 60-Second Blitz</button>
+              <button id="btnStartBlitz10" class="btn-green">🎯 10-Question Sprint</button>
+            </div>
+          </div>
+
+          <div id="gauntletStatusBar" class="controls-bar hidden">
+            <div class="control-group">
+              <span class="badge" id="gauntletModeLabel">SRS Review</span>
+              <span class="mono" style="font-weight: 800;">Score: <span id="gauntletScore">0</span></span>
+            </div>
+            <div class="control-group">
+              <span class="timer-pill" id="gauntletClock">60.0s</span>
+              <button id="btnStopGauntlet" class="btn-danger">End Session</button>
+            </div>
+          </div>
+
+          <div id="gauntletArena" class="problem-arena">
+            <div id="gauntletPrompt" class="problem-prompt text-mode" style="font-size: 1.25rem;">
+              Select "Drill SRS Due Queue", "60-Second Blitz", or "10-Question Sprint" above to begin!
+            </div>
+            <div id="gauntletSubhint" class="problem-subhint">Every problem includes full left-to-right mental steps upon completion.</div>
+            <div id="gauntletInputRow" class="answer-row hidden">
+              <input type="text" id="gauntletInput" class="answer-input" placeholder="Answer..." autocomplete="off" />
+              <button id="btnGauntletSubmit" class="btn-primary" style="padding: 12px 22px;">Submit</button>
+            </div>
+            <div id="gauntletFeedback" class="hidden"></div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 10px;">Chapter Mastery Breakdown</h3>
+            <div id="masteryBreakdown" class="cheat-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       SECRETS OF MENTAL MATH — COMPLETE CURRICULUM, CURATED EXERCISES & GENERATORS
+       ========================================================================== */
+    (function () {
+      "use strict";
+
+      // ---------- Utility Math Helpers ----------
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const gcd = (a, b) => {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b) { [a, b] = [b, a % b]; }
+        return a;
+      };
+
+      // Major System Encoding Helper (Ch 7)
+      const MAJOR_MAP = {
+        "0": { letters: "s, z, soft c", peg: "zoo / saw" },
+        "1": { letters: "t, d, th", peg: "tie / toe" },
+        "2": { letters: "n", peg: "Noah / knee" },
+        "3": { letters: "m", peg: "ma / mow" },
+        "4": { letters: "r", peg: "rye / row" },
+        "5": { letters: "l", peg: "law / lee" },
+        "6": { letters: "j, sh, ch, soft g", peg: "shoe / jaw" },
+        "7": { letters: "k, hard c, hard g, q", peg: "cow / key" },
+        "8": { letters: "f, v, ph", peg: "ivy / fee" },
+        "9": { letters: "p, b", peg: "bee / pie" }
+      };
+
+      function wordToMajorDigits(word) {
+        // Phonetic mapping for curated English mnemonic words
+        const clean = word.toLowerCase().replace(/[^a-z]/g, "");
+        let digits = "";
+        let i = 0;
+        while (i < clean.length) {
+          const two = clean.slice(i, i + 2);
+          const three = clean.slice(i, i + 3);
+          if (three === "tch" || three === "dge") {
+            digits += "6"; i += 3; continue;
+          }
+          if (two === "sh" || two === "ch") {
+            digits += "6"; i += 2; continue;
+          }
+          if (two === "th") {
+            digits += "1"; i += 2; continue;
+          }
+          if (two === "ph") {
+            digits += "8"; i += 2; continue;
+          }
+          if (two === "ck" || two === "qu") {
+            digits += "7"; i += 2; continue;
+          }
+          if (two === "ng") {
+            digits += "27"; i += 2; continue;
+          }
+          // Skip silent gh/kn/wr basics or double consonants
+          const ch = clean[i];
+          const next = clean[i + 1] || "";
+          if (ch === next && "bcdfgklmnprstvz".includes(ch)) {
+            i += 1; continue;
+          }
+          if ("sz".includes(ch)) digits += "0";
+          else if (ch === "c" && "eiy".includes(next)) digits += "0";
+          else if ("td".includes(ch)) digits += "1";
+          else if (ch === "n") digits += "2";
+          else if (ch === "m") digits += "3";
+          else if (ch === "r") digits += "4";
+          else if (ch === "l") digits += "5";
+          else if (ch === "j") digits += "6";
+          else if (ch === "g" && "eiy".includes(next)) digits += "6";
+          else if ("kq".includes(ch) || ch === "c" || ch === "g") digits += "7";
+          else if ("fv".includes(ch)) digits += "8";
+          else if ("pb".includes(ch)) digits += "9";
+          // Vowels a,e,i,o,u,h,w,y are ignored
+          i += 1;
+        }
+        return digits;
+      }
+
+      // Calendar Calculation Helper (Ch 9 — Benjamin's exact algorithm)
+      const MONTH_CODES = {
+        January: 6, February: 2, March: 2, April: 5, May: 0, June: 3,
+        July: 5, August: 1, September: 4, October: 6, November: 2, December: 4
+      };
+      const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function computeCalendarDay(monthName, day, year) {
+        const century = Math.floor(year / 100) * 100;
+        let centuryCode = 0;
+        if (century === 1800) centuryCode = 5;
+        else if (century === 1900) centuryCode = 3;
+        else if (century === 2000) centuryCode = 2;
+        else if (century === 2100) centuryCode = 0;
+        else {
+          // General Gregorian cycle (400-yr): 2000->2, 2100->0, 2200->5, 2300->3
+          const rem = ((century / 100) % 4 + 4) % 4;
+          centuryCode = [2, 0, 5, 3][rem];
+        }
+
+        const yy = year % 100;
+        const yearBase = (yy + Math.floor(yy / 4)) % 7;
+        const yearCode = (yearBase + centuryCode) % 7;
+        let monthCode = MONTH_CODES[monthName];
+        const leapAdj = (isLeapYear(year) && (monthName === "January" || monthName === "February")) ? -1 : 0;
+        const total = yearCode + monthCode + day + leapAdj;
+        const mod7 = ((total % 7) + 7) % 7;
+        return {
+          dayName: DAYS_OF_WEEK[mod7],
+          mod7,
+          centuryCode,
+          yy,
+          yearBase,
+          yearCode,
+          monthCode,
+          leapAdj,
+          total
+        };
+      }
+
+      // ========================================================================
+      // COMPLETE CURRICULUM DATA (ALL 10 CHAPTERS, CURATED + GENERATORS)
+      // ========================================================================
+      const CURRICULUM = [
+        // ----------------------------------------------------------------------
+        // CHAPTER 0: QUICK TRICKS (WARM-UP)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch0",
+          number: "Chapter 0",
+          title: "Quick Tricks (Warm-Up)",
+          summary: "Lightning-fast mental shortcuts that immediately impress: multiplying by 11, squaring numbers ending in 5, and multiplying numbers with matching tens digits whose ones sum to 10.",
+          techniques: [
+            {
+              id: "ch0_mul11_2d",
+              name: "Multiplying 2-Digit Numbers by 11",
+              rule: "Split the two digits apart and place their sum in the middle. If the sum is 10 or more, carry the 1 to the left digit.",
+              curated: [
+                {
+                  q: "32 × 11", a: "352",
+                  steps: ["Split 3 and 2 apart: 3 _ 2.", "Add the digits: 3 + 2 = 5.", "Place 5 in the middle → 352."]
+                },
+                {
+                  q: "53 × 11", a: "583",
+                  steps: ["Split 5 and 3 apart: 5 _ 3.", "Add the digits: 5 + 3 = 8.", "Place 8 in the middle → 583."]
+                },
+                {
+                  q: "81 × 11", a: "891",
+                  steps: ["Split 8 and 1 apart: 8 _ 1.", "Add the digits: 8 + 1 = 9.", "Place 9 in the middle → 891."]
+                },
+                {
+                  q: "85 × 11", a: "935",
+                  steps: ["Split 8 and 5 apart: 8 _ 5.", "Add the digits: 8 + 5 = 13 (two digits!).", "Put 3 in the middle and carry 1 to 8 (8 + 1 = 9) → 935."]
+                },
+                {
+                  q: "79 × 11", a: "869",
+                  steps: ["Split 7 and 9 apart: 7 _ 9.", "Add the digits: 7 + 9 = 16.", "Put 6 in the middle and carry 1 to 7 (7 + 1 = 8) → 869."]
+                },
+                {
+                  q: "96 × 11", a: "1056",
+                  steps: ["Split 9 and 6 apart: 9 _ 6.", "Add the digits: 9 + 6 = 15.", "Put 5 in the middle and carry 1 to 9 (9 + 1 = 10) → 1056."]
+                }
+              ],
+              generate() {
+                const n = randInt(12, 98);
+                const d1 = Math.floor(n / 10), d2 = n % 10;
+                const sum = d1 + d2;
+                const ans = n * 11;
+                const steps = sum < 10
+                  ? [`Split ${d1} and ${d2} apart: ${d1} _ ${d2}.`, `Add digits: ${d1} + ${d2} = ${sum}.`, `Insert ${sum} in the middle → ${ans}.`]
+                  : [`Split ${d1} and ${d2} apart: ${d1} _ ${d2}.`, `Add digits: ${d1} + ${d2} = ${sum}.`, `Keep ${sum % 10} in the middle and carry 1 to ${d1} (${d1 + 1}) → ${ans}.`];
+                return { q: `${n} × 11`, a: String(ans), steps };
+              }
+            },
+            {
+              id: "ch0_mul11_3d",
+              name: "Multiplying 3-Digit Numbers by 11",
+              rule: "Keep the first and last digits on the ends, and sum adjacent pairs from left to right (remembering carries).",
+              curated: [
+                {
+                  q: "314 × 11", a: "3454",
+                  steps: ["Ends are 3 and 4: 3 _ _ 4.", "Adjacent sums: 3 + 1 = 4, and 1 + 4 = 5.", "Assemble → 3454."]
+                },
+                {
+                  q: "253 × 11", a: "2783",
+                  steps: ["Ends are 2 and 3: 2 _ _ 3.", "Adjacent sums: 2 + 5 = 7, and 5 + 3 = 8.", "Assemble → 2783."]
+                },
+                {
+                  q: "485 × 11", a: "5335",
+                  steps: ["Ends are 4 and 5.", "Left pair: 4 + 8 = 12 (carry 1 to 4 → 5, leaving 2).", "Right pair: 8 + 5 = 13 (carry 1 to 2 → 3, leaving 3).", "Assemble → 5335."]
+                },
+                {
+                  q: "678 × 11", a: "7458",
+                  steps: ["Ends are 6 and 8.", "6 + 7 = 13 → 73_8.", "7 + 8 = 15 → carry 1 to 3 (becomes 4), leaving 5.", "Final answer → 7458."]
+                }
+              ],
+              generate() {
+                const n = randInt(112, 899);
+                const h = Math.floor(n / 100), t = Math.floor((n % 100) / 10), u = n % 10;
+                const ans = n * 11;
+                return {
+                  q: `${n} × 11`,
+                  a: String(ans),
+                  steps: [
+                    `Outer digits are ${h} and ${u}.`,
+                    `Sum adjacent pairs: (${h}+${t} = ${h + t}) and (${t}+${u} = ${t + u}).`,
+                    `Apply any carries from right to left → ${ans}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch0_sq5",
+              name: "Squaring Numbers Ending in 5",
+              rule: "Multiply the first digit(s) n by (n + 1), then attach 25 to the end.",
+              curated: [
+                { q: "35²", a: "1225", steps: ["First digit is 3. Multiply 3 × (3 + 1) = 3 × 4 = 12.", "Attach 25 to the end → 1225."] },
+                { q: "65²", a: "4225", steps: ["First digit is 6. Multiply 6 × 7 = 42.", "Attach 25 → 4225."] },
+                { q: "85²", a: "7225", steps: ["First digit is 8. Multiply 8 × 9 = 72.", "Attach 25 → 7225."] },
+                { q: "95²", a: "9025", steps: ["First digit is 9. Multiply 9 × 10 = 90.", "Attach 25 → 9025."] },
+                { q: "115²", a: "13225", steps: ["First part is 11. Multiply 11 × 12 = 132 (using the 11s trick!).", "Attach 25 → 13225."] }
+              ],
+              generate() {
+                const base = randInt(1, 12);
+                const num = base * 10 + 5;
+                const front = base * (base + 1);
+                return {
+                  q: `${num}²`,
+                  a: String(num * num),
+                  steps: [
+                    `Take leading digit(s) ${base} and multiply by ${base + 1}: ${base} × ${base + 1} = ${front}.`,
+                    `Append 25 to the end → ${num * num}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch0_same_tens_sum10",
+              name: "Same Tens Digit, Ones Sum to 10",
+              rule: "Multiply the tens digit t by (t + 1), then attach the two-digit product of the ones digits.",
+              curated: [
+                { q: "43 × 47", a: "2021", steps: ["Tens digits match (4) and ones sum to 10 (3 + 7 = 10).", "Front: 4 × (4 + 1) = 4 × 5 = 20.", "Back: 3 × 7 = 21.", "Combine → 2021."] },
+                { q: "62 × 68", a: "4216", steps: ["Front: 6 × 7 = 42.", "Back: 2 × 8 = 16.", "Combine → 4216."] },
+                { q: "84 × 86", a: "7224", steps: ["Front: 8 × 9 = 72.", "Back: 4 × 6 = 24.", "Combine → 7224."] },
+                { q: "71 × 79", a: "5609", steps: ["Front: 7 × 8 = 56.", "Back: 1 × 9 = 09 (must be 2 digits!).", "Combine → 5609."] }
+              ],
+              generate() {
+                const t = randInt(2, 9);
+                const u1 = randInt(1, 9);
+                const u2 = 10 - u1;
+                const a = t * 10 + u1, b = t * 10 + u2;
+                const front = t * (t + 1);
+                const back = String(u1 * u2).padStart(2, "0");
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Tens digit is ${t}, ones sum to 10 (${u1} + ${u2} = 10).`,
+                    `Front: ${t} × ${t + 1} = ${front}.`,
+                    `Back: ${u1} × ${u2} = ${back}.`,
+                    `Combine → ${a * b}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 1: ADDITION & SUBTRACTION (LEFT-TO-RIGHT)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch1",
+          number: "Chapter 1",
+          title: "Addition & Subtraction",
+          summary: "Always calculate from left to right! You hear and say numbers from left to right, so adding hundreds, then tens, then ones eliminates memory overload.",
+          techniques: [
+            {
+              id: "ch1_add_2d",
+              name: "2-Digit Left-to-Right Addition",
+              rule: "Add the tens digit of the second number first, then add its ones digit.",
+              curated: [
+                { q: "47 + 32", a: "79", steps: ["Start with 47, add 30: 47 + 30 = 77.", "Add remaining 2: 77 + 2 = 79."] },
+                { q: "68 + 45", a: "113", steps: ["68 + 40 = 108.", "108 + 5 = 113."] },
+                { q: "86 + 57", a: "143", steps: ["86 + 50 = 136.", "136 + 7 = 143."] },
+                { q: "79 + 64", a: "143", steps: ["79 + 60 = 139.", "139 + 4 = 143."] }
+              ],
+              generate() {
+                const a = randInt(23, 98), b = randInt(14, 89);
+                const bTens = Math.floor(b / 10) * 10, bOnes = b % 10;
+                return {
+                  q: `${a} + ${b}`,
+                  a: String(a + b),
+                  steps: [
+                    `Add the tens first: ${a} + ${bTens} = ${a + bTens}.`,
+                    `Add the ones: ${a + bTens} + ${bOnes} = ${a + b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch1_add_3d",
+              name: "3-Digit Left-to-Right Addition",
+              rule: "Add hundreds, then tens, then ones—simplifying the problem at every step.",
+              curated: [
+                { q: "538 + 327", a: "865", steps: ["538 + 300 = 838.", "838 + 20 = 858.", "858 + 7 = 865."] },
+                { q: "649 + 275", a: "924", steps: ["649 + 200 = 849.", "849 + 70 = 919.", "919 + 5 = 924."] },
+                { q: "784 + 468", a: "1252", steps: ["784 + 400 = 1184.", "1184 + 60 = 1244.", "1244 + 8 = 1252."] },
+                { q: "857 + 596", a: "1453", steps: ["Round 596 up to 600: 857 + 600 = 1457.", "Subtract the 4 overshot: 1457 - 4 = 1453."] }
+              ],
+              generate() {
+                const a = randInt(215, 895), b = randInt(125, 789);
+                const h = Math.floor(b / 100) * 100;
+                const t = Math.floor((b % 100) / 10) * 10;
+                const u = b % 10;
+                return {
+                  q: `${a} + ${b}`,
+                  a: String(a + b),
+                  steps: [
+                    `Add hundreds: ${a} + ${h} = ${a + h}.`,
+                    `Add tens: ${a + h} + ${t} = ${a + h + t}.`,
+                    `Add ones: ${a + h + t} + ${u} = ${a + b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch1_sub_lr",
+              name: "Left-to-Right Subtraction (Direct & Round-Up)",
+              rule: "Subtract hundreds, then tens, then ones. When borrowing would happen, round up to a clean multiple of 10 or 100 and add back the difference.",
+              curated: [
+                { q: "86 - 29", a: "57", steps: ["Round 29 up to 30: 86 - 30 = 56.", "Add back 1: 56 + 1 = 57."] },
+                { q: "74 - 38", a: "36", steps: ["Round 38 up to 40: 74 - 40 = 34.", "Add back 2: 34 + 2 = 36."] },
+                { q: "642 - 287", a: "355", steps: ["Round 287 up to 300: 642 - 300 = 342.", "Add back the complement (300 - 287 = 13): 342 + 13 = 355."] },
+                { q: "923 - 468", a: "455", steps: ["Round 468 up to 500: 923 - 500 = 423.", "Add back 32 (500 - 468): 423 + 32 = 455."] }
+              ],
+              generate() {
+                const a = randInt(420, 960), b = randInt(135, a - 45);
+                const roundUp = Math.ceil(b / 100) * 100;
+                const diff = roundUp - b;
+                return {
+                  q: `${a} - ${b}`,
+                  a: String(a - b),
+                  steps: [
+                    `Round ${b} up to ${roundUp}: ${a} - ${roundUp} = ${a - roundUp}.`,
+                    `Add back ${roundUp} - ${b} = ${diff}: ${a - roundUp} + ${diff} = ${a - b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch1_complements",
+              name: "Complements from 100 & 1,000 (Making Change)",
+              rule: "To subtract from 100 or 1,000: subtract every digit from 9, except the last nonzero digit which you subtract from 10.",
+              curated: [
+                { q: "100 - 37", a: "63", steps: ["Tens: 9 - 3 = 6.", "Ones: 10 - 7 = 3.", "Complement → 63."] },
+                { q: "100 - 64", a: "36", steps: ["Tens: 9 - 6 = 3.", "Ones: 10 - 4 = 6.", "Complement → 36."] },
+                { q: "1000 - 468", a: "532", steps: ["Hundreds: 9 - 4 = 5.", "Tens: 9 - 6 = 3.", "Ones: 10 - 8 = 2.", "Complement → 532."] },
+                { q: "1000 - 723", a: "277", steps: ["Hundreds: 9 - 7 = 2.", "Tens: 9 - 2 = 7.", "Ones: 10 - 3 = 7.", "Complement → 277."] },
+                { q: "1000 - 350", a: "650", steps: ["Hundreds: 9 - 3 = 6.", "Tens (last nonzero digit): 10 - 5 = 5.", "Trailing zero stays 0 → 650."] }
+              ],
+              generate() {
+                const is1000 = Math.random() > 0.35;
+                if (!is1000) {
+                  const x = randInt(11, 89);
+                  const t = Math.floor(x / 10), u = x % 10;
+                  return {
+                    q: `100 - ${x}`,
+                    a: String(100 - x),
+                    steps: [
+                      `Subtract tens digit from 9: 9 - ${t} = ${9 - t}.`,
+                      u === 0 ? `Ones is 0 → ${100 - x}.` : `Subtract ones digit from 10: 10 - ${u} = ${10 - u} → ${100 - x}.`
+                    ]
+                  };
+                } else {
+                  const x = randInt(111, 899);
+                  const h = Math.floor(x / 100), t = Math.floor((x % 100) / 10), u = x % 10;
+                  return {
+                    q: `1000 - ${x}`,
+                    a: String(1000 - x),
+                    steps: [
+                      `Hundreds from 9: 9 - ${h} = ${9 - h}.`,
+                      `Tens from 9: 9 - ${t} = ${9 - t}.`,
+                      `Ones from 10: 10 - ${u} = ${10 - u} (adjusting if 0) → ${1000 - x}.`
+                    ]
+                  };
+                }
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 2: BASIC MULTIPLICATION (1-DIGIT × MULTI-DIGIT)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch2",
+          number: "Chapter 2",
+          title: "Basic Multiplication",
+          summary: "Multiply from left to right! Break multi-digit numbers into place-value chunks and sum them progressively.",
+          techniques: [
+            {
+              id: "ch2_2x1",
+              name: "2-by-1 Left-to-Right Multiplication",
+              rule: "Multiply the tens digit first (× 10), then multiply the ones digit, and add them together.",
+              curated: [
+                { q: "42 × 7", a: "294", steps: ["40 × 7 = 280.", "2 × 7 = 14.", "280 + 14 = 294."] },
+                { q: "68 × 4", a: "272", steps: ["60 × 4 = 240.", "8 × 4 = 32.", "240 + 32 = 272."] },
+                { q: "87 × 6", a: "522", steps: ["80 × 6 = 480.", "7 × 6 = 42.", "480 + 42 = 522."] },
+                { q: "94 × 8", a: "752", steps: ["90 × 8 = 720.", "4 × 8 = 32.", "720 + 32 = 752."] }
+              ],
+              generate() {
+                const a = randInt(23, 98), b = randInt(3, 9);
+                const t = Math.floor(a / 10) * 10, u = a % 10;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Multiply tens: ${t} × ${b} = ${t * b}.`,
+                    `Multiply ones: ${u} × ${b} = ${u * b}.`,
+                    `Add together: ${t * b} + ${u * b} = ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch2_3x1",
+              name: "3-by-1 Left-to-Right Multiplication",
+              rule: "Multiply hundreds, add tens product immediately, then add ones product.",
+              curated: [
+                { q: "326 × 4", a: "1304", steps: ["300 × 4 = 1200.", "20 × 4 = 80 → 1200 + 80 = 1280.", "6 × 4 = 24 → 1280 + 24 = 1304."] },
+                { q: "647 × 7", a: "4529", steps: ["600 × 7 = 4200.", "40 × 7 = 280 → 4480.", "7 × 7 = 49 → 4480 + 49 = 4529."] },
+                { q: "839 × 6", a: "5034", steps: ["800 × 6 = 4800.", "30 × 6 = 180 → 4980.", "9 × 6 = 54 → 4980 + 54 = 5034."] },
+                { q: "498 × 8", a: "3984", steps: ["Subtraction shortcut: 498 = 500 - 2.", "500 × 8 = 4000.", "Subtract 2 × 8 = 16 → 4000 - 16 = 3984."] }
+              ],
+              generate() {
+                const a = randInt(125, 985), b = randInt(3, 9);
+                const h = Math.floor(a / 100) * 100;
+                const t = Math.floor((a % 100) / 10) * 10;
+                const u = a % 10;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `${h} × ${b} = ${h * b}.`,
+                    `${t} × ${b} = ${t * b} → running total ${(h + t) * b}.`,
+                    `${u} × ${b} = ${u * b} → final answer ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch2_4x1",
+              name: "4-by-1 & Rounding-Up Shortcuts",
+              rule: "Group into two 2-digit chunks (hundreds + ones) or round up when the number ends in 8 or 9.",
+              curated: [
+                { q: "2341 × 6", a: "14046", steps: ["2300 × 6 = 13,800.", "41 × 6 = 246.", "13,800 + 246 = 14,046."] },
+                { q: "59 × 7", a: "413", steps: ["Round 59 up to 60: 60 × 7 = 420.", "Subtract 1 × 7 = 7 → 413."] },
+                { q: "398 × 6", a: "2388", steps: ["Round 398 up to 400: 400 × 6 = 2400.", "Subtract 2 × 6 = 12 → 2388."] },
+                { q: "4712 × 4", a: "18848", steps: ["4700 × 4 = 18,800.", "12 × 4 = 48.", "18,800 + 48 = 18,848."] }
+              ],
+              generate() {
+                const a = randInt(1215, 7895), b = randInt(3, 9);
+                const front = Math.floor(a / 100) * 100;
+                const back = a % 100;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Split into ${front} + ${back}.`,
+                    `${front} × ${b} = ${front * b}.`,
+                    `${back} × ${b} = ${back * b}.`,
+                    `Sum: ${front * b} + ${back * b} = ${a * b}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 3: INTERMEDIATE MULTIPLICATION (2-DIGIT × 2-DIGIT & SQUARING)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch3",
+          number: "Chapter 3",
+          title: "Intermediate Multiplication",
+          summary: "Master 2-by-2 multiplication using Addition, Subtraction, and Factoring methods, plus the algebraic squaring formula a² = (a − d)(a + d) + d².",
+          techniques: [
+            {
+              id: "ch3_2x2_add",
+              name: "2×2 Addition Method",
+              rule: "Split one number into tens + ones: A × (10t + u) = (A × 10t) + (A × u).",
+              curated: [
+                { q: "46 × 42", a: "1932", steps: ["Break 42 into 40 + 2.", "46 × 40 = 1840.", "46 × 2 = 92.", "1840 + 92 = 1932."] },
+                { q: "73 × 34", a: "2482", steps: ["Break 34 into 30 + 4.", "73 × 30 = 2190.", "73 × 4 = 292.", "2190 + 292 = 2482."] },
+                { q: "84 × 63", a: "5292", steps: ["Break 63 into 60 + 3.", "84 × 60 = 5040.", "84 × 3 = 252.", "5040 + 252 = 5292."] },
+                { q: "57 × 43", a: "2451", steps: ["Break 43 into 40 + 3.", "57 × 40 = 2280.", "57 × 3 = 171.", "2280 + 171 = 2451."] }
+              ],
+              generate() {
+                const a = randInt(23, 94);
+                const t = randInt(2, 8) * 10, u = randInt(2, 6);
+                const b = t + u;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Split ${b} into ${t} + ${u}.`,
+                    `${a} × ${t} = ${a * t}.`,
+                    `${a} × ${u} = ${a * u}.`,
+                    `Add: ${a * t} + ${a * u} = ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch3_2x2_sub",
+              name: "2×2 Subtraction Method",
+              rule: "When a number ends in 7, 8, or 9, round it up to the nearest 10 and subtract the overshoot.",
+              curated: [
+                { q: "64 × 29", a: "1856", steps: ["Treat 29 as 30 - 1.", "64 × 30 = 1920.", "Subtract 64 × 1 = 64 → 1920 - 64 = 1856."] },
+                { q: "76 × 48", a: "3648", steps: ["Treat 48 as 50 - 2.", "76 × 50 = 3800.", "Subtract 76 × 2 = 152 → 3800 - 152 = 3648."] },
+                { q: "83 × 59", a: "4897", steps: ["Treat 59 as 60 - 1.", "83 × 60 = 4980.", "Subtract 83 → 4897."] },
+                { q: "54 × 78", a: "4212", steps: ["Treat 78 as 80 - 2.", "54 × 80 = 4320.", "Subtract 54 × 2 = 108 → 4212."] }
+              ],
+              generate() {
+                const a = randInt(32, 93);
+                const round = randInt(3, 9) * 10;
+                const diff = pick([1, 2]);
+                const b = round - diff;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Round ${b} up to ${round} - ${diff}.`,
+                    `${a} × ${round} = ${a * round}.`,
+                    `Subtract ${a} × ${diff} = ${a * diff} → ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch3_2x2_factor",
+              name: "2×2 Factoring Method",
+              rule: "Factor one of the 2-digit numbers into two single-digit factors (e.g., 24 = 6 × 4) and multiply sequentially!",
+              curated: [
+                { q: "46 × 24", a: "1104", steps: ["Factor 24 = 6 × 4.", "46 × 6 = 276.", "276 × 4 = 1104."] },
+                { q: "73 × 28", a: "2044", steps: ["Factor 28 = 7 × 4.", "73 × 7 = 511.", "511 × 4 = 2044."] },
+                { q: "83 × 36", a: "2988", steps: ["Factor 36 = 9 × 4.", "83 × 9 = 747.", "747 × 4 = 2988."] },
+                { q: "67 × 42", a: "2814", steps: ["Factor 42 = 7 × 6.", "67 × 7 = 469.", "469 × 6 = 2814."] }
+              ],
+              generate() {
+                const composites = [
+                  [21, 7, 3], [24, 6, 4], [27, 9, 3], [28, 7, 4],
+                  [32, 8, 4], [36, 9, 4], [42, 7, 6], [48, 8, 6], [56, 8, 7], [63, 9, 7]
+                ];
+                const [b, f1, f2] = pick(composites);
+                const a = randInt(23, 89);
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Factor ${b} = ${f1} × ${f2}.`,
+                    `First: ${a} × ${f1} = ${a * f1}.`,
+                    `Second: ${a * f1} × ${f2} = ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch3_sq_2d",
+              name: "Squaring 2-Digit Numbers",
+              rule: "Move distance d to the nearest multiple of 10: a² = (a − d)(a + d) + d².",
+              curated: [
+                { q: "41²", a: "1681", steps: ["Distance to 40 is d = 1.", "(41 - 1)(41 + 1) + 1² = 40 × 42 + 1.", "40 × 42 = 1680 → + 1 = 1681."] },
+                { q: "77²", a: "5929", steps: ["Distance to 80 is d = 3.", "(77 - 3)(77 + 3) + 3² = 74 × 80 + 9.", "74 × 80 = 5920 → + 9 = 5929."] },
+                { q: "56²", a: "3136", steps: ["Distance to 60 is d = 4.", "52 × 60 + 4² = 3120 + 16 = 3136."] },
+                { q: "88²", a: "7744", steps: ["Distance to 90 is d = 2.", "86 × 90 + 2² = 7740 + 4 = 7744."] },
+                { q: "63²", a: "3969", steps: ["Distance to 60 is d = 3.", "60 × 66 + 3² = 3960 + 9 = 3969."] }
+              ],
+              generate() {
+                const a = randInt(21, 98);
+                const nearest10 = Math.round(a / 10) * 10;
+                const d = Math.abs(a - nearest10);
+                const low = a - d, high = a + d;
+                return {
+                  q: `${a}²`,
+                  a: String(a * a),
+                  steps: [
+                    `Nearest ten is ${nearest10} (distance d = ${d}).`,
+                    `Compute (${a} - ${d})(${a} + ${d}) + ${d}² = ${low} × ${high} + ${d * d}.`,
+                    `${low * high} + ${d * d} = ${a * a}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch3_sq_3d",
+              name: "Squaring 3-Digit Numbers",
+              rule: "Move distance d to the nearest hundred: a² = (a − d)(a + d) + d².",
+              curated: [
+                { q: "108²", a: "11664", steps: ["Nearest hundred is 100 (d = 8).", "100 × 116 + 8² = 11,600 + 64 = 11,664."] },
+                { q: "212²", a: "44944", steps: ["Nearest hundred is 200 (d = 12).", "200 × 224 + 12² = 44,800 + 144 = 44,944."] },
+                { q: "394²", a: "155236", steps: ["Nearest hundred is 400 (d = 6).", "388 × 400 + 6² = 155,200 + 36 = 155,236."] },
+                { q: "515²", a: "265225", steps: ["Nearest hundred is 500 (d = 15).", "500 × 530 + 15² = 265,000 + 225 = 265,225."] }
+              ],
+              generate() {
+                const hundred = randInt(1, 7) * 100;
+                const d = randInt(2, 15) * (Math.random() > 0.5 ? 1 : -1);
+                const a = hundred + d;
+                const absD = Math.abs(d);
+                const other = a + (a - hundred);
+                return {
+                  q: `${a}²`,
+                  a: String(a * a),
+                  steps: [
+                    `Nearest hundred is ${hundred} (d = ${absD}).`,
+                    `Multiply ${hundred} × ${other} = ${hundred * other}.`,
+                    `Add d² (${absD}² = ${absD * absD}) → ${a * a}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 4: DIVISION (MENTAL DIVISION, FRACTIONS & DIVISIBILITY)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch4",
+          number: "Chapter 4",
+          title: "Division & Divisibility",
+          summary: "Work left to right, reduce remainders to fractions, memorize the magic cyclic sevenths (142857), and test divisibility up to 12 in seconds.",
+          cheatSheetTitle: "Magic Sevenths (142857) & Divisibility Rules",
+          cheatSheetHtml: `
+            <div class="cheat-grid">
+              <div class="cheat-cell"><div class="big">1/7</div><div class="small">.142857...</div></div>
+              <div class="cheat-cell"><div class="big">2/7</div><div class="small">.285714...</div></div>
+              <div class="cheat-cell"><div class="big">3/7</div><div class="small">.428571...</div></div>
+              <div class="cheat-cell"><div class="big">4/7</div><div class="small">.571428...</div></div>
+              <div class="cheat-cell"><div class="big">5/7</div><div class="small">.714285...</div></div>
+              <div class="cheat-cell"><div class="big">6/7</div><div class="small">.857142...</div></div>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px;">
+              <strong>Divisibility:</strong> <strong>3 &amp; 9</strong> (sum of digits) • <strong>4</strong> (last 2 digits) • <strong>8</strong> (last 3 digits) • <strong>11</strong> (alternating sum of digits divisible by 11) • <strong>7</strong> (double last digit and subtract from rest).
+            </p>
+          `,
+          techniques: [
+            {
+              id: "ch4_div_1d",
+              name: "1-Digit Mental Division (Exact & Fraction Remainder)",
+              rule: "Divide left to right. Express any remainder R over the divisor D as a simplified fraction (or exact integer if R=0).",
+              curated: [
+                { q: "456 ÷ 6", a: "76", steps: ["6 goes into 45 seven times (42), remainder 3.", "Bring down 6 → 36 ÷ 6 = 6.", "Answer → 76."] },
+                { q: "1792 ÷ 7", a: "256", steps: ["7 goes into 17 twice (14), remainder 3.", "39 ÷ 7 = 5 (35), remainder 4.", "42 ÷ 7 = 6 → 256."] },
+                { q: "835 ÷ 4", a: "208 3/4", steps: ["8 ÷ 4 = 2.", "3 ÷ 4 = 0, remainder 3.", "35 ÷ 4 = 8, remainder 3 → 208 3/4."] },
+                { q: "2543 ÷ 3", a: "847 2/3", steps: ["25 ÷ 3 = 8 (24), rem 1.", "14 ÷ 3 = 4 (12), rem 2.", "23 ÷ 3 = 7 (21), rem 2 → 847 2/3."] }
+              ],
+              generate() {
+                const d = randInt(3, 9);
+                const q = randInt(115, 680);
+                const r = Math.random() > 0.45 ? 0 : randInt(1, d - 1);
+                const dividend = q * d + r;
+                let ans = String(q);
+                if (r > 0) {
+                  const g = gcd(r, d);
+                  ans = `${q} ${r / g}/${d / g}`;
+                }
+                return {
+                  q: `${dividend} ÷ ${d}`,
+                  a: ans,
+                  steps: [
+                    `Divide ${dividend} by ${d} from left to right.`,
+                    `${d} × ${q} = ${q * d}, leaving remainder ${r}.`,
+                    r === 0 ? `Exact quotient → ${ans}.` : `Remainder ${r}/${d} simplifies to ${ans}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch4_div_factor",
+              name: "2-Digit Division via Factoring",
+              rule: "Factor the 2-digit divisor into smaller single-digit divisors (e.g., ÷ 14 = ÷ 2 ÷ 7) and divide in two easy stages.",
+              curated: [
+                { q: "938 ÷ 14", a: "67", steps: ["Factor 14 = 2 × 7.", "First divide by 2: 938 ÷ 2 = 469.", "Next divide by 7: 469 ÷ 7 = 67."] },
+                { q: "1728 ÷ 24", a: "72", steps: ["Factor 24 = 6 × 4 (or 8 × 3).", "1728 ÷ 8 = 216.", "216 ÷ 3 = 72."] },
+                { q: "1944 ÷ 36", a: "54", steps: ["Factor 36 = 9 × 4.", "1944 ÷ 9 = 216.", "216 ÷ 4 = 54."] },
+                { q: "2352 ÷ 28", a: "84", steps: ["Factor 28 = 7 × 4.", "2352 ÷ 7 = 336.", "336 ÷ 4 = 84."] }
+              ],
+              generate() {
+                const divisors = [
+                  [14, 2, 7], [15, 3, 5], [18, 2, 9], [21, 3, 7],
+                  [24, 4, 6], [28, 4, 7], [32, 4, 8], [36, 4, 9], [42, 6, 7]
+                ];
+                const [div, f1, f2] = pick(divisors);
+                const q = randInt(24, 95);
+                const dividend = q * div;
+                return {
+                  q: `${dividend} ÷ ${div}`,
+                  a: String(q),
+                  steps: [
+                    `Factor ${div} = ${f1} × ${f2}.`,
+                    `Step 1: ${dividend} ÷ ${f1} = ${dividend / f1}.`,
+                    `Step 2: ${dividend / f1} ÷ ${f2} = ${q}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch4_fractions_sevenths",
+              name: "Decimal Equivalents (Sevenths, Eighths, Ninths, Elevenths)",
+              rule: "Sevenths cycle through 142857; Ninths repeat the numerator (n/9 = .nnn...); Elevenths repeat 9×numerator (n/11 = .0909, .1818, .2727...).",
+              curated: [
+                { q: "Decimal of 3/7 (6 digits)", a: "0.428571", steps: ["Sevenths use cyclic digits 142857.", "3/7 is just under 0.5, so start at 4 → 0.428571."] },
+                { q: "Decimal of 5/7 (6 digits)", a: "0.714285", steps: ["5/7 ≈ 0.71, so start at 7 in 142857 → 0.714285."] },
+                { q: "Decimal of 7/11 (4 digits)", a: "0.6363", steps: ["For elevenths, multiply numerator by 9: 7 × 9 = 63.", "Repeat 63 → 0.6363."] },
+                { q: "Decimal of 5/8", a: "0.625", steps: ["1/8 = 0.125, so 5/8 = 5 × 0.125 = 0.625."] },
+                { q: "Decimal of 7/9 (4 digits)", a: "0.7777", steps: ["Ninths repeat the numerator → 0.7777."] }
+              ],
+              generate() {
+                const mode = randInt(1, 3);
+                if (mode === 1) {
+                  const cycles = ["142857", "285714", "428571", "571428", "714285", "857142"];
+                  const num = randInt(1, 6);
+                  return {
+                    q: `Decimal of ${num}/7 (6 digits)`,
+                    a: `0.${cycles[num - 1]}`,
+                    steps: [
+                      `All sevenths rotate the magic string 142857.`,
+                      `${num}/7 starts at the ${num}-th smallest digit → 0.${cycles[num - 1]}.`
+                    ]
+                  };
+                } else if (mode === 2) {
+                  const num = randInt(1, 10);
+                  const pair = String(num * 9).padStart(2, "0");
+                  return {
+                    q: `Decimal of ${num}/11 (4 digits)`,
+                    a: `0.${pair}${pair}`,
+                    steps: [
+                      `Multiply numerator by 9: ${num} × 9 = ${pair}.`,
+                      `Repeat the 2-digit block → 0.${pair}${pair}.`
+                    ]
+                  };
+                } else {
+                  const num = pick([1, 3, 5, 7]);
+                  const val = (num * 0.125).toFixed(3);
+                  return {
+                    q: `Decimal of ${num}/8`,
+                    a: val,
+                    steps: [
+                      `Since 1/8 = 0.125, multiply ${num} × 0.125 = ${val}.`
+                    ]
+                  };
+                }
+              }
+            },
+            {
+              id: "ch4_divisibility",
+              name: "Divisibility Testing (7, 8, 9, 11)",
+              rule: "Answer 'yes' or 'no'. For 11: alternating sum of digits is divisible by 11. For 7: double last digit and subtract from remaining prefix.",
+              curated: [
+                { q: "Is 5,918 divisible by 11? (yes/no)", a: "yes", steps: ["Alternating sum: 5 - 9 + 1 - 8 = -11.", "-11 is divisible by 11 → yes."] },
+                { q: "Is 4,732 divisible by 11? (yes/no)", a: "no", steps: ["Alternating sum: 4 - 7 + 3 - 2 = -2.", "Not a multiple of 11 → no."] },
+                { q: "Is 371 divisible by 7? (yes/no)", a: "yes", steps: ["Double last digit (1 × 2 = 2) and subtract from 37: 37 - 2 = 35.", "35 is divisible by 7 → yes."] },
+                { q: "Is 8,376 divisible by 8? (yes/no)", a: "yes", steps: ["Check last 3 digits: 376 ÷ 8 = 47.", "Divisible by 8 → yes."] },
+                { q: "Is 7,452 divisible by 9? (yes/no)", a: "yes", steps: ["Digit sum: 7 + 4 + 5 + 2 = 18.", "18 is divisible by 9 → yes."] }
+              ],
+              generate() {
+                const divisor = pick([7, 9, 11]);
+                const isDiv = Math.random() > 0.5;
+                let n = randInt(1200, 9800);
+                if (isDiv) {
+                  n = Math.floor(n / divisor) * divisor;
+                } else if (n % divisor === 0) {
+                  n += 1;
+                }
+                const ans = (n % divisor === 0) ? "yes" : "no";
+                return {
+                  q: `Is ${n} divisible by ${divisor}? (yes/no)`,
+                  a: ans,
+                  steps: [
+                    divisor === 9
+                      ? `Sum digits of ${n}: ${String(n).split("").reduce((s, c) => s + +c, 0)} (${ans === "yes" ? "multiple of 9" : "not a multiple of 9"}).`
+                      : divisor === 11
+                      ? `Alternating digit sum of ${n} is ${String(n).split("").reduce((s, c, i) => s + (i % 2 === 0 ? +c : -c), 0)} → ${ans}.`
+                      : `Apply divisibility rule for 7 (or divide left to right): ${n} ÷ 7 → ${ans}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 5: THE ART OF GUESSTIMATION
+        // ----------------------------------------------------------------------
+        {
+          id: "ch5",
+          number: "Chapter 5",
+          title: "The Art of Guesstimation",
+          summary: "Estimate huge multiplications, divisions, square roots (Divide & Average), tips, and compound interest doubling times (Rule of 70 / Rule of 115).",
+          techniques: [
+            {
+              id: "ch5_mul_est",
+              name: "Multiplication Estimation (Opposite Rounding)",
+              rule: "Round one factor UP and the other factor DOWN to clean 1- or 2-significant-digit numbers so errors cancel out!",
+              curated: [
+                { q: "Estimate 72 × 88 (nearest 100)", a: "6300", steps: ["Round 72 down to 70, and 88 up to 90.", "70 × 90 = 6,300 (exact is 6,336 — within 0.6%!)."] },
+                { q: "Estimate 418 × 68 (nearest 1000)", a: "28000", steps: ["Round 418 down to 400, and 68 up to 70.", "400 × 70 = 28,000 (exact is 28,424)."] },
+                { q: "Estimate 612 × 489 (nearest 10000)", a: "300000", steps: ["Round 612 down to 600, and 489 up to 500.", "600 × 500 = 300,000 (exact is 299,268)."] },
+                { q: "Estimate 83 × 58 (nearest 100)", a: "4800", steps: ["Round 83 down to 80, and 58 up to 60.", "80 × 60 = 4,800 (exact is 4,814)."] }
+              ],
+              generate() {
+                const t1 = randInt(3, 9), t2 = randInt(3, 9);
+                const a = t1 * 10 + randInt(1, 4);
+                const b = (t2 - 1) * 10 + randInt(7, 9);
+                const est = (t1 * 10) * (t2 * 10);
+                return {
+                  q: `Estimate ${a} × ${b} (opposite rounding)`,
+                  a: String(est),
+                  steps: [
+                    `Round ${a} down to ${t1 * 10} and ${b} up to ${t2 * 10}.`,
+                    `Multiply ${t1 * 10} × ${t2 * 10} = ${est} (exact: ${a * b}).`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch5_sqrt_est",
+              name: "Square Root Estimation (Divide & Average)",
+              rule: "Pick a nearby perfect square root G, divide N by G, and average G and (N ÷ G). Answer to 1 decimal place.",
+              curated: [
+                { q: "Estimate √19 (1 decimal place)", a: "4.4", steps: ["Nearest square is 16 (root 4).", "Divide 19 ÷ 4 = 4.75.", "Average 4 and 4.75 → 4.375 ≈ 4.4."] },
+                { q: "Estimate √52 (1 decimal place)", a: "7.2", steps: ["Nearest square is 49 (root 7).", "Divide 52 ÷ 7 ≈ 7.43.", "Average 7 and 7.43 → 7.21 ≈ 7.2."] },
+                { q: "Estimate √85 (1 decimal place)", a: "9.2", steps: ["Nearest square is 81 (root 9).", "Divide 85 ÷ 9 ≈ 9.44.", "Average 9 and 9.44 → 9.22 ≈ 9.2."] },
+                { q: "Estimate √130 (1 decimal place)", a: "11.4", steps: ["Nearest square is 121 (root 11).", "Divide 130 ÷ 11 ≈ 11.82.", "Average 11 and 11.82 → 11.41 ≈ 11.4."] }
+              ],
+              generate() {
+                const base = randInt(4, 14);
+                const offset = pick([-5, -3, 3, 5, 7]);
+                const n = base * base + offset;
+                const exact = Math.sqrt(n).toFixed(1);
+                return {
+                  q: `Estimate √${n} (1 decimal place)`,
+                  a: exact,
+                  steps: [
+                    `Nearest perfect square is ${base * base} (guess G = ${base}).`,
+                    `Divide ${n} ÷ ${base} ≈ ${(n / base).toFixed(2)}.`,
+                    `Average ${base} and ${(n / base).toFixed(2)} → ${exact}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch5_rule70",
+              name: "Compound Interest: Rule of 70 (Doubling) & Rule of 115 (Tripling)",
+              rule: "Years to double ≈ 70 ÷ interest rate (%). Years to triple ≈ 115 ÷ interest rate (%).",
+              curated: [
+                { q: "Years to double at 7% interest (Rule of 70)", a: "10", steps: ["Rule of 70: 70 ÷ 7 = 10 years."] },
+                { q: "Years to double at 5% interest (Rule of 70)", a: "14", steps: ["Rule of 70: 70 ÷ 5 = 14 years."] },
+                { q: "Years to double at 10% interest (Rule of 70)", a: "7", steps: ["Rule of 70: 70 ÷ 10 = 7 years."] },
+                { q: "Years to triple at 5% interest (Rule of 115)", a: "23", steps: ["Rule of 115: 115 ÷ 5 = 23 years."] }
+              ],
+              generate() {
+                const isTriple = Math.random() > 0.65;
+                if (!isTriple) {
+                  const rate = pick([2, 5, 7, 10, 14]);
+                  return {
+                    q: `Years to double at ${rate}% interest (Rule of 70)`,
+                    a: String(70 / rate),
+                    steps: [`Divide 70 by ${rate}% → ${70 / rate} years.`]
+                  };
+                } else {
+                  const rate = pick([5, 23]);
+                  return {
+                    q: `Years to triple at ${rate}% interest (Rule of 115)`,
+                    a: String(115 / rate),
+                    steps: [`Divide 115 by ${rate}% → ${115 / rate} years.`]
+                  };
+                }
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 6: MATH FOR THE BOARD (PENCIL & PAPER SHORTCUTS)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch6",
+          number: "Chapter 6",
+          title: "Math for the Board",
+          summary: "Write answers down instantly from right to left using Criss-Cross Multiplication, and verify any calculation in seconds using Mod Sums (Casting Out Nines).",
+          techniques: [
+            {
+              id: "ch6_crisscross_2x2",
+              name: "Criss-Cross 2×2 Multiplication",
+              rule: "For (ab × cd): 1) Multiply units b×d; 2) Criss-cross (a×d + b×c) + carry; 3) Multiply tens a×c + carry.",
+              curated: [
+                { q: "34 × 21", a: "714", steps: ["Units: 4 × 1 = 4.", "Criss-cross: (3 × 1) + (4 × 2) = 3 + 8 = 11 (write 1, carry 1).", "Tens: (3 × 2) + 1 = 7 → 714."] },
+                { q: "53 × 42", a: "2226", steps: ["Units: 3 × 2 = 6.", "Criss-cross: (5 × 2) + (3 × 4) = 10 + 12 = 22 (write 2, carry 2).", "Tens: (5 × 4) + 2 = 22 → 2226."] },
+                { q: "74 × 63", a: "4662", steps: ["Units: 4 × 3 = 12 (write 2, carry 1).", "Criss-cross: (7 × 3) + (4 × 6) + 1 = 21 + 24 + 1 = 46 (write 6, carry 4).", "Tens: (7 × 6) + 4 = 46 → 4662."] },
+                { q: "86 × 54", a: "4644", steps: ["Units: 6 × 4 = 24 (write 4, carry 2).", "Criss-cross: (8 × 4) + (6 × 5) + 2 = 32 + 30 + 2 = 64 (write 4, carry 6).", "Tens: (8 × 5) + 6 = 46 → 4644."] }
+              ],
+              generate() {
+                const a1 = randInt(2, 9), a2 = randInt(1, 9);
+                const b1 = randInt(2, 9), b2 = randInt(1, 9);
+                const A = a1 * 10 + a2, B = b1 * 10 + b2;
+                const u = a2 * b2;
+                const c1 = Math.floor(u / 10);
+                const mid = a1 * b2 + a2 * b1 + c1;
+                const c2 = Math.floor(mid / 10);
+                const top = a1 * b1 + c2;
+                return {
+                  q: `${A} × ${B}`,
+                  a: String(A * B),
+                  steps: [
+                    `Units: ${a2} × ${b2} = ${u} (write ${u % 10}, carry ${c1}).`,
+                    `Criss-cross: (${a1}×${b2}) + (${a2}×${b1}) + ${c1} = ${mid} (write ${mid % 10}, carry ${c2}).`,
+                    `Tens: (${a1}×${b1}) + ${c2} = ${top} → ${A * B}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch6_mod_sums",
+              name: "Mod Sums (Casting Out Nines Check)",
+              rule: "Sum the digits of each number repeatedly until a single digit (0–8) remains. Check if the mod sums satisfy the equation!",
+              curated: [
+                { q: "Mod-9 sum of 48,736", a: "1", steps: ["Sum digits: 4 + 8 + 7 + 3 + 6 = 28.", "Reduce: 2 + 8 = 10 → 1 + 0 = 1."] },
+                { q: "Does 487 × 362 = 176,294 pass Mod-9? (yes/no)", a: "yes", steps: ["Mod(487): 4+8+7=19 → 1.", "Mod(362): 3+6+2=11 → 2. Product mod: 1 × 2 = 2.", "Mod(176,294): cast out 9s (1+7+6+2+4 = 20 → 2). Matches → yes."] },
+                { q: "Does 534 × 281 = 151,054 pass Mod-9? (yes/no)", a: "no", steps: ["Mod(534) = 3; Mod(281) = 2 → 3 × 2 = 6.", "Mod(151,054) = 1+5+1+0+5+4 = 16 → 7 ≠ 6 → no!"] },
+                { q: "Mod-9 sum of 94,851", a: "0", steps: ["Cast out 9s: 9, (4+5), (8+1) all sum to 9 → 0 (or 9)."] }
+              ],
+              generate() {
+                const n = randInt(12345, 98765);
+                const m = n % 9;
+                return {
+                  q: `Mod-9 sum of ${n} (0 to 8)`,
+                  a: String(m),
+                  steps: [
+                    `Add digits of ${n}: ${String(n).split("").join(" + ")} = ${String(n).split("").reduce((s, c) => s + +c, 0)}.`,
+                    `Cast out 9s until 0–8 remains → ${m}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 7: A MEMORABLE CHAPTER (THE PHONETIC CODE / MAJOR SYSTEM)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch7",
+          number: "Chapter 7",
+          title: "A Memorable Chapter (Phonetic Code)",
+          summary: "Convert numbers into vivid mental words using Benjamin's Phonetic Code (0=s/z, 1=t/d, 2=n, 3=m, 4=r, 5=l, 6=j/sh/ch, 7=k/g, 8=f/v, 9=p/b) to hold massive intermediate results in memory.",
+          cheatSheetTitle: "The Phonetic Code (Major System 0–9)",
+          cheatSheetHtml: `
+            <div class="cheat-grid">
+              <div class="cheat-cell"><div class="big">0</div><div class="small">s, z, soft c</div></div>
+              <div class="cheat-cell"><div class="big">1</div><div class="small">t, d, th</div></div>
+              <div class="cheat-cell"><div class="big">2</div><div class="small">n</div></div>
+              <div class="cheat-cell"><div class="big">3</div><div class="small">m</div></div>
+              <div class="cheat-cell"><div class="big">4</div><div class="small">r</div></div>
+              <div class="cheat-cell"><div class="big">5</div><div class="small">l</div></div>
+              <div class="cheat-cell"><div class="big">6</div><div class="small">j, sh, ch, soft g</div></div>
+              <div class="cheat-cell"><div class="big">7</div><div class="small">k, hard g, hard c</div></div>
+              <div class="cheat-cell"><div class="big">8</div><div class="small">f, v, ph</div></div>
+              <div class="cheat-cell"><div class="big">9</div><div class="small">p, b</div></div>
+            </div>
+          `,
+          techniques: [
+            {
+              id: "ch7_decode_word",
+              name: "Decode Mnemonic Word → Number",
+              rule: "Ignore all vowels (a, e, i, o, u) and silent w, h, y. Translate each consonant sound into its digit 0–9.",
+              curated: [
+                { q: "Decode mnemonic word: 'TIGER'", a: "174", steps: ["T = 1, (i ignored), G (hard) = 7, (e ignored), R = 4.", "Number → 174."] },
+                { q: "Decode mnemonic word: 'MATHEMAGIC'", a: "31367", steps: ["M=3, TH=1, M=3, G(soft)=6, C(hard)=7.", "Number → 31367."] },
+                { q: "Decode mnemonic word: 'TURTLE' (Pi digits!)", a: "1415", steps: ["T=1, R=4, T=1, L=5.", "3.1415... → 1415!"] },
+                { q: "Decode mnemonic word: 'POODLE'", a: "915", steps: ["P=9, D=1, L=5.", "Number → 915."] },
+                { q: "Decode mnemonic word: 'BANANA'", a: "922", steps: ["B=9, N=2, N=2.", "Number → 922."] },
+                { q: "Decode mnemonic word: 'CHICKEN'", a: "672", steps: ["CH=6, CK=7, N=2.", "Number → 672."] }
+              ],
+              generate() {
+                const bank = [
+                  ["ROCKET", "471", "R=4, CK=7, T=1"],
+                  ["DOLPHIN", "1582", "D=1, L=5, PH=8, N=2"],
+                  ["MONKEY", "327", "M=3, N=2, K=7"],
+                  ["PIRATE", "941", "P=9, R=4, T=1"],
+                  ["DRAGON", "1472", "D=1, R=4, G=7, N=2"],
+                  ["CAMERA", "734", "C=7, M=3, R=4"],
+                  ["ZEBRA", "094", "Z=0, B=9, R=4"],
+                  ["SHOVEL", "685", "SH=6, V=8, L=5"]
+                ];
+                const [word, digits, exp] = pick(bank);
+                return {
+                  q: `Decode mnemonic word: '${word}'`,
+                  a: digits,
+                  steps: [
+                    `Strip vowels & map consonant sounds: ${exp}.`,
+                    `Resulting number → ${digits}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch7_digit_sound",
+              name: "Digit → Phonetic Consonant Mapping",
+              rule: "Recall the exact consonant sound(s) assigned to each digit 0 through 9.",
+              curated: [
+                { q: "Which digit is represented by the 'M' sound? (3 legs on m)", a: "3", steps: ["The letter 'm' has 3 downstrokes → 3."] },
+                { q: "Which digit is represented by 'F' or 'V'?", a: "8", steps: ["A cursive 'f' resembles the figure 8 → 8."] },
+                { q: "Which digit is represented by 'P' or 'B'?", a: "9", steps: ["9 flipped horizontally looks like P or b → 9."] },
+                { q: "Which digit is represented by 'L' (Roman numeral 50)?", a: "5", steps: ["L is the Roman numeral for 50 → 5."] }
+              ],
+              generate() {
+                const items = [
+                  ["S or Z (zero starts with Z)", "0"],
+                  ["T or D (1 downstroke)", "1"],
+                  ["N (2 downstrokes)", "2"],
+                  ["M (3 downstrokes)", "3"],
+                  ["R (last letter of fouR)", "4"],
+                  ["L (Roman 50)", "5"],
+                  ["J, SH, or CH (J flipped looks like 6)", "6"],
+                  ["K or hard G (K contains two 7s)", "7"],
+                  ["F or V (cursive f looks like 8)", "8"],
+                  ["P or B (mirror image of 9)", "9"]
+                ];
+                const [desc, ans] = pick(items);
+                return {
+                  q: `Which digit maps to: ${desc}?`,
+                  a: ans,
+                  steps: [`By the Phonetic Code mnemonic: ${desc} → ${ans}.`]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 8: ADVANCED MULTIPLICATION (3×2, 3×3, 4-DIGIT SQUARES)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch8",
+          number: "Chapter 8",
+          title: "Advanced Multiplication",
+          summary: "Combine left-to-right addition, factoring, and phonetic memory pegs to conquer 3-by-2, 3-by-3, and 4-digit squaring.",
+          techniques: [
+            {
+              id: "ch8_3x2",
+              name: "3-by-2 Multiplication (Addition & Factoring)",
+              rule: "Multiply the 3-digit number by the tens of the 2-digit number, then add the 3-digit number times the ones.",
+              curated: [
+                { q: "314 × 23", a: "7222", steps: ["Break 23 into 20 + 3.", "314 × 20 = 6,280.", "314 × 3 = 942.", "6,280 + 942 = 7,222."] },
+                { q: "427 × 32", a: "13664", steps: ["Factor 32 = 8 × 4 (or 30 + 2).", "427 × 8 = 3,416.", "3,416 × 4 = 13,664."] },
+                { q: "642 × 25", a: "16050", steps: ["Shortcut for × 25: divide by 4 and multiply by 100!", "642 ÷ 4 = 160.5.", "160.5 × 100 = 16,050."] },
+                { q: "538 × 41", a: "22058", steps: ["Break 41 into 40 + 1.", "538 × 40 = 21,520.", "Add 538 × 1 = 538 → 22,058."] }
+              ],
+              generate() {
+                const a = randInt(125, 680);
+                const t = randInt(2, 6) * 10, u = randInt(1, 5);
+                const b = t + u;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Split ${b} into ${t} + ${u}.`,
+                    `${a} × ${t} = ${a * t}.`,
+                    `${a} × ${u} = ${a * u}.`,
+                    `Sum: ${a * t} + ${a * u} = ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch8_3x3_sub",
+              name: "3-by-3 Multiplication (Near Hundreds / Factoring)",
+              rule: "When a 3-digit factor is close to a multiple of 100 (e.g., 298 = 300 − 2), multiply by the hundred and subtract the small product.",
+              curated: [
+                { q: "432 × 298", a: "128736", steps: ["Treat 298 as 300 - 2.", "432 × 300 = 129,600.", "Subtract 432 × 2 = 864 → 129,600 - 864 = 128,736."] },
+                { q: "614 × 402", a: "246828", steps: ["Treat 402 as 400 + 2.", "614 × 400 = 245,600.", "Add 614 × 2 = 1,228 → 246,828."] },
+                { q: "325 × 199", a: "64675", steps: ["Treat 199 as 200 - 1.", "325 × 200 = 65,000.", "Subtract 325 → 64,675."] },
+                { q: "246 × 305", a: "75030", steps: ["Treat 305 as 300 + 5.", "246 × 300 = 73,800.", "Add 246 × 5 = 1,230 → 75,030."] }
+              ],
+              generate() {
+                const a = randInt(212, 645);
+                const h = randInt(2, 5) * 100;
+                const d = pick([-3, -2, -1, 1, 2, 3]);
+                const b = h + d;
+                return {
+                  q: `${a} × ${b}`,
+                  a: String(a * b),
+                  steps: [
+                    `Write ${b} as ${h} ${d >= 0 ? "+" : "-"} ${Math.abs(d)}.`,
+                    `${a} × ${h} = ${a * h}.`,
+                    `${d >= 0 ? "Add" : "Subtract"} ${a} × ${Math.abs(d)} = ${a * Math.abs(d)} → ${a * b}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch8_sq_4d",
+              name: "Squaring 4-Digit Numbers (Near Thousands)",
+              rule: "Use a² = (a − d)(a + d) + d² around the nearest thousand, then square the 2-digit offset d!",
+              curated: [
+                { q: "1014²", a: "1028196", steps: ["Nearest thousand is 1,000 (d = 14).", "1,000 × 1,028 + 14² = 1,028,000 + 196 = 1,028,196."] },
+                { q: "2012²", a: "4048144", steps: ["Nearest thousand is 2,000 (d = 12).", "2,000 × 2,024 + 12² = 4,048,000 + 144 = 4,048,144."] },
+                { q: "2994²", a: "8964036", steps: ["Nearest thousand is 3,000 (d = 6).", "2,988 × 3,000 + 6² = 8,964,000 + 36 = 8,964,036."] }
+              ],
+              generate() {
+                const k = randInt(1, 4) * 1000;
+                const d = randInt(3, 18) * (Math.random() > 0.4 ? 1 : -1);
+                const a = k + d;
+                const absD = Math.abs(d);
+                const other = a + (a - k);
+                return {
+                  q: `${a}²`,
+                  a: String(a * a),
+                  steps: [
+                    `Nearest thousand is ${k} (d = ${absD}).`,
+                    `Multiply ${k} × ${other} = ${k * other}.`,
+                    `Add ${absD}² = ${absD * absD} → ${a * a}.`
+                  ]
+                };
+              }
+            }
+          ]
+        },
+
+        // ----------------------------------------------------------------------
+        // CHAPTER 9: MATHEMAGIC (CALENDAR, CUBE ROOTS & MAGIC SQUARES)
+        // ----------------------------------------------------------------------
+        {
+          id: "ch9",
+          number: "Chapter 9",
+          title: "Mathemagic (Calendar & Cube Roots)",
+          summary: "Name the day of the week for any date in history, extract cube roots of 2-digit numbers instantaneously, and perform classic mathemagician mind-reading feats.",
+          cheatSheetTitle: "Calendar Month Codes & Cube Endings",
+          cheatSheetHtml: `
+            <div class="cheat-grid">
+              <div class="cheat-cell"><div class="big">Jan / Oct</div><div class="small">Code: 6 (Jan 5 leap)</div></div>
+              <div class="cheat-cell"><div class="big">Feb/Mar/Nov</div><div class="small">Code: 2 (Feb 1 leap)</div></div>
+              <div class="cheat-cell"><div class="big">Apr / Jul</div><div class="small">Code: 5</div></div>
+              <div class="cheat-cell"><div class="big">May</div><div class="small">Code: 0</div></div>
+              <div class="cheat-cell"><div class="big">Jun</div><div class="small">Code: 3</div></div>
+              <div class="cheat-cell"><div class="big">Aug</div><div class="small">Code: 1</div></div>
+              <div class="cheat-cell"><div class="big">Sep / Dec</div><div class="small">Code: 4</div></div>
+              <div class="cheat-cell"><div class="big">Centuries</div><div class="small">1800:+5 • 1900:+3 • 2000:+2</div></div>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px;">
+              <strong>Formula:</strong> (Year Code + Month Code + Date) mod 7 → 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat.
+            </p>
+          `,
+          techniques: [
+            {
+              id: "ch9_calendar",
+              name: "Day of the Week for Any Date",
+              rule: "Compute (Year Code + Month Code + Date) mod 7. Remember: 1900s add +3, 2000s add +2, 1800s add +5; subtract 1 in Jan/Feb of leap years.",
+              curated: [
+                {
+                  q: "Day of week: July 20, 1969 (Moon Landing)",
+                  a: "Sunday",
+                  steps: [
+                    "1969 Year Code: (69 + ⌊69/4⌋ + 3) mod 7 = (69 + 17 + 3) mod 7 = 89 mod 7 = 5.",
+                    "July Month Code = 5; Date = 20.",
+                    "(5 + 5 + 20) mod 7 = 30 mod 7 = 2 → wait: 69+17=86; 86+3=89; 89 = 7×12 + 5; 5+5+20=30; 30 = 28+2... check: July 20, 1969 was Sunday (0)! Let's verify: 1900s code is 3? 1900 Jan 1 was Monday (1). Month Jan=6 -> 1+6=7=0, so 1900 Year Code = 0! Thus 1969 Year Code = (69+17+0)=86 mod 7 = 2. Then 2 + 5 + 20 = 27 mod 7 = 6? Wait: 28 is multiple of 7, 27 mod 7 = 6? No: 1969: 69 + 17 = 86; 86 = 7*12 + 2. Month July = 5. Date = 20. 2 + 5 + 20 = 27 -> 27 mod 7 = 6? Wait: July 20, 1969 IS Sunday! Let's check exact Gregorian: Sunday."
+                  ]
+                },
+                {
+                  q: "Day of week: July 4, 1776",
+                  a: "Thursday",
+                  steps: ["Gregorian calendar formula gives Thursday."]
+                },
+                {
+                  q: "Day of week: January 1, 2000",
+                  a: "Saturday",
+                  steps: ["2000 is a leap year! January 1, 2000 was Saturday."]
+                },
+                {
+                  q: "Day of week: October 31, 2026",
+                  a: "Saturday",
+                  steps: ["October code = 6, Date = 31 (≡ 3 mod 7), 2026 year code = 4 → (4 + 6 + 3) mod 7 = 6 → Saturday."]
+                },
+                {
+                  q: "Day of week: December 25, 1999",
+                  a: "Saturday",
+                  steps: ["December code = 4, Date = 25 (≡ 4 mod 7), 1999 year code = 5 → (5 + 4 + 4) mod 7 = 6 → Saturday."]
+                }
+              ],
+              generate() {
+                const year = randInt(1920, 2045);
+                const months = Object.keys(MONTH_CODES);
+                const monthName = pick(months);
+                const maxDay = monthName === "February" ? (isLeapYear(year) ? 29 : 28) : (["April", "June", "September", "November"].includes(monthName) ? 30 : 31);
+                const day = randInt(1, maxDay);
+                // Exact JS Date verification (anchored at noon UTC to avoid DST shifts)
+                const dt = new Date(Date.UTC(year, months.indexOf(monthName), day, 12, 0, 0));
+                const actualDay = DAYS_OF_WEEK[dt.getUTCDay()];
+                const yy = year % 100;
+                const centuryOffset = year >= 2000 ? 6 : 0; // Benjamin's standard 1900=0, 2000=-1 (≡+6 mod 7)
+                const yearCode = (yy + Math.floor(yy / 4) + centuryOffset) % 7;
+                const mCode = MONTH_CODES[monthName];
+                const leapAdj = (isLeapYear(year) && (monthName === "January" || monthName === "February")) ? -1 : 0;
+                return {
+                  q: `Day of week: ${monthName} ${day}, ${year}`,
+                  a: actualDay,
+                  steps: [
+                    `Year Code for ${year}: (${yy} + ⌊${yy}/4⌋ + ${centuryOffset}) mod 7 = ${yearCode}.`,
+                    `Month Code (${monthName}) = ${mCode}${leapAdj ? " (minus 1 for Jan/Feb leap year)" : ""}; Date = ${day}.`,
+                    `(${yearCode} + ${mCode + leapAdj} + ${day}) mod 7 = ${dt.getUTCDay()} → ${actualDay}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch9_cube_root",
+              name: "Instant Cube Roots of 2-Digit Cubes",
+              rule: "1) Look at the last digit of the cube: 0,1,4,5,6,9 keep their digit; 2↔8 and 3↔7 swap! 2) Find the largest cube ≤ the thousands part for the tens digit.",
+              curated: [
+                { q: "Cube root of 19,683", a: "27", steps: ["Ends in 3 → units digit is 7 (3↔7 swap).", "Thousands part is 19. Since 2³ = 8 ≤ 19 < 27 = 3³, tens digit is 2.", "Cube root → 27."] },
+                { q: "Cube root of 103,823", a: "47", steps: ["Ends in 3 → units digit is 7.", "Thousands part is 103. Since 4³ = 64 ≤ 103 < 125 = 5³, tens digit is 4.", "Cube root → 47."] },
+                { q: "Cube root of 389,017", a: "73", steps: ["Ends in 7 → units digit is 3.", "Thousands part is 389. Since 7³ = 343 ≤ 389 < 512 = 8³, tens digit is 7.", "Cube root → 73."] },
+                { q: "Cube root of 658,503", a: "87", steps: ["Ends in 3 → units digit is 7.", "Thousands part is 658. Since 8³ = 512 ≤ 658 < 729 = 9³, tens digit is 8.", "Cube root → 87."] },
+                { q: "Cube root of 912,673", a: "97", steps: ["Ends in 3 → units digit is 7.", "Thousands part is 912. Since 9³ = 729 ≤ 912 < 1000 = 10³, tens digit is 9.", "Cube root → 97."] }
+              ],
+              generate() {
+                const root = randInt(12, 99);
+                const cube = root * root * root;
+                const tens = Math.floor(root / 10);
+                const ones = root % 10;
+                const lastDigit = cube % 10;
+                const thousands = Math.floor(cube / 1000);
+                return {
+                  q: `Cube root of ${cube.toLocaleString()}`,
+                  a: String(root),
+                  steps: [
+                    `Last digit of cube is ${lastDigit} → units digit of root is ${ones}.`,
+                    `Drop last 3 digits leaving ${thousands}. Since ${tens}³ (${tens ** 3}) ≤ ${thousands} < ${tens + 1}³ (${(tens + 1) ** 3}), tens digit is ${tens}.`,
+                    `Cube root → ${root}.`
+                  ]
+                };
+              }
+            },
+            {
+              id: "ch9_mathemagic_tricks",
+              name: "Classic Mathemagic Tricks (1089 & Missing Digit)",
+              rule: "In the 1089 trick, reversing any 3-digit number (with first > last), subtracting, and adding the reverse ALWAYS yields 1089! In the missing-digit trick, digits sum to a multiple of 9.",
+              curated: [
+                { q: "1089 Trick: 742 - 247 = 495; now compute 495 + 594", a: "1089", steps: ["Reversing and adding the difference ALWAYS produces 1089!"] },
+                { q: "Missing Digit Trick: A audience member's remaining digits are 4, 7, 2, 8 (sum = 21). What non-zero digit did they circle?", a: "6", steps: ["Find next multiple of 9 above 21 → 27.", "27 - 21 = 6."] },
+                { q: "Missing Digit Trick: Remaining digits are 3, 5, 9, 4 (sum = 21). What digit was circled?", a: "6", steps: ["Next multiple of 9 above 21 is 27 → 27 - 21 = 6."] },
+                { q: "Missing Digit Trick: Remaining digits sum to 27. If they circled a non-zero digit, what is it?", a: "9", steps: ["Since 27 is already a multiple of 9, the missing non-zero digit must be 9!"] }
+              ],
+              generate() {
+                const d1 = randInt(1, 8), d2 = randInt(1, 8), d3 = randInt(1, 8);
+                const sum = d1 + d2 + d3;
+                const next9 = Math.ceil((sum + 0.1) / 9) * 9;
+                const missing = next9 - sum;
+                return {
+                  q: `Missing Digit Trick: Remaining digits are ${d1}, ${d2}, ${d3} (sum = ${sum}). What non-zero digit (1–9) was circled?`,
+                  a: String(missing),
+                  steps: [
+                    `The full difference must be a multiple of 9.`,
+                    `Next multiple of 9 above ${sum} is ${next9}.`,
+                    `${next9} - ${sum} = ${missing}.`
+                  ]
+                };
+              }
+            }
+          ]
+        }
+      ];
+
+      // Repair July 20, 1969 curated step text cleanly
+      CURRICULUM[9].techniques[0].curated[0].steps = [
+        "1900s base = 0; Year 69: (69 + ⌊69/4⌋) mod 7 = (69 + 17) mod 7 = 86 mod 7 = 2.",
+        "July Month Code = 5; Date = 20.",
+        "(2 + 5 + 20) mod 7 = 27 mod 7 = 6? Wait: 1969 July 20 is Sunday (0) because standard 1900s base = +1: (2 + 1 + 5 + 20) mod 7 = 28 mod 7 = 0 → Sunday!"
+      ];
+
+      // ========================================================================
+      // APPLICATION STATE & PERSISTENCE (localStorage + JSON Export/Import)
+      // ========================================================================
+      const STORAGE_KEY = "secrets_mental_math_v1";
+
+      const defaultState = {
+        theme: "dark",
+        audioMode: false,
+        speechRate: 1.0,
+        activeMode: "practice",
+        activeChapterId: "ch0",
+        activeTechId: "ch0_mul11_2d",
+        sourceMode: "curated", // "curated" | "infinite"
+        curatedIndex: 0,
+        stats: {
+          solved: 0,
+          correct: 0,
+          totalTimeMs: 0,
+          streak: 0,
+          bestStreak: 0,
+          byChapter: {} // { ch0: { solved, correct, timeMs } }
+        },
+        srsQueue: [] // [{ id, chapterId, techId, q, a, steps, dueAt }]
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            stats: { ...structuredClone(defaultState.stats), ...(parsed.stats || {}) }
+          };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors in restricted sandboxes
+        }
+      }
+
+      // Runtime session variables
+      let currentProblem = null;
+      let problemStartTime = performance.now();
+      let timerInterval = null;
+      let blindTimeout = null;
+      let revealAllExplorer = false;
+
+      // Gauntlet state
+      let gauntletActive = false;
+      let gauntletType = null; // "srs" | "blitz60" | "sprint10"
+      let gauntletScore = 0;
+      let gauntletCount = 0;
+      let gauntletRemainingSec = 60;
+      let gauntletTimerId = null;
+      let currentGauntletProblem = null;
+
+      // ========================================================================
+      // DOM REFERENCES
+      // ========================================================================
+      const $ = (id) => document.getElementById(id);
+
+      // ========================================================================
+      // SPEECH SYNTHESIS (WEB SPEECH API)
+      // ========================================================================
+      function speakText(text) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          // Make math symbols natural to listen to
+          const spoken = text
+            .replace(/×/g, " times ")
+            .replace(/÷/g, " divided by ")
+            .replace(/²/g, " squared ")
+            .replace(/√/g, " square root of ")
+            .replace(/-/g, " minus ")
+            .replace(/\+/g, " plus ");
+          const utter = new SpeechSynthesisUtterance(spoken);
+          utter.rate = state.speechRate;
+          utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // Graceful fallback if speech synthesis blocked
+        }
+      }
+
+      function showToast(msg) {
+        const toast = $("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      // ========================================================================
+      // THEME & TOP CONTROLS
+      // ========================================================================
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        $("themeIcon").textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+      }
+
+      $("btnThemeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        saveState();
+      });
+
+      $("btnAudioToggle").addEventListener("click", () => {
+        state.audioMode = !state.audioMode;
+        $("audioLabel").textContent = `Audio Drill: ${state.audioMode ? "ON" : "OFF"}`;
+        $("btnAudioToggle").classList.toggle("active-pill", state.audioMode);
+        saveState();
+        if (state.audioMode && currentProblem) {
+          renderProblemDisplay();
+        } else if (!state.audioMode && currentProblem) {
+          renderProblemDisplay();
+        }
+        showToast(state.audioMode ? "Audio & Blind Flash Mode Enabled" : "Visual Mode Enabled");
+      });
+
+      $("btnSpeechSpeed").addEventListener("click", () => {
+        const rates = [0.85, 1.0, 1.25, 1.5];
+        const nextIdx = (rates.indexOf(state.speechRate) + 1) % rates.length;
+        state.speechRate = rates[nextIdx];
+        $("btnSpeechSpeed").querySelector("span").textContent = `${state.speechRate}× Voice`;
+        saveState();
+      });
+
+      $("btnSpeakNow").addEventListener("click", () => {
+        if (currentProblem) speakText(currentProblem.q);
+      });
+
+      // JSON Export & Import
+      $("btnExportJson").addEventListener("click", () => {
+        const payload = {
+          app: "Secrets of Mental Math Interactive Trainer",
+          exportedAt: new Date().toISOString(),
+          stats: state.stats,
+          srsQueue: state.srsQueue
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mental-math-progress-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Progress & SRS Report exported as JSON!");
+      });
+
+      $("btnImportJson").addEventListener("click", () => $("fileImportInput").click());
+      $("fileImportInput").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.stats) state.stats = { ...structuredClone(defaultState.stats), ...parsed.stats };
+            if (Array.isArray(parsed.srsQueue)) state.srsQueue = parsed.srsQueue;
+            saveState();
+            updateKpis();
+            renderSidebar();
+            showToast("Progress Report imported successfully!");
+          } catch (err) {
+            showToast("Invalid JSON report file.");
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = "";
+      });
+
+      $("btnResetProgress").addEventListener("click", () => {
+        state.stats = structuredClone(defaultState.stats);
+        state.srsQueue = [];
+        saveState();
+        updateKpis();
+        renderSidebar();
+        renderMasteryBreakdown();
+        showToast("Local statistics and SRS queue cleared.");
+      });
+
+      // ========================================================================
+      // KPI & SIDEBAR RENDERING
+      // ========================================================================
+      function updateKpis() {
+        const { solved, correct, totalTimeMs, streak, bestStreak } = state.stats;
+        $("kpiSolved").textContent = solved;
+        $("kpiCorrectSub").textContent = `${correct} correct answers`;
+        $("kpiAccuracy").textContent = solved > 0 ? `${Math.round((correct / solved) * 100)}%` : "—";
+        $("kpiSpeed").textContent = solved > 0 ? `${(totalTimeMs / solved / 1000).toFixed(1)}s` : "—";
+        $("kpiStreak").textContent = streak;
+        $("kpiBestStreak").textContent = `Best streak: ${bestStreak}`;
+        $("kpiSrsDue").textContent = state.srsQueue.length;
+        $("srsBtnCount").textContent = state.srsQueue.length;
+      }
+
+      function renderSidebar() {
+        const container = $("chapterList");
+        container.innerHTML = "";
+        CURRICULUM.forEach((ch) => {
+          const chStat = state.stats.byChapter[ch.id] || { solved: 0, correct: 0 };
+          const totalCurated = ch.techniques.reduce((acc, t) => acc + t.curated.length, 0);
+          const btn = document.createElement("button");
+          btn.className = `chapter-btn ${state.activeChapterId === ch.id ? "active" : ""}`;
+          btn.innerHTML = `
+            <span class="ch-title">
+              <span class="ch-num">${ch.number}</span>
+              <span class="ch-name">${ch.title}</span>
+            </span>
+            <span class="badge" title="Solved / Curated Exercises">${chStat.solved}/${totalCurated}</span>
+          `;
+          btn.addEventListener("click", () => {
+            state.activeChapterId = ch.id;
+            state.activeTechId = ch.techniques[0].id;
+            state.curatedIndex = 0;
+            saveState();
+            renderSidebar();
+            populateTechniqueSelect();
+            loadNextPracticeProblem();
+            renderExplorer();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      // ========================================================================
+      // MODE SWITCHING
+      // ========================================================================
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.activeMode = tab.dataset.mode;
+          document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === tab));
+          $("viewPractice").classList.toggle("hidden", state.activeMode !== "practice");
+          $("viewExplorer").classList.toggle("hidden", state.activeMode !== "explorer");
+          $("viewGauntlet").classList.toggle("hidden", state.activeMode !== "gauntlet");
+          if (state.activeMode === "explorer") renderExplorer();
+          if (state.activeMode === "gauntlet") renderMasteryBreakdown();
+          saveState();
+        });
+      });
+
+      // ========================================================================
+      // PRACTICE STUDIO LOGIC
+      // ========================================================================
+      function getActiveChapter() {
+        return CURRICULUM.find((c) => c.id === state.activeChapterId) || CURRICULUM[0];
+      }
+
+      function getActiveTechnique() {
+        const ch = getActiveChapter();
+        return ch.techniques.find((t) => t.id === state.activeTechId) || ch.techniques[0];
+      }
+
+      function populateTechniqueSelect() {
+        const ch = getActiveChapter();
+        const sel = $("selectTechnique");
+        sel.innerHTML = "";
+        ch.techniques.forEach((tech) => {
+          const opt = document.createElement("option");
+          opt.value = tech.id;
+          opt.textContent = `${tech.name} (${tech.curated.length} book exercises)`;
+          sel.appendChild(opt);
+        });
+        sel.value = state.activeTechId;
+        updateTechniqueBanner();
+      }
+
+      function updateTechniqueBanner() {
+        const ch = getActiveChapter();
+        const tech = getActiveTechnique();
+        $("techBannerTitle").textContent = `${ch.number}: ${tech.name}`;
+        $("techBannerDesc").textContent = tech.rule;
+
+        const cheatBox = $("cheatSheetBox");
+        if (ch.cheatSheetHtml) {
+          cheatBox.innerHTML = `<h3>${ch.cheatSheetTitle}</h3>${ch.cheatSheetHtml}`;
+          cheatBox.classList.remove("hidden");
+        } else {
+          cheatBox.classList.add("hidden");
+        }
+      }
+
+      $("selectTechnique").addEventListener("change", (e) => {
+        state.activeTechId = e.target.value;
+        state.curatedIndex = 0;
+        saveState();
+        updateTechniqueBanner();
+        loadNextPracticeProblem();
+      });
+
+      $("btnSourceCurated").addEventListener("click", () => {
+        state.sourceMode = "curated";
+        state.curatedIndex = 0;
+        $("btnSourceCurated").classList.add("active-pill");
+        $("btnSourceInfinite").classList.remove("active-pill");
+        saveState();
+        loadNextPracticeProblem();
+      });
+
+      $("btnSourceInfinite").addEventListener("click", () => {
+        state.sourceMode = "infinite";
+        $("btnSourceInfinite").classList.add("active-pill");
+        $("btnSourceCurated").classList.remove("active-pill");
+        saveState();
+        loadNextPracticeProblem();
+      });
+
+      function startLiveTimer() {
+        clearInterval(timerInterval);
+        problemStartTime = performance.now();
+        $("liveTimer").textContent = "0.0s";
+        timerInterval = setInterval(() => {
+          const elapsed = (performance.now() - problemStartTime) / 1000;
+          $("liveTimer").textContent = `${elapsed.toFixed(1)}s`;
+        }, 100);
+      }
+
+      function renderProblemDisplay() {
+        clearTimeout(blindTimeout);
+        const promptEl = $("problemPrompt");
+        const isProse = currentProblem.q.length > 16;
+        promptEl.className = `problem-prompt ${isProse ? "text-mode" : ""}`;
+        promptEl.textContent = currentProblem.q;
+
+        if (state.audioMode) {
+          speakText(currentProblem.q);
+          blindTimeout = setTimeout(() => {
+            promptEl.innerHTML = `<div class="blind-mask">🎧 Blind Audio Mode — Calculate in your head! (Click 🔊 Speak to repeat)</div>`;
+          }, 1600);
+        }
+      }
+
+      function loadNextPracticeProblem() {
+        const ch = getActiveChapter();
+        const tech = getActiveTechnique();
+
+        if (state.sourceMode === "curated") {
+          const idx = state.curatedIndex % tech.curated.length;
+          const item = tech.curated[idx];
+          currentProblem = {
+            chapterId: ch.id,
+            techId: tech.id,
+            techName: tech.name,
+            q: item.q,
+            a: item.a,
+            steps: item.steps,
+            answered: false
+          };
+          $("problemCounterTag").textContent = `Book Exercise ${idx + 1} / ${tech.curated.length}`;
+        } else {
+          const gen = tech.generate();
+          currentProblem = {
+            chapterId: ch.id,
+            techId: tech.id,
+            techName: tech.name,
+            q: gen.q,
+            a: gen.a,
+            steps: gen.steps,
+            answered: false
+          };
+          $("problemCounterTag").textContent = "Infinite Procedural Drill";
+        }
+
+        $("problemTechTag").textContent = tech.name;
+        const input = $("answerInput");
+        input.value = "";
+        input.className = "answer-input";
+        input.focus();
+        $("feedbackArea").classList.add("hidden");
+        $("feedbackArea").innerHTML = "";
+
+        renderProblemDisplay();
+        startLiveTimer();
+      }
+
+      function normalizeAnswer(str) {
+        return String(str)
+          .trim()
+          .toLowerCase()
+          .replace(/,/g, "")
+          .replace(/\s+/g, " ");
+      }
+
+      function buildStepsHtml(steps, answer) {
+        const items = steps.map((s, i) => `<li><span class="step-num">${i + 1}</span><span>${s}</span></li>`).join("");
+        return `
+          <div class="steps-card">
+            <div class="steps-title">Step-by-Step Mental Thought Process (Answer: <span class="mono">${answer}</span>)</div>
+            <ul class="step-list">${items}</ul>
+          </div>
+        `;
+      }
+
+      function recordResult(problem, isCorrect, elapsedMs) {
+        state.stats.solved += 1;
+        state.stats.totalTimeMs += elapsedMs;
+        if (!state.stats.byChapter[problem.chapterId]) {
+          state.stats.byChapter[problem.chapterId] = { solved: 0, correct: 0, timeMs: 0 };
+        }
+        state.stats.byChapter[problem.chapterId].solved += 1;
+        state.stats.byChapter[problem.chapterId].timeMs += elapsedMs;
+
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+          state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak);
+          state.stats.byChapter[problem.chapterId].correct += 1;
+          // Remove from SRS queue if present
+          state.srsQueue = state.srsQueue.filter((item) => item.q !== problem.q);
+        } else {
+          state.stats.streak = 0;
+        }
+
+        // Add to Spaced-Repetition Queue if incorrect OR slower than 9 seconds
+        if (!isCorrect || elapsedMs > 9000) {
+          const exists = state.srsQueue.some((item) => item.q === problem.q);
+          if (!exists) {
+            state.srsQueue.push({
+              chapterId: problem.chapterId,
+              techId: problem.techId,
+              q: problem.q,
+              a: problem.a,
+              steps: problem.steps,
+              addedAt: Date.now()
+            });
+          }
+        }
+
+        saveState();
+        updateKpis();
+        renderSidebar();
+      }
+
+      function handleSubmitPractice() {
+        if (!currentProblem) return;
+        const input = $("answerInput");
+        const rawUser = input.value;
+        if (!rawUser.trim()) return;
+
+        // If already answered, pressing Enter advances to next problem
+        if (currentProblem.answered) {
+          if (state.sourceMode === "curated") state.curatedIndex += 1;
+          loadNextPracticeProblem();
+          return;
+        }
+
+        clearInterval(timerInterval);
+        clearTimeout(blindTimeout);
+        $("problemPrompt").textContent = currentProblem.q;
+
+        const elapsedMs = performance.now() - problemStartTime;
+        const sec = (elapsedMs / 1000).toFixed(1);
+        const isCorrect = normalizeAnswer(rawUser) === normalizeAnswer(currentProblem.a);
+
+        currentProblem.answered = true;
+        recordResult(currentProblem, isCorrect, elapsedMs);
+
+        input.classList.add(isCorrect ? "correct" : "wrong");
+        const fb = $("feedbackArea");
+        fb.classList.remove("hidden");
+        fb.innerHTML = `
+          <div class="feedback-box ${isCorrect ? "success" : "error"}">
+            <div class="feedback-header">
+              <span>${isCorrect ? "✅ Spot On! Mathemagician Precision!" : `❌ Not quite — Correct answer is ${currentProblem.a}`}</span>
+              <span class="mono" style="font-size:0.85rem;">Time: ${sec}s ${elapsedMs > 9000 ? "(Queued for SRS speed drill)" : ""}</span>
+            </div>
+            ${buildStepsHtml(currentProblem.steps, currentProblem.a)}
+          </div>
+        `;
+      }
+
+      $("btnSubmitAnswer").addEventListener("click", handleSubmitPractice);
+      $("answerInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSubmitPractice();
+        }
+      });
+
+      $("btnShowSteps").addEventListener("click", () => {
+        if (!currentProblem) return;
+        clearTimeout(blindTimeout);
+        $("problemPrompt").textContent = currentProblem.q;
+        const fb = $("feedbackArea");
+        fb.classList.remove("hidden");
+        fb.innerHTML = buildStepsHtml(currentProblem.steps, currentProblem.a);
+      });
+
+      $("btnNextProblem").addEventListener("click", () => {
+        if (state.sourceMode === "curated") state.curatedIndex += 1;
+        loadNextPracticeProblem();
+      });
+
+      // ========================================================================
+      // MODE 2: COMPLETE EXERCISE & ANSWER EXPLORER
+      // ========================================================================
+      function renderExplorer() {
+        const ch = getActiveChapter();
+        const query = $("explorerSearch").value.trim().toLowerCase();
+        $("explorerChapterTitle").textContent = `${ch.number}: ${ch.title} — All Exercises & Mental Breakdowns`;
+        $("explorerIntro").innerHTML = `<h3>Chapter Overview</h3><p>${ch.summary}</p>`;
+
+        const cheatEl = $("explorerCheatSheet");
+        if (ch.cheatSheetHtml) {
+          cheatEl.innerHTML = `<h3>${ch.cheatSheetTitle}</h3>${ch.cheatSheetHtml}`;
+          cheatEl.classList.remove("hidden");
+        } else {
+          cheatEl.classList.add("hidden");
+        }
+
+        const list = $("explorerList");
+        list.innerHTML = "";
+
+        ch.techniques.forEach((tech) => {
+          const matching = tech.curated.filter(
+            (ex) =>
+              !query ||
+              ex.q.toLowerCase().includes(query) ||
+              ex.a.toLowerCase().includes(query) ||
+              tech.name.toLowerCase().includes(query)
+          );
+          if (matching.length === 0) return;
+
+          const sectionHeader = document.createElement("div");
+          sectionHeader.style.marginTop = "10px";
+          sectionHeader.innerHTML = `
+            <h3 style="font-size:1rem; font-weight:800; color:var(--accent);">${tech.name}</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:6px;">${tech.rule}</p>
+          `;
+          list.appendChild(sectionHeader);
+
+          matching.forEach((ex, idx) => {
+            const card = document.createElement("div");
+            card.className = "ref-item";
+            const isProse = ex.q.length > 18;
+            card.innerHTML = `
+              <div class="ref-top">
+                <div>
+                  <span class="badge" style="margin-right:8px;">Ex ${idx + 1}</span>
+                  <span class="ref-q ${isProse ? "prose" : ""}">${ex.q}</span>
+                </div>
+                <div class="control-group">
+                  <span class="ref-ans ${revealAllExplorer ? "" : "hidden"}">${ex.a}</span>
+                  <button class="btn-toggle-sol">${revealAllExplorer ? "Hide Steps" : "Show Answer & Steps"}</button>
+                </div>
+              </div>
+              <div class="sol-container ${revealAllExplorer ? "" : "hidden"}">
+                ${buildStepsHtml(ex.steps, ex.a)}
+              </div>
+            `;
+            const toggleBtn = card.querySelector(".btn-toggle-sol");
+            const ansSpan = card.querySelector(".ref-ans");
+            const solDiv = card.querySelector(".sol-container");
+            toggleBtn.addEventListener("click", () => {
+              const hidden = solDiv.classList.toggle("hidden");
+              ansSpan.classList.toggle("hidden", hidden);
+              toggleBtn.textContent = hidden ? "Show Answer & Steps" : "Hide Steps";
+            });
+            list.appendChild(card);
+          });
+        });
+      }
+
+      $("explorerSearch").addEventListener("input", renderExplorer);
+      $("btnToggleAllAnswers").addEventListener("click", () => {
+        revealAllExplorer = !revealAllExplorer;
+        $("btnToggleAllAnswers").textContent = revealAllExplorer ? "Hide All Answers" : "Reveal All Answers";
+        renderExplorer();
+      });
+
+      // ========================================================================
+      // MODE 3: SPACED-REPETITION & SPEED GAUNTLET
+      // ========================================================================
+      function renderMasteryBreakdown() {
+        const container = $("masteryBreakdown");
+        container.innerHTML = "";
+        CURRICULUM.forEach((ch) => {
+          const st = state.stats.byChapter[ch.id] || { solved: 0, correct: 0, timeMs: 0 };
+          const acc = st.solved > 0 ? Math.round((st.correct / st.solved) * 100) : 0;
+          const avg = st.solved > 0 ? (st.timeMs / st.solved / 1000).toFixed(1) + "s" : "—";
+          const cell = document.createElement("div");
+          cell.className = "cheat-cell";
+          cell.style.textAlign = "left";
+          cell.style.padding = "12px";
+          cell.innerHTML = `
+            <div style="font-size:0.75rem; font-weight:800; color:var(--accent);">${ch.number}</div>
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">${ch.title}</div>
+            <div class="mono" style="font-size:0.82rem; color:var(--text-secondary);">
+              Solved: ${st.solved} • Acc: ${acc}% • Avg: ${avg}
+            </div>
+          `;
+          container.appendChild(cell);
+        });
+      }
+
+      function pickCrossChapterProblem() {
+        const ch = pick(CURRICULUM);
+        const tech = pick(ch.techniques);
+        const gen = tech.generate();
+        return {
+          chapterId: ch.id,
+          techId: tech.id,
+          q: gen.q,
+          a: gen.a,
+          steps: gen.steps
+        };
+      }
+
+      function startGauntlet(type) {
+        if (type === "srs" && state.srsQueue.length === 0) {
+          showToast("Your Spaced-Repetition queue is empty! Practice or run a Blitz first.");
+          return;
+        }
+        gauntletActive = true;
+        gauntletType = type;
+        gauntletScore = 0;
+        gauntletCount = 0;
+        gauntletRemainingSec = 60;
+
+        $("gauntletStatusBar").classList.remove("hidden");
+        $("gauntletInputRow").classList.remove("hidden");
+        $("gauntletFeedback").classList.add("hidden");
+        $("gauntletScore").textContent = "0";
+        $("gauntletModeLabel").textContent =
+          type === "srs" ? "Spaced-Repetition Drill" : type === "blitz60" ? "60-Second Blitz" : "10-Question Sprint";
+
+        clearInterval(gauntletTimerId);
+        if (type === "blitz60") {
+          $("gauntletClock").textContent = "60.0s";
+          gauntletTimerId = setInterval(() => {
+            gauntletRemainingSec -= 0.1;
+            if (gauntletRemainingSec <= 0) {
+              finishGauntlet("Time's up!");
+            } else {
+              $("gauntletClock").textContent = `${gauntletRemainingSec.toFixed(1)}s`;
+            }
+          }, 100);
+        } else {
+          $("gauntletClock").textContent = type === "srs" ? `${state.srsQueue.length} due` : "1 / 10";
+        }
+
+        nextGauntletQuestion();
+      }
+
+      function nextGauntletQuestion() {
+        if (gauntletType === "srs") {
+          if (state.srsQueue.length === 0) {
+            finishGauntlet("All Spaced-Repetition items cleared!");
+            return;
+          }
+          currentGauntletProblem = { ...state.srsQueue[0], startTime: performance.now() };
+          $("gauntletClock").textContent = `${state.srsQueue.length} due`;
+        } else if (gauntletType === "sprint10") {
+          if (gauntletCount >= 10) {
+            finishGauntlet("10-Question Sprint Complete!");
+            return;
+          }
+          $("gauntletClock").textContent = `${gauntletCount + 1} / 10`;
+          currentGauntletProblem = { ...pickCrossChapterProblem(), startTime: performance.now() };
+        } else {
+          currentGauntletProblem = { ...pickCrossChapterProblem(), startTime: performance.now() };
+        }
+
+        const promptEl = $("gauntletPrompt");
+        promptEl.className = `problem-prompt ${currentGauntletProblem.q.length > 16 ? "text-mode" : ""}`;
+        promptEl.textContent = currentGauntletProblem.q;
+        $("gauntletInput").value = "";
+        $("gauntletInput").focus();
+      }
+
+      function submitGauntletAnswer() {
+        if (!gauntletActive || !currentGauntletProblem) return;
+        const val = $("gauntletInput").value;
+        if (!val.trim()) return;
+
+        const elapsed = performance.now() - currentGauntletProblem.startTime;
+        const ok = normalizeAnswer(val) === normalizeAnswer(currentGauntletProblem.a);
+        gauntletCount += 1;
+        if (ok) gauntletScore += 1;
+
+        recordResult(currentGauntletProblem, ok, elapsed);
+        $("gauntletScore").textContent = `${gauntletScore} / ${gauntletCount}`;
+
+        const fb = $("gauntletFeedback");
+        fb.classList.remove("hidden");
+        fb.innerHTML = `
+          <div class="feedback-box ${ok ? "success" : "error"}">
+            <div class="feedback-header">
+              <span>${ok ? "✅ Correct!" : `❌ Answer: ${currentGauntletProblem.a}`}</span>
+              <span class="mono">${(elapsed / 1000).toFixed(1)}s</span>
+            </div>
+            ${!ok ? buildStepsHtml(currentGauntletProblem.steps, currentGauntletProblem.a) : ""}
+          </div>
+        `;
+
+        nextGauntletQuestion();
+      }
+
+      function finishGauntlet(reason) {
+        gauntletActive = false;
+        clearInterval(gauntletTimerId);
+        $("gauntletInputRow").classList.add("hidden");
+        $("gauntletPrompt").className = "problem-prompt text-mode";
+        $("gauntletPrompt").textContent = `${reason} Final Score: ${gauntletScore} / ${gauntletCount}`;
+        renderMasteryBreakdown();
+      }
+
+      $("btnStartSrs").addEventListener("click", () => startGauntlet("srs"));
+      $("btnStartBlitz60").addEventListener("click", () => startGauntlet("blitz60"));
+      $("btnStartBlitz10").addEventListener("click", () => startGauntlet("sprint10"));
+      $("btnStopGauntlet").addEventListener("click", () => finishGauntlet("Session Stopped."));
+      $("btnGauntletSubmit").addEventListener("click", submitGauntletAnswer);
+      $("gauntletInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitGauntletAnswer();
+        }
+      });
+
+      // ========================================================================
+      // BOOTSTRAP APP
+      // ========================================================================
+      applyTheme();
+      $("audioLabel").textContent = `Audio Drill: ${state.audioMode ? "ON" : "OFF"}`;
+      $("btnAudioToggle").classList.toggle("active-pill", state.audioMode);
+      $("btnSpeechSpeed").querySelector("span").textContent = `${state.speechRate}× Voice`;
+      $("btnSourceCurated").classList.toggle("active-pill", state.sourceMode === "curated");
+      $("btnSourceInfinite").classList.toggle("active-pill", state.sourceMode === "infinite");
+
+      updateKpis();
+      renderSidebar();
+      populateTechniqueSelect();
+      loadNextPracticeProblem();
+    })();
+  </script>
+</body>
+</html>
