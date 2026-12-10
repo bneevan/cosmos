@@ -557,12 +557,37 @@
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
             let recognition = null;
             let autoAdvanceTimer = null;
+            let activeUtterance = null; // Prevent iOS WebKit garbage collection of SpeechSynthesisUtterance
+            let speakSafetyTimer = null;
+            let speakDelayTimer = null;
 
             if (!SpeechRecognition) {
                 els.compatBanner.classList.remove('hidden');
             }
 
-            // --- Utility: Toast & HTML Escape ---
+            // --- Wake Lock API (Keeps mobile screen awake hands-free) ---
+            async function requestWakeLock() {
+                if ('wakeLock' in navigator && !state.wakeLock) {
+                    try {
+                        state.wakeLock = await navigator.wakeLock.request('screen');
+                        els.wakelockBadge.classList.remove('hidden');
+                        state.wakeLock.addEventListener('release', () => {
+                            state.wakeLock = null;
+                            els.wakelockBadge.classList.add('hidden');
+                        });
+                    } catch (_) {
+                        // Silently ignore if battery saver blocks wake lock
+                    }
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && state.phase !== 'IDLE') {
+                    requestWakeLock();
+                }
+            });
+
+            // --- Toast Helper ---
             let toastTimer = null;
             function showToast(msg) {
                 els.toast.textContent = msg;
@@ -573,36 +598,7 @@
                 }, 2200);
             }
 
-            function escapeHTML(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            // --- Screen Wake Lock ---
-            async function requestWakeLock() {
-                if (!('wakeLock' in navigator)) return;
-                try {
-                    state.wakeLock = await navigator.wakeLock.request('screen');
-                    els.wakelockBadge.classList.remove('hidden');
-                    state.wakeLock.addEventListener('release', () => {
-                        els.wakelockBadge.classList.add('hidden');
-                    });
-                } catch (_) {
-                    // Ignore if blocked by battery saver or browser policy
-                }
-            }
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && state.phase !== 'IDLE') {
-                    requestWakeLock();
-                }
-            });
-
-            // --- Voice Loading ---
+            // --- Populate TTS Voices ---
             function loadVoices() {
                 if (!synth) return;
                 const voices = synth.getVoices();
@@ -611,12 +607,21 @@
 
                 const currentVal = els.selectVoice.value || state.selectedVoiceURI;
                 els.selectVoice.innerHTML = '<option value="">Default System Voice</option>';
-                voices.forEach(v => {
+
+                const sorted = [...voices].sort((a, b) => {
+                    const aEn = a.lang.startsWith('en') ? 0 : 1;
+                    const bEn = b.lang.startsWith('en') ? 0 : 1;
+                    if (aEn !== bEn) return aEn - bEn;
+                    return a.name.localeCompare(b.name);
+                });
+
+                sorted.forEach(voice => {
                     const opt = document.createElement('option');
-                    opt.value = v.voiceURI;
-                    opt.textContent = `${v.name} (${v.lang})`;
+                    opt.value = voice.voiceURI;
+                    opt.textContent = `${voice.name} (${voice.lang})`;
                     els.selectVoice.appendChild(opt);
                 });
+
                 if (currentVal) {
                     els.selectVoice.value = currentVal;
                 }
@@ -624,115 +629,285 @@
 
             if (synth) {
                 loadVoices();
-                synth.onvoiceschanged = loadVoices;
+                if (typeof synth.onvoiceschanged !== 'undefined') {
+                    synth.onvoiceschanged = loadVoices;
+                }
             }
 
-            // --- Text-To-Speech Helper ---
+            // --- Text-To-Speech Helper (iOS Safari / Mobile Chrome Hardened) ---
             function speak(text, onDone) {
                 clearTimeout(autoAdvanceTimer);
+                clearTimeout(speakSafetyTimer);
+                clearTimeout(speakDelayTimer);
+
+                const gen = state.sessionGeneration;
+
                 if (!synth) {
-                    if (onDone) onDone();
+                    state.isSpeaking = false;
+                    updateUI();
+                    if (onDone) setTimeout(() => { if (gen === state.sessionGeneration) onDone(); }, 350);
                     return;
                 }
 
+                // Ensure microphone is fully released before switching iOS audio route to speaker
+                stopRecognition();
+                state.isSpeaking = true;
+                updateUI();
+
+                // Cancel any prior speech and wait briefly so iOS Safari doesn't clip the new utterance
                 try {
                     synth.cancel();
                 } catch (_) {}
 
-                const gen = state.sessionGeneration;
-                const utter = new SpeechSynthesisUtterance(text);
-                utter.rate = state.rate;
+                speakDelayTimer = setTimeout(() => {
+                    if (gen !== state.sessionGeneration) return;
 
-                if (state.selectedVoiceURI) {
-                    const matched = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
-                    if (matched) utter.voice = matched;
-                }
+                    let finished = false;
+                    const finishSpeech = (delayAfterEnd = 180) => {
+                        if (finished) return;
+                        finished = true;
+                        clearTimeout(speakSafetyTimer);
+                        activeUtterance = null;
+                        state.isSpeaking = false;
+                        updateUI();
 
-                let completed = false;
-                const finish = () => {
-                    if (completed) return;
-                    completed = true;
-                    state.isSpeaking = false;
-                    if (gen === state.sessionGeneration && onDone) {
-                        onDone();
+                        // Brief post-speech buffer lets iOS finish audio playback before opening mic
+                        setTimeout(() => {
+                            if (gen === state.sessionGeneration && onDone) {
+                                onDone();
+                            }
+                        }, delayAfterEnd);
+                    };
+
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    activeUtterance = utterance; // Keep strong reference for iOS WebKit
+                    utterance.rate = state.rate;
+                    utterance.pitch = 1.0;
+                    utterance.volume = 1.0;
+
+                    if (state.selectedVoiceURI && state.voices.length) {
+                        const match = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+                        if (match) utterance.voice = match;
                     }
-                };
 
-                utter.onstart = () => {
-                    state.isSpeaking = true;
-                    updateUI();
-                };
-                utter.onend = finish;
-                utter.onerror = finish;
+                    utterance.onend = () => finishSpeech(180);
+                    utterance.onerror = () => finishSpeech(100);
 
-                // Safety fallback timer in case mobile Safari/Chrome drops onend
-                const estimatedMs = Math.max(1600, (text.length * 75) / state.rate + 900);
-                setTimeout(finish, estimatedMs);
+                    // Generous fallback timeout in case mobile WebKit drops onend on long utterances
+                    const estimatedDurationMs = Math.max(3800, (text.length * 95) / state.rate + 2200);
+                    speakSafetyTimer = setTimeout(() => finishSpeech(100), estimatedDurationMs);
 
-                synth.speak(utter);
+                    try {
+                        synth.speak(utterance);
+                    } catch (_) {
+                        finishSpeech(50);
+                    }
+                }, 140);
             }
 
-            // --- Spoken Number Parser ---
-            function parseSpokenNumber(raw) {
-                if (!raw) return null;
-                let text = raw.toLowerCase().trim()
+            // --- Speech Recognition Helper ---
+            function startRecognition() {
+                // Never activate the microphone while TTS is still speaking (prevents iOS audio cutoff)
+                if (state.isSpeaking || (synth && (synth.speaking || synth.pending))) {
+                    return;
+                }
+                if (!SpeechRecognition) {
+                    updateUI();
+                    return;
+                }
+
+                stopRecognition();
+                const gen = state.sessionGeneration;
+
+                try {
+                    recognition = new SpeechRecognition();
+                    recognition.lang = 'en-US';
+                    recognition.continuous = false;
+                    recognition.interimResults = true;
+                    recognition.maxAlternatives = 3;
+
+                    recognition.onstart = () => {
+                        if (gen !== state.sessionGeneration) return;
+                        state.isListening = true;
+                        updateUI();
+                    };
+
+                    recognition.onresult = (event) => {
+                        if (gen !== state.sessionGeneration) return;
+                        let interim = '';
+                        let finalTranscript = '';
+
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            const res = event.results[i];
+                            if (res.isFinal) {
+                                finalTranscript += res[0].transcript;
+                            } else {
+                                interim += res[0].transcript;
+                            }
+                        }
+
+                        if (interim) {
+                            els.liveTranscript.textContent = `"${interim.trim()}"`;
+                        }
+
+                        if (finalTranscript) {
+                            els.liveTranscript.textContent = `"${finalTranscript.trim()}"`;
+                            handleSpeechTranscript(finalTranscript.trim());
+                        }
+                    };
+
+                    recognition.onerror = (event) => {
+                        if (gen !== state.sessionGeneration) return;
+                        state.isListening = false;
+                        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                            showToast('Microphone access blocked — use Keypad below');
+                            els.manualKeypad.classList.remove('hidden');
+                            updateUI();
+                            return;
+                        }
+                        if (event.error === 'no-speech' || event.error === 'aborted' || event.error === 'network') {
+                            if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
+                                setTimeout(() => {
+                                    if (gen === state.sessionGeneration &&
+                                       (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
+                                        startRecognition();
+                                    }
+                                }, 250);
+                            }
+                        }
+                        updateUI();
+                    };
+
+                    recognition.onend = () => {
+                        if (gen !== state.sessionGeneration) return;
+                        state.isListening = false;
+                        if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
+                            setTimeout(() => {
+                                if (gen === state.sessionGeneration &&
+                                   (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
+                                    startRecognition();
+                                }
+                            }, 220);
+                        } else {
+                            updateUI();
+                        }
+                    };
+
+                    recognition.start();
+                } catch (_) {
+                    state.isListening = false;
+                    updateUI();
+                }
+            }
+
+            function stopRecognition() {
+                if (recognition) {
+                    try {
+                        recognition.onstart = null;
+                        recognition.onresult = null;
+                        recognition.onerror = null;
+                        recognition.onend = null;
+                        recognition.abort();
+                    } catch (_) {}
+                    recognition = null;
+                }
+                state.isListening = false;
+            }
+
+            // --- Spoken Number & Command Parser (Supports Decimals & Negatives) ---
+            function parseSpokenNumber(rawText) {
+                if (!rawText) return null;
+                let text = rawText.toLowerCase().trim();
+
+                // Normalize common speech recognition homophones & phrases
+                text = text
+                    .replace(/\b(the answer is|it is|it's|equals|equal to|equals to|is|uh|um|like)\b/g, ' ')
+                    .replace(/\b(and a half|point five)\b/g, ' point 5')
+                    .replace(/\b(and a quarter|point two five)\b/g, ' point 2 5')
+                    .replace(/\b(three quarters|point seven five)\b/g, ' point 7 5')
+                    .replace(/\b(for|four)\b/g, '4')
+                    .replace(/\b(to|too|two)\b/g, '2')
+                    .replace(/\b(ate|eight)\b/g, '8')
+                    .replace(/\b(won|one)\b/g, '1')
+                    .replace(/\b(tree|three)\b/g, '3')
+                    .replace(/\b(sex|six)\b/g, '6')
+                    .replace(/\b(niner|nine)\b/g, '9')
+                    .replace(/\b(oh|zero)\b/g, '0')
                     .replace(/,/g, '')
-                    .replace(/\b(the answer is|it is|it's|equals|equal to|equals to|uh|um|like)\b/g, ' ')
                     .trim();
 
-                // Direct numeric match (supports negatives & decimals)
-                const directMatch = text.match(/-?\d+(\.\d+)?/);
-                if (directMatch) {
-                    const num = parseFloat(directMatch[0]);
-                    if (!Number.isNaN(num)) return num;
+                // Direct numeric match (supports negatives and decimals like -13.5 or 42)
+                const directNumMatch = text.match(/^-?\d+(\.\d+)?$/);
+                if (directNumMatch) {
+                    return parseFloat(directNumMatch[0]);
                 }
 
-                // Handle "and a half"
-                let halfBonus = 0;
-                if (/\band a half\b/.test(text)) {
-                    halfBonus = 0.5;
-                    text = text.replace(/\band a half\b/g, '').trim();
+                // Check for negative prefix
+                let isNegative = false;
+                if (/^(minus|negative|-)\s*/.test(text)) {
+                    isNegative = true;
+                    text = text.replace(/^(minus|negative|-)\s*/, '');
                 }
 
-                // Common homophones & number words
-                const homophones = {
-                    'zero': 0, 'oh': 0,
-                    'one': 1, 'won': 1,
-                    'two': 2, 'to': 2, 'too': 2,
-                    'three': 3, 'tree': 3,
-                    'four': 4, 'for': 4, 'fore': 4,
-                    'five': 5,
-                    'six': 6, 'sex': 6,
-                    'seven': 7,
-                    'eight': 8, 'ate': 8,
-                    'nine': 9,
-                    'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
-                    'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17,
-                    'eighteen': 18, 'nineteen': 19
+                // Handle spoken decimal point: e.g., "13 point 5" or "thirteen dot five"
+                if (/\b(point|dot)\b/.test(text)) {
+                    const parts = text.split(/\b(?:point|dot)\b/);
+                    if (parts.length === 2) {
+                        const intPart = parseSpokenNumber(parts[0].trim() || '0');
+                        const decTokens = parts[1].trim().split(/[\s-]+/).filter(Boolean);
+                        const digitMap = {
+                            '0': '0', 'zero': '0', 'oh': '0',
+                            '1': '1', 'one': '1',
+                            '2': '2', 'two': '2',
+                            '3': '3', 'three': '3',
+                            '4': '4', 'four': '4',
+                            '5': '5', 'five': '5',
+                            '6': '6', 'six': '6',
+                            '7': '7', 'seven': '7',
+                            '8': '8', 'eight': '8',
+                            '9': '9', 'nine': '9'
+                        };
+                        let decDigits = '';
+                        for (const dt of decTokens) {
+                            if (/^\d+$/.test(dt)) {
+                                decDigits += dt;
+                            } else if (digitMap[dt] !== undefined) {
+                                decDigits += digitMap[dt];
+                            }
+                        }
+                        if (intPart !== null && decDigits.length > 0) {
+                            const val = parseFloat(`${Math.abs(intPart)}.${decDigits}`);
+                            return isNegative ? -val : val;
+                        }
+                    }
+                }
+
+                // Word-to-number dictionary
+                const small = {
+                    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+                    six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+                    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+                    sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19
                 };
-                const tensMap = {
-                    'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
-                    'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
+                const tens = {
+                    twenty: 20, thirty: 30, forty: 40, fifty: 50,
+                    sixty: 60, seventy: 70, eighty: 80, ninety: 90
                 };
 
-                const parts = text.split(/\bpoint\b|\bdot\b/);
-                const intTokens = parts[0].replace(/-/g, ' ').split(/\s+/).filter(Boolean);
-
-                let sign = 1;
+                const tokens = text.split(/[\s-]+/).filter(Boolean);
                 let total = 0;
                 let current = 0;
                 let foundAny = false;
 
-                for (const tok of intTokens) {
-                    if (tok === 'minus' || tok === 'negative') {
-                        sign = -1;
-                    } else if (tok === 'and') {
-                        continue;
-                    } else if (tok in homophones) {
-                        current += homophones[tok];
+                for (const tok of tokens) {
+                    if (/^\d+(\.\d+)?$/.test(tok)) {
+                        current += parseFloat(tok);
                         foundAny = true;
-                    } else if (tok in tensMap) {
-                        current += tensMap[tok];
+                    } else if (small[tok] !== undefined) {
+                        current += small[tok];
+                        foundAny = true;
+                    } else if (tens[tok] !== undefined) {
+                        current += tens[tok];
                         foundAny = true;
                     } else if (tok === 'hundred') {
                         current = (current === 0 ? 1 : current) * 100;
@@ -744,227 +919,221 @@
                     }
                 }
 
-                if (!foundAny && halfBonus === 0) return null;
-
-                let value = total + current + halfBonus;
-
-                // Decimal part after "point"
-                if (parts[1]) {
-                    const decTokens = parts[1].trim().split(/\s+/).filter(Boolean);
-                    let decStr = '';
-                    for (const dt of decTokens) {
-                        if (/^\d+$/.test(dt)) decStr += dt;
-                        else if (dt in homophones && homophones[dt] < 10) decStr += String(homophones[dt]);
-                    }
-                    if (decStr) {
-                        value += parseFloat('0.' + decStr);
-                    }
-                }
-
-                return sign * value;
+                if (!foundAny) return null;
+                const result = total + current;
+                return isNegative ? -result : result;
             }
 
-            // --- Speech Recognition Loop ---
-            function stopRecognition() {
-                state.isListening = false;
-                if (recognition) {
-                    try {
-                        recognition.onresult = null;
-                        recognition.onerror = null;
-                        recognition.onend = null;
-                        recognition.stop();
-                    } catch (_) {}
-                    recognition = null;
-                }
-            }
-
-            function startRecognition() {
-                if (!SpeechRecognition) {
-                    updateUI();
-                    return;
-                }
-
-                stopRecognition();
-                const gen = state.sessionGeneration;
-                const rec = new SpeechRecognition();
-                rec.lang = 'en-US';
-                rec.continuous = false;
-                rec.interimResults = true;
-                rec.maxAlternatives = 3;
-
-                rec.onstart = () => {
-                    if (gen !== state.sessionGeneration) return;
-                    state.isListening = true;
-                    updateUI();
-                };
-
-                rec.onresult = (event) => {
-                    if (gen !== state.sessionGeneration) return;
-                    let interim = '';
-                    let finalTranscript = '';
-
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        const res = event.results[i];
-                        if (res.isFinal) {
-                            finalTranscript += res[0].transcript;
-                        } else {
-                            interim += res[0].transcript;
-                        }
-                    }
-
-                    const displaySpeech = (finalTranscript || interim).trim();
-                    if (displaySpeech) {
-                        els.liveTranscript.textContent = `"${displaySpeech}"`;
-                    }
-
-                    if (finalTranscript) {
-                        handleSpokenCommand(finalTranscript.trim(), event.results[event.results.length - 1]);
-                    }
-                };
-
-                rec.onerror = (event) => {
-                    if (gen !== state.sessionGeneration) return;
-                    state.isListening = false;
-                    if (event.error === 'not-allowed') {
-                        showToast('Microphone permission denied. Use Keypad below.');
-                    }
-                    updateUI();
-                };
-
-                rec.onend = () => {
-                    if (gen !== state.sessionGeneration) return;
-                    state.isListening = false;
-                    // Auto-restart listening if still waiting for answer or "Next"
-                    if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
-                        setTimeout(() => {
-                            if (gen === state.sessionGeneration &&
-                                (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
-                                startRecognition();
-                            }
-                        }, 250);
-                    } else {
-                        updateUI();
-                    }
-                };
-
-                recognition = rec;
-                try {
-                    rec.start();
-                } catch (_) {}
-            }
-
-            function handleSpokenCommand(transcript, resultList) {
+            // --- Handle Recognized Voice Input ---
+            function handleSpeechTranscript(transcript) {
                 const lower = transcript.toLowerCase();
 
-                // Voice command: "Repeat" / "Again"
-                if (/\b(repeat|again|pardon)\b/.test(lower)) {
-                    repeatCurrentQuestion();
+                // Voice command: "Repeat" / "Say again"
+                if (/\b(repeat|again|pardon|what was the question)\b/.test(lower)) {
+                    repeatQuestion();
                     return;
                 }
 
-                // Voice command: "Next" / "Skip" / "Continue"
-                if (/\b(next|continue|go on|forward)\b/.test(lower)) {
-                    if (state.phase === 'LISTENING_NEXT') {
+                // State: Waiting for "Next" after feedback
+                if (state.phase === 'LISTENING_NEXT') {
+                    if (/\b(next|continue|go|skip|ready|yes|okay|ok)\b/.test(lower)) {
                         startNextQuestion();
-                        return;
+                    } else {
+                        els.liveTranscript.textContent = `Heard "${transcript}" — say "Next"`;
                     }
-                    if (state.phase === 'LISTENING_ANSWER') {
-                        skipAndRevealAnswer();
-                        return;
-                    }
+                    return;
                 }
 
+                // State: Listening for Answer
                 if (state.phase === 'LISTENING_ANSWER') {
-                    // Check primary transcript and alternatives for a valid number
-                    let parsed = parseSpokenNumber(transcript);
-                    if (parsed === null && resultList) {
-                        for (let i = 1; i < resultList.length; i++) {
-                            parsed = parseSpokenNumber(resultList[i].transcript);
-                            if (parsed !== null) break;
-                        }
+                    if (/\b(skip|pass|don't know|dont know|give up|show answer)\b/.test(lower)) {
+                        evaluateUserAnswer(null, transcript);
+                        return;
                     }
 
-                    if (parsed !== null) {
+                    const parsed = parseSpokenNumber(transcript);
+                    if (parsed !== null && !Number.isNaN(parsed)) {
                         evaluateUserAnswer(parsed, transcript);
                     } else {
-                        els.liveTranscript.textContent = `Heard "${transcript}" — say a number`;
+                        els.liveTranscript.textContent = `Heard "${transcript}" — speak a number`;
                     }
                 }
             }
 
-            // --- Arithmetic Problem Generator ---
+            // --- Arithmetic & Percentage Problem Generator ---
             function randInt(min, max) {
                 return Math.floor(Math.random() * (max - min + 1)) + min;
             }
 
+            function pickRandom(arr) {
+                return arr[Math.floor(Math.random() * arr.length)];
+            }
+
             function generateProblem() {
-                const activeOps = Object.keys(state.operations).filter(k => state.operations[k]);
-                const op = activeOps[Math.floor(Math.random() * activeOps.length)] || 'add';
+                const enabledOps = Object.keys(state.operations).filter(k => state.operations[k]);
+                const op = enabledOps[Math.floor(Math.random() * enabledOps.length)] || 'add';
                 const diff = state.difficulty;
 
-                let a, b, answer, displayEquation, spokenQuestion;
+                let a, b, answer, symbol, spokenOp;
+                let displayQuestion = null;
+                let spokenQuestionText = null;
 
-                if (op === 'add') {
-                    if (diff === 'easy') { a = randInt(2, 20); b = randInt(2, 20); }
-                    else if (diff === 'medium') { a = randInt(12, 85); b = randInt(11, 75); }
-                    else if (diff === 'hard') { a = randInt(45, 290); b = randInt(35, 240); }
-                    else { a = randInt(350, 2950); b = randInt(250, 2450); }
-                    answer = a + b;
-                    displayEquation = `${a} + ${b}`;
-                    spokenQuestion = state.conciseSpeech ? `${a} plus ${b}` : `What is ${a} plus ${b}?`;
-                } else if (op === 'sub') {
-                    if (diff === 'easy') { a = randInt(8, 25); b = randInt(1, a - 1); }
-                    else if (diff === 'medium') { a = randInt(25, 99); b = randInt(11, a - 5); }
-                    else if (diff === 'hard') { a = randInt(90, 350); b = randInt(25, a - 15); }
-                    else { a = randInt(600, 3500); b = randInt(150, a - 75); }
-                    answer = a - b;
-                    displayEquation = `${a} − ${b}`;
-                    spokenQuestion = state.conciseSpeech ? `${a} minus ${b}` : `What is ${a} minus ${b}?`;
-                } else if (op === 'mul') {
-                    if (diff === 'easy') { a = randInt(2, 10); b = randInt(2, 10); }
-                    else if (diff === 'medium') { a = randInt(4, 15); b = randInt(6, 16); }
-                    else if (diff === 'hard') { a = randInt(12, 25); b = randInt(7, 19); }
-                    else { a = randInt(24, 95); b = randInt(13, 49); }
-                    answer = a * b;
-                    displayEquation = `${a} × ${b}`;
-                    spokenQuestion = state.conciseSpeech ? `${a} times ${b}` : `What is ${a} times ${b}?`;
-                } else if (op === 'div') {
-                    if (diff === 'easy') { b = randInt(2, 9); answer = randInt(2, 10); }
-                    else if (diff === 'medium') { b = randInt(4, 12); answer = randInt(5, 16); }
-                    else if (diff === 'hard') { b = randInt(7, 18); answer = randInt(8, 24); }
-                    else { b = randInt(14, 45); answer = randInt(16, 65); }
-                    a = b * answer;
-                    displayEquation = `${a} ÷ ${b}`;
-                    spokenQuestion = state.conciseSpeech ? `${a} divided by ${b}` : `What is ${a} divided by ${b}?`;
-                } else {
-                    // Percentage problems
-                    let pctChoices, baseChoices;
-                    if (diff === 'easy') {
-                        pctChoices = [10, 20, 25, 50];
-                        baseChoices = [20, 40, 60, 80, 100, 120, 200];
-                    } else if (diff === 'medium') {
-                        pctChoices = [5, 10, 15, 20, 25, 30, 40, 50, 75];
-                        baseChoices = [40, 60, 80, 120, 140, 160, 180, 240, 300];
-                    } else if (diff === 'hard') {
-                        pctChoices = [5, 12, 15, 18, 25, 35, 45, 65, 85];
-                        baseChoices = [30, 50, 70, 90, 110, 150, 220, 250, 400];
-                    } else {
-                        pctChoices = [7, 12.5, 14, 17, 22, 35, 37.5, 42, 62.5, 78, 85];
-                        baseChoices = [160, 240, 320, 450, 640, 750, 880, 1200, 1600, 2400];
+                switch (op) {
+                    case 'add':
+                        symbol = '+';
+                        spokenOp = 'plus';
+                        if (diff === 'easy') { a = randInt(2, 19); b = randInt(2, 19); }
+                        else if (diff === 'medium') { a = randInt(15, 89); b = randInt(12, 89); }
+                        else if (diff === 'hard') { a = randInt(110, 490); b = randInt(45, 390); }
+                        else { a = randInt(450, 3450); b = randInt(350, 2950); } // beast
+                        answer = a + b;
+                        break;
+
+                    case 'sub':
+                        symbol = '−';
+                        spokenOp = 'minus';
+                        if (diff === 'easy') { a = randInt(6, 25); b = randInt(2, a - 1); }
+                        else if (diff === 'medium') { a = randInt(30, 99); b = randInt(11, a - 5); }
+                        else if (diff === 'hard') { a = randInt(150, 550); b = randInt(45, a - 25); }
+                        else { a = randInt(1100, 4800); b = randInt(350, a - 250); } // beast
+                        answer = a - b;
+                        break;
+
+                    case 'mul':
+                        symbol = '×';
+                        spokenOp = 'times';
+                        if (diff === 'easy') { a = randInt(2, 9); b = randInt(2, 9); }
+                        else if (diff === 'medium') { a = randInt(6, 15); b = randInt(4, 12); }
+                        else if (diff === 'hard') { a = randInt(12, 26); b = randInt(6, 15); }
+                        else { a = randInt(24, 95); b = randInt(13, 49); } // beast
+                        answer = a * b;
+                        break;
+
+                    case 'div':
+                        symbol = '÷';
+                        spokenOp = 'divided by';
+                        if (diff === 'easy') { b = randInt(2, 8); answer = randInt(2, 9); }
+                        else if (diff === 'medium') { b = randInt(4, 12); answer = randInt(5, 15); }
+                        else if (diff === 'hard') { b = randInt(7, 18); answer = randInt(9, 25); }
+                        else { b = randInt(14, 45); answer = randInt(18, 65); } // beast
+                        a = b * answer;
+                        break;
+
+                    case 'pct': {
+                        let pct, base;
+                        if (diff === 'easy') {
+                            const pairs = [
+                                [10, [20, 30, 40, 50, 60, 70, 80, 90, 120]],
+                                [20, [15, 25, 30, 40, 50, 60, 80]],
+                                [25, [12, 20, 24, 32, 40, 60, 80]],
+                                [50, [14, 18, 24, 36, 48, 64, 86, 120]]
+                            ];
+                            const chosen = pickRandom(pairs);
+                            pct = chosen[0];
+                            base = pickRandom(chosen[1]);
+                        } else if (diff === 'medium') {
+                            const pairs = [
+                                [5, [40, 60, 80, 120, 140, 160, 240]],
+                                [15, [20, 40, 60, 80, 120, 200]],
+                                [30, [30, 40, 60, 70, 80, 90, 120]],
+                                [40, [25, 35, 45, 60, 75, 80, 150]],
+                                [75, [16, 20, 24, 32, 40, 60, 80]]
+                            ];
+                            const chosen = pickRandom(pairs);
+                            pct = chosen[0];
+                            base = pickRandom(chosen[1]);
+                        } else if (diff === 'hard') {
+                            const pairs = [
+                                [12, [25, 50, 75, 150, 250]],
+                                [15, [30, 50, 70, 90, 140, 180]],
+                                [35, [20, 40, 60, 80, 120, 200]],
+                                [45, [20, 40, 60, 80, 120]],
+                                [65, [20, 40, 60, 80, 200]],
+                                [85, [20, 40, 60, 80, 120]]
+                            ];
+                            const chosen = pickRandom(pairs);
+                            pct = chosen[0];
+                            base = pickRandom(chosen[1]);
+                        } else {
+                            // Beast: complex / fractional percentages of larger numbers
+                            const pairs = [
+                                [7, [300, 450, 600, 850, 1200]],
+                                [12.5, [160, 240, 320, 480, 640, 960]],
+                                [17, [200, 300, 400, 500, 700]],
+                                [24, [150, 250, 350, 450, 750]],
+                                [37.5, [160, 240, 320, 480, 640]],
+                                [62.5, [160, 240, 320, 480, 800]],
+                                [78, [150, 250, 350, 500]]
+                            ];
+                            const chosen = pickRandom(pairs);
+                            pct = chosen[0];
+                            base = pickRandom(chosen[1]);
+                        }
+
+                        answer = Number(((pct * base) / 100).toFixed(2));
+                        displayQuestion = `${pct}% of ${base}`;
+                        spokenQuestionText = state.conciseSpeech
+                            ? `${pct} percent of ${base}`
+                            : `What is ${pct} percent of ${base}?`;
+                        break;
                     }
-                    a = pctChoices[Math.floor(Math.random() * pctChoices.length)];
-                    b = baseChoices[Math.floor(Math.random() * baseChoices.length)];
-                    answer = Math.round(((a / 100) * b) * 100) / 100;
-                    displayEquation = `${a}% of ${b}`;
-                    spokenQuestion = state.conciseSpeech ? `${a} percent of ${b}` : `What is ${a} percent of ${b}?`;
                 }
 
-                return { op, a, b, answer, displayEquation, spokenQuestion };
+                if (!displayQuestion) {
+                    displayQuestion = `${a} ${symbol} ${b}`;
+                    spokenQuestionText = state.conciseSpeech
+                        ? `${a} ${spokenOp} ${b}`
+                        : `What is ${a} ${spokenOp} ${b}?`;
+                }
+
+                return {
+                    question: displayQuestion,
+                    answer,
+                    spokenQuestion: spokenQuestionText
+                };
+            }
+
+            // --- Session History Renderer ---
+            function renderHistoryUI() {
+                els.historyCount.textContent = state.history.length;
+
+                if (state.history.length === 0) {
+                    els.historyList.innerHTML = '';
+                    els.historyList.appendChild(els.historyEmpty);
+                    els.historyEmpty.classList.remove('hidden');
+                    return;
+                }
+
+                els.historyEmpty.classList.add('hidden');
+                els.historyList.innerHTML = state.history.map((item) => {
+                    const statusBadge = item.isCorrect
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ Correct</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">✕ Ans: ${item.expected}</span>`;
+
+                    const timeBadge = item.elapsedSec !== null && item.elapsedSec !== undefined
+                        ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400" title="Time taken">⏱ ${item.elapsedSec.toFixed(1)}s</span>`
+                        : '';
+
+                    return `
+                        <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono text-[11px] font-bold text-slate-400 shrink-0">#${item.id}</span>
+                                <span class="font-mono font-bold text-slate-800 dark:text-slate-100 truncate">${item.question}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[85px]" title="Your answer">You: <strong class="font-mono text-slate-700 dark:text-slate-200">${item.userDisplay}</strong></span>
+                                ${timeBadge}
+                                ${statusBadge}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
             // --- Session Flow Controllers ---
             function startNextQuestion() {
                 state.sessionGeneration += 1;
+                stopRecognition();
                 state.currentProblem = generateProblem();
                 state.questionStartTime = performance.now();
                 state.lastResult = null;
@@ -985,8 +1154,8 @@
                 });
             }
 
-            function repeatCurrentQuestion() {
-                if (!state.currentProblem) return;
+            function repeatQuestion() {
+                if (!state.currentProblem || state.phase === 'IDLE') return;
                 state.sessionGeneration += 1;
                 stopRecognition();
                 state.phase = 'SPEAKING_QUESTION';
@@ -994,27 +1163,30 @@
 
                 speak(state.currentProblem.spokenQuestion, () => {
                     if (state.phase === 'SPEAKING_QUESTION') {
-                        state.phase = 'LISTENING_ANSWER';
+                        if (!state.lastResult) {
+                            state.phase = 'LISTENING_ANSWER';
+                        } else {
+                            state.phase = 'LISTENING_NEXT';
+                        }
                         updateUI();
                         startRecognition();
                     }
                 });
             }
 
-            function formatElapsedSeconds(startTime) {
-                if (!startTime) return '0.0s';
-                const elapsedMs = Math.max(100, performance.now() - startTime);
-                return `${(elapsedMs / 1000).toFixed(1)}s`;
-            }
-
-            function evaluateUserAnswer(spokenNumber, rawHeardText) {
+            function evaluateUserAnswer(numericValue, rawHeardText) {
                 if (!state.currentProblem) return;
+
+                // Calculate elapsed time in seconds since question finished reading
+                const elapsedSec = state.questionStartTime
+                    ? Math.max(0.1, (performance.now() - state.questionStartTime) / 1000)
+                    : null;
+
                 state.sessionGeneration += 1;
                 stopRecognition();
 
-                const elapsedSec = formatElapsedSeconds(state.questionStartTime);
                 const expected = state.currentProblem.answer;
-                const isCorrect = Math.abs(spokenNumber - expected) < 0.001;
+                const isCorrect = numericValue !== null && Math.abs(numericValue - expected) < 0.001;
 
                 state.stats.total += 1;
                 if (isCorrect) {
@@ -1024,187 +1196,94 @@
                     state.stats.streak = 0;
                 }
 
+                const userDisplay = numericValue !== null
+                    ? String(numericValue)
+                    : (rawHeardText ? `"${rawHeardText}"` : 'Skipped');
+
                 state.lastResult = {
                     isCorrect,
-                    heardText: rawHeardText,
-                    parsedNumber: spokenNumber,
+                    heardText: rawHeardText || (numericValue !== null ? String(numericValue) : 'Skipped'),
+                    parsedNumber: numericValue,
                     elapsedSec
                 };
 
-                addHistoryEntry({
-                    question: state.currentProblem.displayEquation,
-                    userDisplay: rawHeardText && rawHeardText !== String(spokenNumber)
-                        ? `${spokenNumber} ("${rawHeardText}")`
-                        : String(spokenNumber),
-                    expected,
-                    isCorrect,
-                    elapsedSec
-                });
-
-                state.phase = 'SPEAKING_FEEDBACK';
-                updateStatsUI();
-                updateUI();
-
-                const feedbackSpeech = isCorrect
-                    ? `Correct! ${expected}.`
-                    : `Incorrect. The right answer is ${expected}.`;
-
-                speak(feedbackSpeech, () => {
-                    if (state.phase === 'SPEAKING_FEEDBACK') {
-                        if (state.autoAdvance) {
-                            autoAdvanceTimer = setTimeout(() => {
-                                startNextQuestion();
-                            }, 900);
-                        } else {
-                            state.phase = 'LISTENING_NEXT';
-                            els.liveTranscript.innerHTML = '&nbsp;';
-                            updateUI();
-                            startRecognition();
-                        }
-                    }
-                });
-            }
-
-            function skipAndRevealAnswer() {
-                if (!state.currentProblem) return;
-                state.sessionGeneration += 1;
-                stopRecognition();
-
-                const elapsedSec = formatElapsedSeconds(state.questionStartTime);
-                const expected = state.currentProblem.answer;
-                state.stats.total += 1;
-                state.stats.streak = 0;
-
-                state.lastResult = {
-                    isCorrect: false,
-                    heardText: 'Skipped',
-                    parsedNumber: null,
-                    elapsedSec
-                };
-
-                addHistoryEntry({
-                    question: state.currentProblem.displayEquation,
-                    userDisplay: 'Skipped',
-                    expected,
-                    isCorrect: false,
-                    elapsedSec
-                });
-
-                state.phase = 'SPEAKING_FEEDBACK';
-                updateStatsUI();
-                updateUI();
-
-                speak(`The right answer is ${expected}.`, () => {
-                    if (state.phase === 'SPEAKING_FEEDBACK') {
-                        if (state.autoAdvance) {
-                            autoAdvanceTimer = setTimeout(() => {
-                                startNextQuestion();
-                            }, 900);
-                        } else {
-                            state.phase = 'LISTENING_NEXT';
-                            els.liveTranscript.innerHTML = '&nbsp;';
-                            updateUI();
-                            startRecognition();
-                        }
-                    }
-                });
-            }
-
-            // --- History Management ---
-            function addHistoryEntry({ question, userDisplay, expected, isCorrect, elapsedSec }) {
+                // Add attempt to top of running history list
                 state.history.unshift({
                     id: state.stats.total,
-                    question,
+                    question: state.currentProblem.question,
                     userDisplay,
                     expected,
                     isCorrect,
                     elapsedSec
                 });
                 renderHistoryUI();
+
+                state.phase = 'SPEAKING_FEEDBACK';
+                updateUI();
+
+                // Speak correctness feedback, then wait for user to say "Next"
+                const feedbackSpeech = isCorrect
+                    ? `Correct! ${expected}.`
+                    : `Incorrect. The right answer is ${expected}.`;
+
+                speak(feedbackSpeech, () => {
+                    if (state.phase === 'SPEAKING_FEEDBACK') {
+                        state.phase = 'LISTENING_NEXT';
+                        els.liveTranscript.innerHTML = '&nbsp;';
+                        updateUI();
+
+                        if (state.autoAdvance) {
+                            autoAdvanceTimer = setTimeout(() => {
+                                if (state.phase === 'LISTENING_NEXT') {
+                                    startNextQuestion();
+                                }
+                            }, 1200);
+                        } else {
+                            startRecognition();
+                        }
+                    }
+                });
             }
 
-            function clearHistory() {
-                state.history = [];
-                renderHistoryUI();
-            }
-
-            function renderHistoryUI() {
-                els.historyCount.textContent = state.history.length;
-
-                if (state.history.length === 0) {
-                    els.historyList.innerHTML = '';
-                    els.historyList.appendChild(els.historyEmpty);
-                    els.historyEmpty.classList.remove('hidden');
-                    return;
-                }
-
-                els.historyEmpty.classList.add('hidden');
-                els.historyList.innerHTML = state.history.map(item => {
-                    const badgeClass = item.isCorrect
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
-                    const feedbackText = item.isCorrect
-                        ? `✓ Correct`
-                        : `✕ Ans: ${escapeHTML(item.expected)}`;
-
-                    return `
-                        <div class="py-2 flex items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="font-mono text-[11px] font-bold text-slate-400 dark:text-slate-500 shrink-0">#${item.id}</span>
-                                <span class="font-mono font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(item.question)}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                <span class="text-slate-500 dark:text-slate-400 max-w-[95px] sm:max-w-[140px] truncate" title="Your answer: ${escapeHTML(item.userDisplay)}">
-                                    You: <strong class="font-mono text-slate-700 dark:text-slate-200">${escapeHTML(item.userDisplay)}</strong>
-                                </span>
-                                <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400" title="Time taken">
-                                    ⏱ ${escapeHTML(item.elapsedSec)}
-                                </span>
-                                <span class="font-mono font-bold px-2 py-0.5 rounded-lg border text-[11px] ${badgeClass}">
-                                    ${feedbackText}
-                                </span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // --- UI Synchronization ---
-            function updateStatsUI() {
+            // --- UI State Synchronization ---
+            function updateUI() {
+                // Score stats
                 els.statCorrect.textContent = state.stats.correct;
                 els.statTotal.textContent = state.stats.total;
                 els.statStreak.textContent = state.stats.streak;
-            }
 
-            function updateUI() {
-                // Blind Mode toggle icon
-                els.iconEyeOpen.classList.toggle('hidden', state.blindMode);
-                els.iconEyeOff.classList.toggle('hidden', !state.blindMode);
+                // Blind mode toggle icon sync
                 els.toggleBlind.checked = state.blindMode;
+                if (state.blindMode) {
+                    els.iconEyeOpen.classList.add('hidden');
+                    els.iconEyeOff.classList.remove('hidden');
+                } else {
+                    els.iconEyeOpen.classList.remove('hidden');
+                    els.iconEyeOff.classList.add('hidden');
+                }
 
+                // IDLE State
                 if (state.phase === 'IDLE') {
                     els.viewReady.classList.remove('hidden');
                     els.viewActive.classList.add('hidden');
-                    els.btnRepeat.classList.add('hidden');
                     els.bottomActionBar.classList.add('hidden');
-                    els.statusLabel.textContent = 'Ready';
+                    els.btnRepeat.classList.add('hidden');
                     els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                    els.statusLabel.textContent = 'Ready';
                     els.cardFooterHint.textContent = 'Tap Start to enable microphone & voice';
                     return;
                 }
 
-                // Active session views
+                // Active Session Views
                 els.viewReady.classList.add('hidden');
                 els.viewActive.classList.remove('hidden');
                 els.viewActive.classList.add('flex');
-                els.btnRepeat.classList.remove('hidden');
                 els.bottomActionBar.classList.remove('hidden');
+                els.btnRepeat.classList.remove('hidden');
 
-                const prob = state.currentProblem;
-                const isAnswered = state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT';
-
-                // Equation visibility (hide during question phase if Blind Mode is active)
-                if (state.blindMode && !isAnswered) {
+                // Question text & Blind mode visibility
+                const hideQuestion = state.blindMode && (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER');
+                if (hideQuestion) {
                     els.blindPlaceholder.classList.remove('hidden');
                     els.blindPlaceholder.classList.add('flex');
                     els.equationDisplay.classList.add('hidden');
@@ -1212,103 +1291,137 @@
                     els.blindPlaceholder.classList.add('hidden');
                     els.blindPlaceholder.classList.remove('flex');
                     els.equationDisplay.classList.remove('hidden');
-                    els.equationDisplay.textContent = prob ? prob.displayEquation : '';
+                    els.equationDisplay.textContent = state.currentProblem ? state.currentProblem.question : '';
                 }
 
-                // Answer vs Question Prompt Area
-                if (!isAnswered) {
+                // Reset stage border tint
+                els.stage.classList.remove('border-emerald-500/60', 'border-rose-500/60', 'border-indigo-500/60');
+
+                if (state.phase === 'SPEAKING_QUESTION') {
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping';
+                    els.statusLabel.textContent = 'Speaking Question';
                     els.listeningPromptBox.classList.remove('hidden');
                     els.resultBox.classList.add('hidden');
-                } else {
+
+                    setOrbMode('speaking', 'Listen carefully...');
+                    els.primaryActionText.textContent = 'Show Answer';
+                    els.cardFooterHint.textContent = 'Reading question aloud...';
+                }
+                else if (state.phase === 'LISTENING_ANSWER') {
+                    els.stage.classList.add('border-indigo-500/60');
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+                    els.statusLabel.textContent = state.isListening ? 'Listening for Answer' : 'Waiting for Answer';
+                    els.listeningPromptBox.classList.remove('hidden');
+                    els.resultBox.classList.add('hidden');
+
+                    setOrbMode('listening', state.isListening ? 'Speak your answer now' : 'Tap mic or use Keypad');
+                    els.primaryActionText.textContent = state.isListening ? 'Reveal Answer' : 'Tap to Speak';
+                    els.cardFooterHint.textContent = 'Say the number aloud (or "Repeat")';
+                }
+                else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
+                    const res = state.lastResult;
                     els.listeningPromptBox.classList.add('hidden');
                     els.resultBox.classList.remove('hidden');
                     els.resultBox.classList.add('flex');
 
-                    const res = state.lastResult;
-                    els.resultAnswerNum.textContent = prob.answer;
-                    const timeSuffix = res && res.elapsedSec ? ` · ⏱ ${res.elapsedSec}` : '';
+                    els.resultAnswerNum.textContent = state.currentProblem.answer;
+                    const timeSuffix = (res && res.elapsedSec !== null && res.elapsedSec !== undefined)
+                        ? ` · ⏱ ${res.elapsedSec.toFixed(1)}s`
+                        : '';
 
                     if (res && res.isCorrect) {
+                        els.stage.classList.add('border-emerald-500/60');
                         els.resultIcon.textContent = '✓';
-                        els.resultPill.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-2xl border bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-2xl sm:text-3xl font-mono font-extrabold';
+                        els.resultPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl border text-xl sm:text-2xl font-mono font-extrabold bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400';
                         els.resultSubtext.textContent = `Correct! You said "${res.heardText}"${timeSuffix}`;
-                        els.resultSubtext.className = 'mt-2 text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400';
                     } else {
+                        els.stage.classList.add('border-rose-500/60');
                         els.resultIcon.textContent = '✕';
-                        els.resultPill.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-2xl border bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 text-2xl sm:text-3xl font-mono font-extrabold';
-                        const heardLabel = res && res.heardText !== 'Skipped' ? `You said "${res.heardText}"` : 'Answer revealed';
-                        els.resultSubtext.textContent = `${heardLabel}${timeSuffix}`;
-                        els.resultSubtext.className = 'mt-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400';
+                        els.resultPill.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl border text-xl sm:text-2xl font-mono font-extrabold bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400';
+                        els.resultSubtext.textContent = res && res.heardText
+                            ? `You said: "${res.heardText}"${timeSuffix}`
+                            : `Answer revealed${timeSuffix}`;
+                    }
+
+                    if (state.phase === 'SPEAKING_FEEDBACK') {
+                        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping';
+                        els.statusLabel.textContent = 'Speaking Feedback';
+                        setOrbMode('speaking', 'Speaking feedback...');
+                        els.primaryActionText.textContent = 'Next Question →';
+                        els.cardFooterHint.textContent = 'Tap card or button to skip ahead';
+                    } else {
+                        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                        els.statusLabel.textContent = 'Say "Next"';
+                        setOrbMode('listening', 'Say "Next" for next question');
+                        els.primaryActionText.textContent = 'Next Question →';
+                        els.cardFooterHint.textContent = 'Say "Next" or tap anywhere to continue';
                     }
                 }
+            }
 
-                // Voice Orb & Phase Status Styling
-                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'SPEAKING_FEEDBACK') {
-                    els.statusLabel.textContent = state.phase === 'SPEAKING_QUESTION' ? 'Reading Question' : 'Speaking Feedback';
-                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse';
-                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-indigo-600 text-white speaking shadow-lg shadow-indigo-600/30 transition-colors';
+            function setOrbMode(mode, hintText) {
+                els.orbHint.textContent = hintText;
+                if (mode === 'speaking') {
+                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 speaking transition-colors duration-200';
                     els.micRipple.classList.add('hidden');
                     els.orbMicIcon.classList.add('hidden');
                     els.orbWaveBars.classList.remove('hidden');
-                    els.orbHint.textContent = 'Listen carefully...';
-                    els.primaryActionText.textContent = state.phase === 'SPEAKING_QUESTION' ? 'Skip & Show Answer' : 'Next Question →';
-                    els.cardFooterHint.textContent = 'Tap card anytime to skip speech';
-                } else if (state.phase === 'LISTENING_ANSWER') {
-                    els.statusLabel.textContent = 'Listening for Answer';
-                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
-                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-rose-600 text-white shadow-lg shadow-rose-600/30 transition-colors';
-                    els.micRipple.classList.remove('hidden');
+                } else {
+                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-rose-500/15 text-rose-500 border border-rose-500/30 transition-colors duration-200';
+                    if (state.isListening) {
+                        els.micRipple.classList.remove('hidden');
+                    } else {
+                        els.micRipple.classList.add('hidden');
+                    }
                     els.orbMicIcon.classList.remove('hidden');
                     els.orbWaveBars.classList.add('hidden');
-                    els.orbHint.textContent = 'Speak your numerical answer';
-                    els.primaryActionText.textContent = 'Show Answer';
-                    els.cardFooterHint.textContent = 'Say your answer · Say "Repeat" to hear again';
-                } else if (state.phase === 'LISTENING_NEXT') {
-                    els.statusLabel.textContent = 'Say "Next"';
-                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 transition-colors';
-                    els.micRipple.classList.remove('hidden');
-                    els.orbMicIcon.classList.remove('hidden');
-                    els.orbWaveBars.classList.add('hidden');
-                    els.orbHint.textContent = 'Say "Next" or tap below';
-                    els.primaryActionText.textContent = 'Next Question →';
-                    els.cardFooterHint.textContent = 'Say "Next" for the next problem';
                 }
             }
 
             // --- Event Listeners ---
+
+            // Start button & card tap
             els.btnStart.addEventListener('click', (e) => {
                 e.stopPropagation();
                 requestWakeLock();
                 startNextQuestion();
             });
 
-            // Stage tap advances or reveals based on phase
-            els.stage.addEventListener('click', (e) => {
-                if (e.target.closest('button')) return;
+            els.stage.addEventListener('click', () => {
                 if (state.phase === 'IDLE') {
                     requestWakeLock();
                     startNextQuestion();
                 } else if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
-                    skipAndRevealAnswer();
+                    // Tapping card reveals answer
+                    evaluateUserAnswer(null, 'Revealed');
                 } else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
+                    // Tapping card advances to next question
                     startNextQuestion();
                 }
             });
 
+            // Bottom Primary Action Button
             els.btnPrimaryAction.addEventListener('click', () => {
-                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
-                    skipAndRevealAnswer();
+                if (state.phase === 'SPEAKING_QUESTION') {
+                    evaluateUserAnswer(null, 'Revealed');
+                } else if (state.phase === 'LISTENING_ANSWER') {
+                    if (!state.isListening && SpeechRecognition) {
+                        startRecognition();
+                    } else {
+                        evaluateUserAnswer(null, 'Revealed');
+                    }
                 } else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
                     startNextQuestion();
                 }
             });
 
+            // Repeat Question Button
             els.btnRepeat.addEventListener('click', (e) => {
                 e.stopPropagation();
-                repeatCurrentQuestion();
+                repeatQuestion();
             });
 
+            // Quick Audio-Only Toggle
             els.btnQuickBlind.addEventListener('click', (e) => {
                 e.stopPropagation();
                 state.blindMode = !state.blindMode;
@@ -1316,7 +1429,14 @@
                 showToast(state.blindMode ? 'Audio-Only Mode ON' : 'Audio-Only Mode OFF');
             });
 
-            // Operation Filter Toggles
+            // Clear History Button
+            els.btnClearHistory.addEventListener('click', () => {
+                state.history = [];
+                renderHistoryUI();
+                showToast('Session history cleared');
+            });
+
+            // Operation Toggles
             els.opToggles.forEach(btn => {
                 btn.addEventListener('click', () => {
                     const op = btn.dataset.op;
@@ -1326,35 +1446,45 @@
                         return;
                     }
                     state.operations[op] = !state.operations[op];
-                    btn.classList.toggle('bg-indigo-600', state.operations[op]);
-                    btn.classList.toggle('text-white', state.operations[op]);
-                    btn.classList.toggle('shadow-sm', state.operations[op]);
-                    btn.classList.toggle('text-slate-500', !state.operations[op]);
-                    btn.classList.toggle('dark:text-slate-400', !state.operations[op]);
+
+                    if (state.operations[op]) {
+                        btn.className = 'op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm' + (btn.previousElementSibling ? ' ml-1' : '');
+                    } else {
+                        btn.className = 'op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition text-slate-500 dark:text-slate-400' + (btn.previousElementSibling ? ' ml-1' : '');
+                    }
+
+                    if (state.phase !== 'IDLE') {
+                        startNextQuestion();
+                    }
                 });
             });
 
-            // Difficulty Toggles
+            // Difficulty Selector (Easy, Med, Hard, Beast)
             els.diffBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.difficulty = btn.dataset.diff;
                     els.diffBtns.forEach(b => {
-                        const isSel = b.dataset.diff === state.difficulty;
+                        const isSelected = b.dataset.diff === state.difficulty;
                         const isBeast = b.dataset.diff === 'beast';
-                        if (isSel) {
+                        const margin = b.previousElementSibling ? ' ml-0.5' : '';
+
+                        if (isSelected) {
                             b.className = isBeast
-                                ? 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-rose-600 text-white shadow-sm ml-0.5'
-                                : 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm ml-0.5';
+                                ? `diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-rose-600 text-white shadow-sm${margin}`
+                                : `diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm${margin}`;
                         } else {
                             b.className = isBeast
-                                ? 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-rose-500 dark:text-rose-400 ml-0.5'
-                                : 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400 ml-0.5';
+                                ? `diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-rose-500 dark:text-rose-400${margin}`
+                                : `diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400${margin}`;
                         }
                     });
+                    if (state.phase !== 'IDLE') {
+                        startNextQuestion();
+                    }
                 });
             });
 
-            // Manual Keypad Controls
+            // Manual Fallback Keypad
             els.btnToggleKeypad.addEventListener('click', () => {
                 els.manualKeypad.classList.toggle('hidden');
             });
@@ -1362,10 +1492,19 @@
             els.kpKeys.forEach(keyBtn => {
                 keyBtn.addEventListener('click', () => {
                     const k = keyBtn.dataset.key;
-                    const cur = els.keypadInput.value;
-                    if (k === '-' && cur.length > 0) return;
-                    if (k === '.' && cur.includes('.')) return;
-                    els.keypadInput.value = cur + k;
+                    if (k === '-') {
+                        els.keypadInput.value = els.keypadInput.value.startsWith('-')
+                            ? els.keypadInput.value.slice(1)
+                            : '-' + els.keypadInput.value;
+                    } else if (k === '.') {
+                        if (!els.keypadInput.value.includes('.')) {
+                            els.keypadInput.value = (els.keypadInput.value === '' || els.keypadInput.value === '-')
+                                ? els.keypadInput.value + '0.'
+                                : els.keypadInput.value + '.';
+                        }
+                    } else if (els.keypadInput.value.length < 10) {
+                        els.keypadInput.value += k;
+                    }
                 });
             });
 
@@ -1375,19 +1514,9 @@
 
             els.keypadSubmit.addEventListener('click', () => {
                 const val = parseFloat(els.keypadInput.value);
-                if (Number.isNaN(val)) {
-                    showToast('Enter a valid number');
-                    return;
-                }
-                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
+                if (!Number.isNaN(val) && (state.phase === 'LISTENING_ANSWER' || state.phase === 'SPEAKING_QUESTION')) {
                     evaluateUserAnswer(val, String(val));
                 }
-            });
-
-            // Clear History Button
-            els.btnClearHistory.addEventListener('click', () => {
-                clearHistory();
-                showToast('Session history cleared');
             });
 
             // Settings Bottom Sheet Controls
@@ -1402,7 +1531,7 @@
                 els.settingsSheet.classList.add('translate-y-full');
                 setTimeout(() => {
                     els.settingsBackdrop.classList.add('hidden');
-                }, 250);
+                }, 280);
             }
 
             els.btnSettings.addEventListener('click', openSettings);
@@ -1433,23 +1562,18 @@
 
             els.btnSheetRepeat.addEventListener('click', () => {
                 closeSettings();
-                repeatCurrentQuestion();
+                repeatQuestion();
             });
 
             els.btnResetStats.addEventListener('click', () => {
                 state.stats = { correct: 0, total: 0, streak: 0 };
-                updateStatsUI();
-                clearHistory();
-                showToast('Score & history reset');
+                updateUI();
+                showToast('Score & streak reset');
             });
 
             els.btnTheme.addEventListener('click', () => {
                 document.documentElement.classList.toggle('dark');
             });
-
-            // Initialize UI on load
-            updateStatsUI();
-            updateUI();
         })();
     </script>
 </body>
