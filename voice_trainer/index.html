@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>VocalMath — Hands-Free Mobile Arithmetic Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'wave': 'wave 1s ease-in-out infinite',
+                        'mic-ripple': 'micRipple 1.6s cubic-bezier(0, 0, 0.2, 1) infinite',
+                    },
+                    keyframes: {
+                        wave: {
+                            '0%, 100%': { transform: 'scaleY(0.3)' },
+                            '50%': { transform: 'scaleY(1)' },
+                        },
+                        micRipple: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0.75' },
+                            '100%': { transform: 'scale(1.55)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Dynamic viewport height & mobile safe area handling */
+        body {
+            min-height: 100dvh;
+            height: 100dvh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            overscroll-behavior-y: none;
+        }
+
+        /* Prevent accidental text selection or tap flash on mobile */
+        .no-select {
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Speaking equalizer bars */
+        .audio-bar {
+            transform-origin: center;
+            transition: transform 0.2s ease;
+        }
+        .speaking .audio-bar:nth-child(1) { animation: wave 0.85s ease-in-out infinite 0.0s; }
+        .speaking .audio-bar:nth-child(2) { animation: wave 0.85s ease-in-out infinite 0.15s; }
+        .speaking .audio-bar:nth-child(3) { animation: wave 0.85s ease-in-out infinite 0.3s; }
+        .speaking .audio-bar:nth-child(4) { animation: wave 0.85s ease-in-out infinite 0.15s; }
+        .speaking .audio-bar:nth-child(5) { animation: wave 0.85s ease-in-out infinite 0.0s; }
+
+        /* Range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 9999px;
+            background: #6366f1;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 9999px;
+        }
+        html:not(.dark) input[type=range]::-webkit-slider-runnable-track {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col overflow-hidden transition-colors duration-300 font-sans antialiased">
+
+    <!-- Browser Compatibility Banner (Shown if SpeechRecognition or SpeechSynthesis is missing) -->
+    <div id="compat-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-300 px-3 py-2 text-xs text-center font-medium shrink-0">
+        ⚠️ Voice recognition isn't supported in this browser. Use the on-screen keypad or tap controls below.
+    </div>
+
+    <!-- Top Mobile Header -->
+    <header class="w-full max-w-xl mx-auto px-3 sm:px-5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 shrink-0 z-20">
+        <!-- App Title & Wake Lock Badge -->
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/25 shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-base tracking-tight leading-none">VocalMath</h1>
+                    <span id="wakelock-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" title="Screen kept awake">☀ Awake</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Hands-Free Voice Trainer</p>
+            </div>
+        </div>
+
+        <!-- Score, Streak & Settings Trigger -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Score / Streak Pill -->
+            <div class="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 rounded-full text-xs font-semibold shadow-sm">
+                <span class="text-emerald-600 dark:text-emerald-400 font-mono" title="Correct Answers">✓ <span id="stat-correct">0</span>/<span id="stat-total">0</span></span>
+                <span class="pl-2 border-l border-slate-200 dark:border-slate-800 text-amber-500 font-mono" title="Current Streak">🔥 <span id="stat-streak">0</span></span>
+            </div>
+
+            <!-- Settings Bottom Sheet Button -->
+            <button id="btn-settings" type="button" aria-label="Open Settings" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Compact Mobile Filter Bar: Operations + Difficulty -->
+    <div class="w-full max-w-xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-1.5 shrink-0 z-10">
+        <!-- Operations -->
+        <div class="inline-flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm" role="group" aria-label="Arithmetic Operations">
+            <button type="button" data-op="add" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm">+</button>
+            <button type="button" data-op="sub" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">−</button>
+            <button type="button" data-op="mul" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">×</button>
+            <button type="button" data-op="div" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition text-slate-500 dark:text-slate-400 ml-1">÷</button>
+            <button type="button" data-op="pct" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">%</button>
+        </div>
+
+        <!-- Difficulty -->
+        <div class="inline-flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm" role="group" aria-label="Difficulty">
+            <button type="button" data-diff="easy" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400">Easy</button>
+            <button type="button" data-diff="medium" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm ml-0.5">Med</button>
+            <button type="button" data-diff="hard" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400 ml-0.5">Hard</button>
+            <button type="button" data-diff="beast" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-rose-500 dark:text-rose-400 ml-0.5">🔥 Beast</button>
+        </div>
+    </div>
+
+    <!-- Main Mobile Stage -->
+    <main class="flex-1 flex flex-col w-full max-w-xl mx-auto px-3 sm:px-5 py-1.5 min-h-0">
+        
+        <!-- Primary Interactive Card -->
+        <div id="interactive-stage" role="button" tabindex="0" aria-label="Arithmetic practice stage"
+             class="no-select relative flex-1 min-h-[250px] w-full rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-black/50 flex flex-col items-center justify-between p-4 sm:p-6 cursor-pointer transition-colors duration-200 overflow-hidden">
+
+            <!-- Top Status Row inside Card -->
+            <div class="w-full flex items-center justify-between gap-2 shrink-0">
+                <!-- Live Voice State Pill -->
+                <div id="status-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+                    <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <span id="status-label">Ready</span>
+                </div>
+
+                <!-- Right Controls: Repeat Question & Audio-Only Quick Toggle -->
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-quick-blind" type="button" aria-label="Toggle Audio-Only Mode" title="Toggle Audio-Only Mode"
+                            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 active:scale-95 transition">
+                        <svg id="icon-eye-open" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg id="icon-eye-off" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                    </button>
+
+                    <button id="btn-repeat" type="button" aria-label="Repeat Question" title="Repeat Question"
+                            class="hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 active:scale-95 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Center Stage Content -->
+            <div class="my-auto flex flex-col items-center justify-center text-center w-full py-1">
+                
+                <!-- INITIAL READY VIEW -->
+                <div id="view-ready" class="flex flex-col items-center max-w-xs sm:max-w-sm">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-600/15 text-indigo-500 flex items-center justify-center mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" x2="12" y1="19" y2="22"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight mb-1.5">Hands-Free Practice</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm leading-relaxed mb-5">
+                        1. Hear the question spoken aloud.<br>
+                        2. Speak your numerical answer.<br>
+                        3. Hear instant feedback, then say <span class="font-bold text-indigo-500">"Next"</span>.
+                    </p>
+                    <button id="btn-start" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-indigo-600/30 transition">
+                        Start Hands-Free Session
+                    </button>
+                </div>
+
+                <!-- ACTIVE SESSION VIEW -->
+                <div id="view-active" class="hidden flex-col items-center w-full">
+                    
+                    <!-- Audio-Only Blind Placeholder -->
+                    <div id="blind-placeholder" class="hidden flex-col items-center justify-center py-1">
+                        <div class="w-14 h-14 rounded-full bg-indigo-500/15 flex items-center justify-center text-indigo-500 mb-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                            </svg>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Audio-Only Mode</p>
+                    </div>
+
+                    <!-- Large Mobile Equation -->
+                    <div id="equation-display" class="font-mono text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        15% of 80
+                    </div>
+
+                    <!-- Feedback / Answer Display Area -->
+                    <div id="feedback-area" class="mt-3.5 min-h-[74px] flex flex-col items-center justify-center w-full">
+                        
+                        <!-- While Speaking Question or Listening for Answer -->
+                        <div id="listening-prompt-box" class="flex flex-col items-center">
+                            <span class="font-mono text-xl sm:text-2xl font-bold text-slate-300 dark:text-slate-700">= ?</span>
+                            <!-- Live Interim Speech Transcript -->
+                            <p id="live-transcript" class="mt-1.5 text-xs sm:text-sm font-medium text-indigo-500 dark:text-indigo-400 min-h-[18px] max-w-[280px] truncate">
+                                &nbsp;
+                            </p>
+                        </div>
+
+                        <!-- Result Banner (Correct or Incorrect) -->
+                        <div id="result-box" class="hidden flex-col items-center w-full animate-fade-in">
+                            <div id="result-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl border text-xl sm:text-2xl font-mono font-extrabold">
+                                <span id="result-icon">✓</span>
+                                <span>= <span id="result-answer-num">12</span></span>
+                            </div>
+                            <p id="result-subtext" class="mt-1.5 text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+                                You said: "12" · 2.4s
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Central Voice Activity Visualizer (Mic Ring vs Speaker Wave) -->
+                    <div class="mt-3 flex flex-col items-center">
+                        <div id="voice-orb" class="relative w-14 h-14 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 transition-colors duration-200">
+                            <!-- Ripple ring for listening state -->
+                            <span id="mic-ripple" class="hidden absolute inset-0 rounded-full bg-rose-500/35 animate-mic-ripple pointer-events-none"></span>
+
+                            <!-- Microphone Icon (Shown when listening) -->
+                            <svg id="orb-mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" x2="12" y1="19" y2="22"/>
+                            </svg>
+
+                            <!-- Speaker Wave Bars (Shown when speaking) -->
+                            <div id="orb-wave-bars" class="flex items-center gap-1 h-5">
+                                <span class="audio-bar w-1 h-3.5 bg-current rounded-full"></span>
+                                <span class="audio-bar w-1 h-3.5 bg-current rounded-full"></span>
+                                <span class="audio-bar w-1 h-3.5 bg-current rounded-full"></span>
+                                <span class="audio-bar w-1 h-3.5 bg-current rounded-full"></span>
+                                <span class="audio-bar w-1 h-3.5 bg-current rounded-full"></span>
+                            </div>
+                        </div>
+                        <span id="orb-hint" class="mt-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            Speak your answer
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Card Footer Hint -->
+            <div class="w-full pt-1.5 border-t border-slate-100 dark:border-slate-800/80 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+                <span id="card-footer-hint">Tap Start to enable microphone & voice</span>
+            </div>
+        </div>
+
+        <!-- Running Session History Log -->
+        <section id="history-panel" aria-label="Attempt History" class="w-full mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col h-[145px] sm:h-[175px] shrink-0 overflow-hidden">
+            <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-900/90">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold tracking-tight text-slate-700 dark:text-slate-200">Session History</span>
+                    <span id="history-count" class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">0</span>
+                </div>
+                <button id="btn-clear-history" type="button" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 transition px-2 py-0.5 rounded-lg">
+                    Clear
+                </button>
+            </div>
+            <div id="history-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 px-3 py-1">
+                <div id="history-empty" class="h-full flex items-center justify-center text-xs text-slate-400 dark:text-slate-500 py-4">
+                    Completed questions and feedback will appear here.
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Thumb-Friendly Action Bar (Visible during active session) -->
+        <div id="bottom-action-bar" class="hidden w-full pt-2 pb-1 grid grid-cols-3 gap-2 shrink-0">
+            <!-- Manual Keypad Toggle (Fallback for noisy rooms or unsupported browsers) -->
+            <button id="btn-toggle-keypad" type="button" class="py-3 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+                <span>⌨️</span>
+                <span>Keypad</span>
+            </button>
+
+            <!-- Primary Context Action Button (Tap to Speak / Reveal / Next Question) -->
+            <button id="btn-primary-action" type="button" class="col-span-2 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                <span id="primary-action-text">Listening...</span>
+            </button>
+        </div>
+
+        <!-- Collapsible On-Screen Number Pad (Fallback Input with Decimal & Negative support) -->
+        <div id="manual-keypad" class="hidden w-full pt-2 pb-1 shrink-0">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-lg">
+                <div class="flex items-center gap-2 mb-2">
+                    <input id="keypad-input" type="text" readonly placeholder="Enter answer..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-lg font-bold text-right focus:outline-none">
+                    <button id="keypad-backspace" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold text-sm active:scale-95">⌫</button>
+                    <button id="keypad-submit" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm active:scale-95">Check</button>
+                </div>
+                <div class="grid grid-cols-6 gap-1.5 font-mono font-bold text-base">
+                    <button type="button" data-key="1" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">1</button>
+                    <button type="button" data-key="2" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">2</button>
+                    <button type="button" data-key="3" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">3</button>
+                    <button type="button" data-key="4" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">4</button>
+                    <button type="button" data-key="5" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">5</button>
+                    <button type="button" data-key="." class="kp-key py-2 rounded-xl bg-slate-200 dark:bg-slate-700 active:bg-indigo-600 active:text-white">.</button>
+                    <button type="button" data-key="6" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">6</button>
+                    <button type="button" data-key="7" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">7</button>
+                    <button type="button" data-key="8" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">8</button>
+                    <button type="button" data-key="9" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">9</button>
+                    <button type="button" data-key="0" class="kp-key py-2 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-indigo-600 active:text-white">0</button>
+                    <button type="button" data-key="-" class="kp-key py-2 rounded-xl bg-slate-200 dark:bg-slate-700 active:bg-indigo-600 active:text-white">−</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Slide-Up Mobile Bottom Sheet for Settings -->
+    <div id="settings-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden transition-opacity duration-200"></div>
+    <aside id="settings-sheet" aria-label="Settings Bottom Sheet" class="fixed bottom-0 left-0 right-0 max-h-[85dvh] w-full max-w-xl mx-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 flex flex-col pb-[env(safe-area-inset-bottom)]">
+        
+        <!-- Drag Handle & Header -->
+        <div class="pt-3 pb-3 px-5 border-b border-slate-200 dark:border-slate-800 flex flex-col items-center">
+            <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mb-3"></div>
+            <div class="w-full flex items-center justify-between">
+                <h2 class="text-base font-extrabold">Voice & Practice Settings</h2>
+                <button id="btn-close-settings" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="p-5 space-y-5 overflow-y-auto">
+            
+            <!-- Audio-Only (Blind) Mode -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-bold">Audio-Only (Blind) Mode</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Hide numbers on screen until answered</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggle-blind" type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+            </div>
+
+            <!-- Auto-Advance After Feedback (OFF by default so it waits for "Next") -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-bold">Auto-Advance After Feedback</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Off: waits for you to say "Next"</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggle-autoadvance" type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+            </div>
+
+            <!-- Concise Speech Phrasing -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-bold">Concise Question Phrasing</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">Say "14 times 6" instead of "What is 14 times 6?"</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input id="toggle-concise" type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+            </div>
+
+            <!-- Speech Speed Slider -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="range-rate" class="text-sm font-bold">Speech Rate</label>
+                    <span id="rate-value" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-500">1.0x</span>
+                </div>
+                <input id="range-rate" type="range" min="0.8" max="1.5" step="0.05" value="1.0" class="w-full">
+            </div>
+
+            <!-- Voice Selector -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                <label for="select-voice" class="block text-sm font-bold mb-1.5">TTS Voice</label>
+                <select id="select-voice" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none">
+                    <option value="">Default System Voice</option>
+                </select>
+            </div>
+
+            <!-- Action Buttons inside Settings -->
+            <div class="pt-3 grid grid-cols-2 gap-2.5">
+                <button id="btn-sheet-repeat" type="button" class="py-3 px-3 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold text-xs sm:text-sm">
+                    🔊 Repeat Question
+                </button>
+                <button id="btn-reset-stats" type="button" class="py-3 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm">
+                    Reset Score
+                </button>
+            </div>
+
+            <!-- Theme Toggle Row -->
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-500">
+                <span>Display Theme</span>
+                <button id="btn-theme" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                    Switch Light / Dark
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold shadow-xl border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap">
+        Notice
+    </div>
+
+    <script>
+        /**
+         * VocalMath — Mobile Hands-Free Voice Arithmetic Trainer
+         *
+         * State Machine:
+         *  - IDLE: Initial landing screen before microphone/audio unlock
+         *  - SPEAKING_QUESTION: TTS reads out the question
+         *  - LISTENING_ANSWER: SpeechRecognition listens for user's spoken number
+         *  - SPEAKING_FEEDBACK: TTS speaks "Correct!" or "Incorrect. The answer is X."
+         *  - LISTENING_NEXT: SpeechRecognition listens for user to say "Next"
+         */
+        (() => {
+            // --- Application State ---
+            const state = {
+                phase: 'IDLE', // 'IDLE' | 'SPEAKING_QUESTION' | 'LISTENING_ANSWER' | 'SPEAKING_FEEDBACK' | 'LISTENING_NEXT'
+                operations: { add: true, sub: true, mul: true, div: false, pct: true },
+                difficulty: 'medium', // 'easy' | 'medium' | 'hard' | 'beast'
+                blindMode: false,
+                autoAdvance: false,
+                conciseSpeech: false,
+                rate: 1.0,
+                selectedVoiceURI: '',
+                voices: [],
+                currentProblem: null,
+                questionStartTime: null, // Timestamp when question starts/is asked
+                lastResult: null, // { isCorrect, heardText, parsedNumber, elapsedSec }
+                history: [], // Array of { id, question, userDisplay, expected, isCorrect, elapsedSec }
+                stats: {
+                    correct: 0,
+                    total: 0,
+                    streak: 0
+                },
+                sessionGeneration: 0,
+                isSpeaking: false,
+                isListening: false,
+                wakeLock: null
+            };
+
+            // --- DOM References ---
+            const els = {
+                compatBanner: document.getElementById('compat-banner'),
+                wakelockBadge: document.getElementById('wakelock-badge'),
+                statCorrect: document.getElementById('stat-correct'),
+                statTotal: document.getElementById('stat-total'),
+                statStreak: document.getElementById('stat-streak'),
+                btnSettings: document.getElementById('btn-settings'),
+                opToggles: document.querySelectorAll('.op-toggle'),
+                diffBtns: document.querySelectorAll('.diff-btn'),
+                stage: document.getElementById('interactive-stage'),
+                statusPill: document.getElementById('status-pill'),
+                statusDot: document.getElementById('status-dot'),
+                statusLabel: document.getElementById('status-label'),
+                btnQuickBlind: document.getElementById('btn-quick-blind'),
+                iconEyeOpen: document.getElementById('icon-eye-open'),
+                iconEyeOff: document.getElementById('icon-eye-off'),
+                btnRepeat: document.getElementById('btn-repeat'),
+                viewReady: document.getElementById('view-ready'),
+                viewActive: document.getElementById('view-active'),
+                btnStart: document.getElementById('btn-start'),
+                blindPlaceholder: document.getElementById('blind-placeholder'),
+                equationDisplay: document.getElementById('equation-display'),
+                listeningPromptBox: document.getElementById('listening-prompt-box'),
+                liveTranscript: document.getElementById('live-transcript'),
+                resultBox: document.getElementById('result-box'),
+                resultPill: document.getElementById('result-pill'),
+                resultIcon: document.getElementById('result-icon'),
+                resultAnswerNum: document.getElementById('result-answer-num'),
+                resultSubtext: document.getElementById('result-subtext'),
+                voiceOrb: document.getElementById('voice-orb'),
+                micRipple: document.getElementById('mic-ripple'),
+                orbMicIcon: document.getElementById('orb-mic-icon'),
+                orbWaveBars: document.getElementById('orb-wave-bars'),
+                orbHint: document.getElementById('orb-hint'),
+                cardFooterHint: document.getElementById('card-footer-hint'),
+                historyCount: document.getElementById('history-count'),
+                btnClearHistory: document.getElementById('btn-clear-history'),
+                historyList: document.getElementById('history-list'),
+                historyEmpty: document.getElementById('history-empty'),
+                bottomActionBar: document.getElementById('bottom-action-bar'),
+                btnToggleKeypad: document.getElementById('btn-toggle-keypad'),
+                btnPrimaryAction: document.getElementById('btn-primary-action'),
+                primaryActionText: document.getElementById('primary-action-text'),
+                manualKeypad: document.getElementById('manual-keypad'),
+                keypadInput: document.getElementById('keypad-input'),
+                keypadBackspace: document.getElementById('keypad-backspace'),
+                keypadSubmit: document.getElementById('keypad-submit'),
+                kpKeys: document.querySelectorAll('.kp-key'),
+                settingsBackdrop: document.getElementById('settings-backdrop'),
+                settingsSheet: document.getElementById('settings-sheet'),
+                btnCloseSettings: document.getElementById('btn-close-settings'),
+                toggleBlind: document.getElementById('toggle-blind'),
+                toggleAutoAdvance: document.getElementById('toggle-autoadvance'),
+                toggleConcise: document.getElementById('toggle-concise'),
+                rangeRate: document.getElementById('range-rate'),
+                rateValue: document.getElementById('rate-value'),
+                selectVoice: document.getElementById('select-voice'),
+                btnSheetRepeat: document.getElementById('btn-sheet-repeat'),
+                btnResetStats: document.getElementById('btn-reset-stats'),
+                btnTheme: document.getElementById('btn-theme'),
+                toast: document.getElementById('toast')
+            };
+
+            // --- Speech Synthesis & Recognition Setup ---
+            const synth = window.speechSynthesis || null;
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+            let recognition = null;
+            let autoAdvanceTimer = null;
+
+            if (!SpeechRecognition) {
+                els.compatBanner.classList.remove('hidden');
+            }
+
+            // --- Utility: Toast & HTML Escape ---
+            let toastTimer = null;
+            function showToast(msg) {
+                els.toast.textContent = msg;
+                els.toast.classList.remove('opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    els.toast.classList.add('opacity-0');
+                }, 2200);
+            }
+
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // --- Screen Wake Lock ---
+            async function requestWakeLock() {
+                if (!('wakeLock' in navigator)) return;
+                try {
+                    state.wakeLock = await navigator.wakeLock.request('screen');
+                    els.wakelockBadge.classList.remove('hidden');
+                    state.wakeLock.addEventListener('release', () => {
+                        els.wakelockBadge.classList.add('hidden');
+                    });
+                } catch (_) {
+                    // Ignore if blocked by battery saver or browser policy
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && state.phase !== 'IDLE') {
+                    requestWakeLock();
+                }
+            });
+
+            // --- Voice Loading ---
+            function loadVoices() {
+                if (!synth) return;
+                const voices = synth.getVoices();
+                if (!voices.length) return;
+                state.voices = voices;
+
+                const currentVal = els.selectVoice.value || state.selectedVoiceURI;
+                els.selectVoice.innerHTML = '<option value="">Default System Voice</option>';
+                voices.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    els.selectVoice.appendChild(opt);
+                });
+                if (currentVal) {
+                    els.selectVoice.value = currentVal;
+                }
+            }
+
+            if (synth) {
+                loadVoices();
+                synth.onvoiceschanged = loadVoices;
+            }
+
+            // --- Text-To-Speech Helper ---
+            function speak(text, onDone) {
+                clearTimeout(autoAdvanceTimer);
+                if (!synth) {
+                    if (onDone) onDone();
+                    return;
+                }
+
+                try {
+                    synth.cancel();
+                } catch (_) {}
+
+                const gen = state.sessionGeneration;
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.rate = state.rate;
+
+                if (state.selectedVoiceURI) {
+                    const matched = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+                    if (matched) utter.voice = matched;
+                }
+
+                let completed = false;
+                const finish = () => {
+                    if (completed) return;
+                    completed = true;
+                    state.isSpeaking = false;
+                    if (gen === state.sessionGeneration && onDone) {
+                        onDone();
+                    }
+                };
+
+                utter.onstart = () => {
+                    state.isSpeaking = true;
+                    updateUI();
+                };
+                utter.onend = finish;
+                utter.onerror = finish;
+
+                // Safety fallback timer in case mobile Safari/Chrome drops onend
+                const estimatedMs = Math.max(1600, (text.length * 75) / state.rate + 900);
+                setTimeout(finish, estimatedMs);
+
+                synth.speak(utter);
+            }
+
+            // --- Spoken Number Parser ---
+            function parseSpokenNumber(raw) {
+                if (!raw) return null;
+                let text = raw.toLowerCase().trim()
+                    .replace(/,/g, '')
+                    .replace(/\b(the answer is|it is|it's|equals|equal to|equals to|uh|um|like)\b/g, ' ')
+                    .trim();
+
+                // Direct numeric match (supports negatives & decimals)
+                const directMatch = text.match(/-?\d+(\.\d+)?/);
+                if (directMatch) {
+                    const num = parseFloat(directMatch[0]);
+                    if (!Number.isNaN(num)) return num;
+                }
+
+                // Handle "and a half"
+                let halfBonus = 0;
+                if (/\band a half\b/.test(text)) {
+                    halfBonus = 0.5;
+                    text = text.replace(/\band a half\b/g, '').trim();
+                }
+
+                // Common homophones & number words
+                const homophones = {
+                    'zero': 0, 'oh': 0,
+                    'one': 1, 'won': 1,
+                    'two': 2, 'to': 2, 'too': 2,
+                    'three': 3, 'tree': 3,
+                    'four': 4, 'for': 4, 'fore': 4,
+                    'five': 5,
+                    'six': 6, 'sex': 6,
+                    'seven': 7,
+                    'eight': 8, 'ate': 8,
+                    'nine': 9,
+                    'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
+                    'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17,
+                    'eighteen': 18, 'nineteen': 19
+                };
+                const tensMap = {
+                    'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+                    'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
+                };
+
+                const parts = text.split(/\bpoint\b|\bdot\b/);
+                const intTokens = parts[0].replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+
+                let sign = 1;
+                let total = 0;
+                let current = 0;
+                let foundAny = false;
+
+                for (const tok of intTokens) {
+                    if (tok === 'minus' || tok === 'negative') {
+                        sign = -1;
+                    } else if (tok === 'and') {
+                        continue;
+                    } else if (tok in homophones) {
+                        current += homophones[tok];
+                        foundAny = true;
+                    } else if (tok in tensMap) {
+                        current += tensMap[tok];
+                        foundAny = true;
+                    } else if (tok === 'hundred') {
+                        current = (current === 0 ? 1 : current) * 100;
+                        foundAny = true;
+                    } else if (tok === 'thousand') {
+                        total += (current === 0 ? 1 : current) * 1000;
+                        current = 0;
+                        foundAny = true;
+                    }
+                }
+
+                if (!foundAny && halfBonus === 0) return null;
+
+                let value = total + current + halfBonus;
+
+                // Decimal part after "point"
+                if (parts[1]) {
+                    const decTokens = parts[1].trim().split(/\s+/).filter(Boolean);
+                    let decStr = '';
+                    for (const dt of decTokens) {
+                        if (/^\d+$/.test(dt)) decStr += dt;
+                        else if (dt in homophones && homophones[dt] < 10) decStr += String(homophones[dt]);
+                    }
+                    if (decStr) {
+                        value += parseFloat('0.' + decStr);
+                    }
+                }
+
+                return sign * value;
+            }
+
+            // --- Speech Recognition Loop ---
+            function stopRecognition() {
+                state.isListening = false;
+                if (recognition) {
+                    try {
+                        recognition.onresult = null;
+                        recognition.onerror = null;
+                        recognition.onend = null;
+                        recognition.stop();
+                    } catch (_) {}
+                    recognition = null;
+                }
+            }
+
+            function startRecognition() {
+                if (!SpeechRecognition) {
+                    updateUI();
+                    return;
+                }
+
+                stopRecognition();
+                const gen = state.sessionGeneration;
+                const rec = new SpeechRecognition();
+                rec.lang = 'en-US';
+                rec.continuous = false;
+                rec.interimResults = true;
+                rec.maxAlternatives = 3;
+
+                rec.onstart = () => {
+                    if (gen !== state.sessionGeneration) return;
+                    state.isListening = true;
+                    updateUI();
+                };
+
+                rec.onresult = (event) => {
+                    if (gen !== state.sessionGeneration) return;
+                    let interim = '';
+                    let finalTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        if (res.isFinal) {
+                            finalTranscript += res[0].transcript;
+                        } else {
+                            interim += res[0].transcript;
+                        }
+                    }
+
+                    const displaySpeech = (finalTranscript || interim).trim();
+                    if (displaySpeech) {
+                        els.liveTranscript.textContent = `"${displaySpeech}"`;
+                    }
+
+                    if (finalTranscript) {
+                        handleSpokenCommand(finalTranscript.trim(), event.results[event.results.length - 1]);
+                    }
+                };
+
+                rec.onerror = (event) => {
+                    if (gen !== state.sessionGeneration) return;
+                    state.isListening = false;
+                    if (event.error === 'not-allowed') {
+                        showToast('Microphone permission denied. Use Keypad below.');
+                    }
+                    updateUI();
+                };
+
+                rec.onend = () => {
+                    if (gen !== state.sessionGeneration) return;
+                    state.isListening = false;
+                    // Auto-restart listening if still waiting for answer or "Next"
+                    if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
+                        setTimeout(() => {
+                            if (gen === state.sessionGeneration &&
+                                (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
+                                startRecognition();
+                            }
+                        }, 250);
+                    } else {
+                        updateUI();
+                    }
+                };
+
+                recognition = rec;
+                try {
+                    rec.start();
+                } catch (_) {}
+            }
+
+            function handleSpokenCommand(transcript, resultList) {
+                const lower = transcript.toLowerCase();
+
+                // Voice command: "Repeat" / "Again"
+                if (/\b(repeat|again|pardon)\b/.test(lower)) {
+                    repeatCurrentQuestion();
+                    return;
+                }
+
+                // Voice command: "Next" / "Skip" / "Continue"
+                if (/\b(next|continue|go on|forward)\b/.test(lower)) {
+                    if (state.phase === 'LISTENING_NEXT') {
+                        startNextQuestion();
+                        return;
+                    }
+                    if (state.phase === 'LISTENING_ANSWER') {
+                        skipAndRevealAnswer();
+                        return;
+                    }
+                }
+
+                if (state.phase === 'LISTENING_ANSWER') {
+                    // Check primary transcript and alternatives for a valid number
+                    let parsed = parseSpokenNumber(transcript);
+                    if (parsed === null && resultList) {
+                        for (let i = 1; i < resultList.length; i++) {
+                            parsed = parseSpokenNumber(resultList[i].transcript);
+                            if (parsed !== null) break;
+                        }
+                    }
+
+                    if (parsed !== null) {
+                        evaluateUserAnswer(parsed, transcript);
+                    } else {
+                        els.liveTranscript.textContent = `Heard "${transcript}" — say a number`;
+                    }
+                }
+            }
+
+            // --- Arithmetic Problem Generator ---
+            function randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function generateProblem() {
+                const activeOps = Object.keys(state.operations).filter(k => state.operations[k]);
+                const op = activeOps[Math.floor(Math.random() * activeOps.length)] || 'add';
+                const diff = state.difficulty;
+
+                let a, b, answer, displayEquation, spokenQuestion;
+
+                if (op === 'add') {
+                    if (diff === 'easy') { a = randInt(2, 20); b = randInt(2, 20); }
+                    else if (diff === 'medium') { a = randInt(12, 85); b = randInt(11, 75); }
+                    else if (diff === 'hard') { a = randInt(45, 290); b = randInt(35, 240); }
+                    else { a = randInt(350, 2950); b = randInt(250, 2450); }
+                    answer = a + b;
+                    displayEquation = `${a} + ${b}`;
+                    spokenQuestion = state.conciseSpeech ? `${a} plus ${b}` : `What is ${a} plus ${b}?`;
+                } else if (op === 'sub') {
+                    if (diff === 'easy') { a = randInt(8, 25); b = randInt(1, a - 1); }
+                    else if (diff === 'medium') { a = randInt(25, 99); b = randInt(11, a - 5); }
+                    else if (diff === 'hard') { a = randInt(90, 350); b = randInt(25, a - 15); }
+                    else { a = randInt(600, 3500); b = randInt(150, a - 75); }
+                    answer = a - b;
+                    displayEquation = `${a} − ${b}`;
+                    spokenQuestion = state.conciseSpeech ? `${a} minus ${b}` : `What is ${a} minus ${b}?`;
+                } else if (op === 'mul') {
+                    if (diff === 'easy') { a = randInt(2, 10); b = randInt(2, 10); }
+                    else if (diff === 'medium') { a = randInt(4, 15); b = randInt(6, 16); }
+                    else if (diff === 'hard') { a = randInt(12, 25); b = randInt(7, 19); }
+                    else { a = randInt(24, 95); b = randInt(13, 49); }
+                    answer = a * b;
+                    displayEquation = `${a} × ${b}`;
+                    spokenQuestion = state.conciseSpeech ? `${a} times ${b}` : `What is ${a} times ${b}?`;
+                } else if (op === 'div') {
+                    if (diff === 'easy') { b = randInt(2, 9); answer = randInt(2, 10); }
+                    else if (diff === 'medium') { b = randInt(4, 12); answer = randInt(5, 16); }
+                    else if (diff === 'hard') { b = randInt(7, 18); answer = randInt(8, 24); }
+                    else { b = randInt(14, 45); answer = randInt(16, 65); }
+                    a = b * answer;
+                    displayEquation = `${a} ÷ ${b}`;
+                    spokenQuestion = state.conciseSpeech ? `${a} divided by ${b}` : `What is ${a} divided by ${b}?`;
+                } else {
+                    // Percentage problems
+                    let pctChoices, baseChoices;
+                    if (diff === 'easy') {
+                        pctChoices = [10, 20, 25, 50];
+                        baseChoices = [20, 40, 60, 80, 100, 120, 200];
+                    } else if (diff === 'medium') {
+                        pctChoices = [5, 10, 15, 20, 25, 30, 40, 50, 75];
+                        baseChoices = [40, 60, 80, 120, 140, 160, 180, 240, 300];
+                    } else if (diff === 'hard') {
+                        pctChoices = [5, 12, 15, 18, 25, 35, 45, 65, 85];
+                        baseChoices = [30, 50, 70, 90, 110, 150, 220, 250, 400];
+                    } else {
+                        pctChoices = [7, 12.5, 14, 17, 22, 35, 37.5, 42, 62.5, 78, 85];
+                        baseChoices = [160, 240, 320, 450, 640, 750, 880, 1200, 1600, 2400];
+                    }
+                    a = pctChoices[Math.floor(Math.random() * pctChoices.length)];
+                    b = baseChoices[Math.floor(Math.random() * baseChoices.length)];
+                    answer = Math.round(((a / 100) * b) * 100) / 100;
+                    displayEquation = `${a}% of ${b}`;
+                    spokenQuestion = state.conciseSpeech ? `${a} percent of ${b}` : `What is ${a} percent of ${b}?`;
+                }
+
+                return { op, a, b, answer, displayEquation, spokenQuestion };
+            }
+
+            // --- Session Flow Controllers ---
+            function startNextQuestion() {
+                state.sessionGeneration += 1;
+                state.currentProblem = generateProblem();
+                state.questionStartTime = performance.now();
+                state.lastResult = null;
+                state.phase = 'SPEAKING_QUESTION';
+                els.liveTranscript.innerHTML = '&nbsp;';
+                els.keypadInput.value = '';
+
+                updateUI();
+
+                // Step 1: Speak question aloud, then Step 2: automatically start listening for answer
+                speak(state.currentProblem.spokenQuestion, () => {
+                    if (state.phase === 'SPEAKING_QUESTION') {
+                        state.questionStartTime = performance.now();
+                        state.phase = 'LISTENING_ANSWER';
+                        updateUI();
+                        startRecognition();
+                    }
+                });
+            }
+
+            function repeatCurrentQuestion() {
+                if (!state.currentProblem) return;
+                state.sessionGeneration += 1;
+                stopRecognition();
+                state.phase = 'SPEAKING_QUESTION';
+                updateUI();
+
+                speak(state.currentProblem.spokenQuestion, () => {
+                    if (state.phase === 'SPEAKING_QUESTION') {
+                        state.phase = 'LISTENING_ANSWER';
+                        updateUI();
+                        startRecognition();
+                    }
+                });
+            }
+
+            function formatElapsedSeconds(startTime) {
+                if (!startTime) return '0.0s';
+                const elapsedMs = Math.max(100, performance.now() - startTime);
+                return `${(elapsedMs / 1000).toFixed(1)}s`;
+            }
+
+            function evaluateUserAnswer(spokenNumber, rawHeardText) {
+                if (!state.currentProblem) return;
+                state.sessionGeneration += 1;
+                stopRecognition();
+
+                const elapsedSec = formatElapsedSeconds(state.questionStartTime);
+                const expected = state.currentProblem.answer;
+                const isCorrect = Math.abs(spokenNumber - expected) < 0.001;
+
+                state.stats.total += 1;
+                if (isCorrect) {
+                    state.stats.correct += 1;
+                    state.stats.streak += 1;
+                } else {
+                    state.stats.streak = 0;
+                }
+
+                state.lastResult = {
+                    isCorrect,
+                    heardText: rawHeardText,
+                    parsedNumber: spokenNumber,
+                    elapsedSec
+                };
+
+                addHistoryEntry({
+                    question: state.currentProblem.displayEquation,
+                    userDisplay: rawHeardText && rawHeardText !== String(spokenNumber)
+                        ? `${spokenNumber} ("${rawHeardText}")`
+                        : String(spokenNumber),
+                    expected,
+                    isCorrect,
+                    elapsedSec
+                });
+
+                state.phase = 'SPEAKING_FEEDBACK';
+                updateStatsUI();
+                updateUI();
+
+                const feedbackSpeech = isCorrect
+                    ? `Correct! ${expected}.`
+                    : `Incorrect. The right answer is ${expected}.`;
+
+                speak(feedbackSpeech, () => {
+                    if (state.phase === 'SPEAKING_FEEDBACK') {
+                        if (state.autoAdvance) {
+                            autoAdvanceTimer = setTimeout(() => {
+                                startNextQuestion();
+                            }, 900);
+                        } else {
+                            state.phase = 'LISTENING_NEXT';
+                            els.liveTranscript.innerHTML = '&nbsp;';
+                            updateUI();
+                            startRecognition();
+                        }
+                    }
+                });
+            }
+
+            function skipAndRevealAnswer() {
+                if (!state.currentProblem) return;
+                state.sessionGeneration += 1;
+                stopRecognition();
+
+                const elapsedSec = formatElapsedSeconds(state.questionStartTime);
+                const expected = state.currentProblem.answer;
+                state.stats.total += 1;
+                state.stats.streak = 0;
+
+                state.lastResult = {
+                    isCorrect: false,
+                    heardText: 'Skipped',
+                    parsedNumber: null,
+                    elapsedSec
+                };
+
+                addHistoryEntry({
+                    question: state.currentProblem.displayEquation,
+                    userDisplay: 'Skipped',
+                    expected,
+                    isCorrect: false,
+                    elapsedSec
+                });
+
+                state.phase = 'SPEAKING_FEEDBACK';
+                updateStatsUI();
+                updateUI();
+
+                speak(`The right answer is ${expected}.`, () => {
+                    if (state.phase === 'SPEAKING_FEEDBACK') {
+                        if (state.autoAdvance) {
+                            autoAdvanceTimer = setTimeout(() => {
+                                startNextQuestion();
+                            }, 900);
+                        } else {
+                            state.phase = 'LISTENING_NEXT';
+                            els.liveTranscript.innerHTML = '&nbsp;';
+                            updateUI();
+                            startRecognition();
+                        }
+                    }
+                });
+            }
+
+            // --- History Management ---
+            function addHistoryEntry({ question, userDisplay, expected, isCorrect, elapsedSec }) {
+                state.history.unshift({
+                    id: state.stats.total,
+                    question,
+                    userDisplay,
+                    expected,
+                    isCorrect,
+                    elapsedSec
+                });
+                renderHistoryUI();
+            }
+
+            function clearHistory() {
+                state.history = [];
+                renderHistoryUI();
+            }
+
+            function renderHistoryUI() {
+                els.historyCount.textContent = state.history.length;
+
+                if (state.history.length === 0) {
+                    els.historyList.innerHTML = '';
+                    els.historyList.appendChild(els.historyEmpty);
+                    els.historyEmpty.classList.remove('hidden');
+                    return;
+                }
+
+                els.historyEmpty.classList.add('hidden');
+                els.historyList.innerHTML = state.history.map(item => {
+                    const badgeClass = item.isCorrect
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30';
+                    const feedbackText = item.isCorrect
+                        ? `✓ Correct`
+                        : `✕ Ans: ${escapeHTML(item.expected)}`;
+
+                    return `
+                        <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-mono text-[11px] font-bold text-slate-400 dark:text-slate-500 shrink-0">#${item.id}</span>
+                                <span class="font-mono font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(item.question)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                <span class="text-slate-500 dark:text-slate-400 max-w-[95px] sm:max-w-[140px] truncate" title="Your answer: ${escapeHTML(item.userDisplay)}">
+                                    You: <strong class="font-mono text-slate-700 dark:text-slate-200">${escapeHTML(item.userDisplay)}</strong>
+                                </span>
+                                <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400" title="Time taken">
+                                    ⏱ ${escapeHTML(item.elapsedSec)}
+                                </span>
+                                <span class="font-mono font-bold px-2 py-0.5 rounded-lg border text-[11px] ${badgeClass}">
+                                    ${feedbackText}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // --- UI Synchronization ---
+            function updateStatsUI() {
+                els.statCorrect.textContent = state.stats.correct;
+                els.statTotal.textContent = state.stats.total;
+                els.statStreak.textContent = state.stats.streak;
+            }
+
+            function updateUI() {
+                // Blind Mode toggle icon
+                els.iconEyeOpen.classList.toggle('hidden', state.blindMode);
+                els.iconEyeOff.classList.toggle('hidden', !state.blindMode);
+                els.toggleBlind.checked = state.blindMode;
+
+                if (state.phase === 'IDLE') {
+                    els.viewReady.classList.remove('hidden');
+                    els.viewActive.classList.add('hidden');
+                    els.btnRepeat.classList.add('hidden');
+                    els.bottomActionBar.classList.add('hidden');
+                    els.statusLabel.textContent = 'Ready';
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                    els.cardFooterHint.textContent = 'Tap Start to enable microphone & voice';
+                    return;
+                }
+
+                // Active session views
+                els.viewReady.classList.add('hidden');
+                els.viewActive.classList.remove('hidden');
+                els.viewActive.classList.add('flex');
+                els.btnRepeat.classList.remove('hidden');
+                els.bottomActionBar.classList.remove('hidden');
+
+                const prob = state.currentProblem;
+                const isAnswered = state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT';
+
+                // Equation visibility (hide during question phase if Blind Mode is active)
+                if (state.blindMode && !isAnswered) {
+                    els.blindPlaceholder.classList.remove('hidden');
+                    els.blindPlaceholder.classList.add('flex');
+                    els.equationDisplay.classList.add('hidden');
+                } else {
+                    els.blindPlaceholder.classList.add('hidden');
+                    els.blindPlaceholder.classList.remove('flex');
+                    els.equationDisplay.classList.remove('hidden');
+                    els.equationDisplay.textContent = prob ? prob.displayEquation : '';
+                }
+
+                // Answer vs Question Prompt Area
+                if (!isAnswered) {
+                    els.listeningPromptBox.classList.remove('hidden');
+                    els.resultBox.classList.add('hidden');
+                } else {
+                    els.listeningPromptBox.classList.add('hidden');
+                    els.resultBox.classList.remove('hidden');
+                    els.resultBox.classList.add('flex');
+
+                    const res = state.lastResult;
+                    els.resultAnswerNum.textContent = prob.answer;
+                    const timeSuffix = res && res.elapsedSec ? ` · ⏱ ${res.elapsedSec}` : '';
+
+                    if (res && res.isCorrect) {
+                        els.resultIcon.textContent = '✓';
+                        els.resultPill.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-2xl border bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-2xl sm:text-3xl font-mono font-extrabold';
+                        els.resultSubtext.textContent = `Correct! You said "${res.heardText}"${timeSuffix}`;
+                        els.resultSubtext.className = 'mt-2 text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400';
+                    } else {
+                        els.resultIcon.textContent = '✕';
+                        els.resultPill.className = 'inline-flex items-center gap-2 px-5 py-2 rounded-2xl border bg-rose-500/15 border-rose-500/40 text-rose-600 dark:text-rose-400 text-2xl sm:text-3xl font-mono font-extrabold';
+                        const heardLabel = res && res.heardText !== 'Skipped' ? `You said "${res.heardText}"` : 'Answer revealed';
+                        els.resultSubtext.textContent = `${heardLabel}${timeSuffix}`;
+                        els.resultSubtext.className = 'mt-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400';
+                    }
+                }
+
+                // Voice Orb & Phase Status Styling
+                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'SPEAKING_FEEDBACK') {
+                    els.statusLabel.textContent = state.phase === 'SPEAKING_QUESTION' ? 'Reading Question' : 'Speaking Feedback';
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse';
+                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-indigo-600 text-white speaking shadow-lg shadow-indigo-600/30 transition-colors';
+                    els.micRipple.classList.add('hidden');
+                    els.orbMicIcon.classList.add('hidden');
+                    els.orbWaveBars.classList.remove('hidden');
+                    els.orbHint.textContent = 'Listen carefully...';
+                    els.primaryActionText.textContent = state.phase === 'SPEAKING_QUESTION' ? 'Skip & Show Answer' : 'Next Question →';
+                    els.cardFooterHint.textContent = 'Tap card anytime to skip speech';
+                } else if (state.phase === 'LISTENING_ANSWER') {
+                    els.statusLabel.textContent = 'Listening for Answer';
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-rose-600 text-white shadow-lg shadow-rose-600/30 transition-colors';
+                    els.micRipple.classList.remove('hidden');
+                    els.orbMicIcon.classList.remove('hidden');
+                    els.orbWaveBars.classList.add('hidden');
+                    els.orbHint.textContent = 'Speak your numerical answer';
+                    els.primaryActionText.textContent = 'Show Answer';
+                    els.cardFooterHint.textContent = 'Say your answer · Say "Repeat" to hear again';
+                } else if (state.phase === 'LISTENING_NEXT') {
+                    els.statusLabel.textContent = 'Say "Next"';
+                    els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+                    els.voiceOrb.className = 'relative w-14 h-14 rounded-full flex items-center justify-center bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 transition-colors';
+                    els.micRipple.classList.remove('hidden');
+                    els.orbMicIcon.classList.remove('hidden');
+                    els.orbWaveBars.classList.add('hidden');
+                    els.orbHint.textContent = 'Say "Next" or tap below';
+                    els.primaryActionText.textContent = 'Next Question →';
+                    els.cardFooterHint.textContent = 'Say "Next" for the next problem';
+                }
+            }
+
+            // --- Event Listeners ---
+            els.btnStart.addEventListener('click', (e) => {
+                e.stopPropagation();
+                requestWakeLock();
+                startNextQuestion();
+            });
+
+            // Stage tap advances or reveals based on phase
+            els.stage.addEventListener('click', (e) => {
+                if (e.target.closest('button')) return;
+                if (state.phase === 'IDLE') {
+                    requestWakeLock();
+                    startNextQuestion();
+                } else if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
+                    skipAndRevealAnswer();
+                } else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
+                    startNextQuestion();
+                }
+            });
+
+            els.btnPrimaryAction.addEventListener('click', () => {
+                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
+                    skipAndRevealAnswer();
+                } else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
+                    startNextQuestion();
+                }
+            });
+
+            els.btnRepeat.addEventListener('click', (e) => {
+                e.stopPropagation();
+                repeatCurrentQuestion();
+            });
+
+            els.btnQuickBlind.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.blindMode = !state.blindMode;
+                updateUI();
+                showToast(state.blindMode ? 'Audio-Only Mode ON' : 'Audio-Only Mode OFF');
+            });
+
+            // Operation Filter Toggles
+            els.opToggles.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const op = btn.dataset.op;
+                    const activeCount = Object.values(state.operations).filter(Boolean).length;
+                    if (state.operations[op] && activeCount === 1) {
+                        showToast('Keep at least one operation active');
+                        return;
+                    }
+                    state.operations[op] = !state.operations[op];
+                    btn.classList.toggle('bg-indigo-600', state.operations[op]);
+                    btn.classList.toggle('text-white', state.operations[op]);
+                    btn.classList.toggle('shadow-sm', state.operations[op]);
+                    btn.classList.toggle('text-slate-500', !state.operations[op]);
+                    btn.classList.toggle('dark:text-slate-400', !state.operations[op]);
+                });
+            });
+
+            // Difficulty Toggles
+            els.diffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.difficulty = btn.dataset.diff;
+                    els.diffBtns.forEach(b => {
+                        const isSel = b.dataset.diff === state.difficulty;
+                        const isBeast = b.dataset.diff === 'beast';
+                        if (isSel) {
+                            b.className = isBeast
+                                ? 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-rose-600 text-white shadow-sm ml-0.5'
+                                : 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm ml-0.5';
+                        } else {
+                            b.className = isBeast
+                                ? 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-rose-500 dark:text-rose-400 ml-0.5'
+                                : 'diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400 ml-0.5';
+                        }
+                    });
+                });
+            });
+
+            // Manual Keypad Controls
+            els.btnToggleKeypad.addEventListener('click', () => {
+                els.manualKeypad.classList.toggle('hidden');
+            });
+
+            els.kpKeys.forEach(keyBtn => {
+                keyBtn.addEventListener('click', () => {
+                    const k = keyBtn.dataset.key;
+                    const cur = els.keypadInput.value;
+                    if (k === '-' && cur.length > 0) return;
+                    if (k === '.' && cur.includes('.')) return;
+                    els.keypadInput.value = cur + k;
+                });
+            });
+
+            els.keypadBackspace.addEventListener('click', () => {
+                els.keypadInput.value = els.keypadInput.value.slice(0, -1);
+            });
+
+            els.keypadSubmit.addEventListener('click', () => {
+                const val = parseFloat(els.keypadInput.value);
+                if (Number.isNaN(val)) {
+                    showToast('Enter a valid number');
+                    return;
+                }
+                if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
+                    evaluateUserAnswer(val, String(val));
+                }
+            });
+
+            // Clear History Button
+            els.btnClearHistory.addEventListener('click', () => {
+                clearHistory();
+                showToast('Session history cleared');
+            });
+
+            // Settings Bottom Sheet Controls
+            function openSettings() {
+                els.settingsBackdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    els.settingsSheet.classList.remove('translate-y-full');
+                });
+            }
+
+            function closeSettings() {
+                els.settingsSheet.classList.add('translate-y-full');
+                setTimeout(() => {
+                    els.settingsBackdrop.classList.add('hidden');
+                }, 250);
+            }
+
+            els.btnSettings.addEventListener('click', openSettings);
+            els.btnCloseSettings.addEventListener('click', closeSettings);
+            els.settingsBackdrop.addEventListener('click', closeSettings);
+
+            els.toggleBlind.addEventListener('change', (e) => {
+                state.blindMode = e.target.checked;
+                updateUI();
+            });
+
+            els.toggleAutoAdvance.addEventListener('change', (e) => {
+                state.autoAdvance = e.target.checked;
+            });
+
+            els.toggleConcise.addEventListener('change', (e) => {
+                state.conciseSpeech = e.target.checked;
+            });
+
+            els.rangeRate.addEventListener('input', (e) => {
+                state.rate = parseFloat(e.target.value);
+                els.rateValue.textContent = `${state.rate.toFixed(2).replace(/\.00$/, '.0')}x`;
+            });
+
+            els.selectVoice.addEventListener('change', (e) => {
+                state.selectedVoiceURI = e.target.value;
+            });
+
+            els.btnSheetRepeat.addEventListener('click', () => {
+                closeSettings();
+                repeatCurrentQuestion();
+            });
+
+            els.btnResetStats.addEventListener('click', () => {
+                state.stats = { correct: 0, total: 0, streak: 0 };
+                updateStatsUI();
+                clearHistory();
+                showToast('Score & history reset');
+            });
+
+            els.btnTheme.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+            });
+
+            // Initialize UI on load
+            updateStatsUI();
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
