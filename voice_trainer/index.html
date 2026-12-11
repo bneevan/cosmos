@@ -548,6 +548,9 @@
             // --- Speech Synthesis & Recognition Setup ---
             const synth = window.speechSynthesis || null;
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+            let audioCtx = null;
+            let beepStartTimer = null;
             let recognition = null;
             let autoAdvanceTimer = null;
             let activeUtterance = null;
@@ -555,6 +558,7 @@
             let speakDelayTimer = null;
             let restartTimer = null;
             let answerDebounceTimer = null;
+            let questionRecognitionWatchdog = null;
             let pendingAnswerBuffer = '';
             let lastRecError = null;
 
@@ -562,7 +566,50 @@
                 els.compatBanner.classList.remove('hidden');
             }
 
-            // --- Wake Lock API ---
+            // --- Soft Beep Audio Cue (Web Audio API, Mobile-Safe) ---
+            function unlockAudioContext() {
+                if (!AudioCtx) return;
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new AudioCtx();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                } catch (_) {}
+            }
+
+            function playSoftBeep() {
+                if (!AudioCtx) return;
+                try {
+                    if (!audioCtx) {
+                        audioCtx = new AudioCtx();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    // Gentle sine chime (~680Hz, soft volume, smooth fade-in/out)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(680, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } catch (_) {}
+            }
+
+            // --- Wake Lock API (Keeps mobile screen awake hands-free) ---
             async function requestWakeLock() {
                 if ('wakeLock' in navigator && !state.wakeLock) {
                     try {
@@ -572,7 +619,9 @@
                             state.wakeLock = null;
                             els.wakelockBadge.classList.add('hidden');
                         });
-                    } catch (_) {}
+                    } catch (_) {
+                        // Silently ignore if battery saver blocks wake lock
+                    }
                 }
             }
 
@@ -629,7 +678,7 @@
                 }
             }
 
-            // --- Text-To-Speech Helper (iOS Safari / Mobile Chrome Hardened) ---
+            // --- Text-To-Speech Helper (Waits strictly for utterance completion) ---
             function speak(text, onDone) {
                 clearTimeout(autoAdvanceTimer);
                 clearTimeout(speakSafetyTimer);
@@ -644,7 +693,7 @@
                     return;
                 }
 
-                // Hard transition to speaker: abort any active recognition session cleanly
+                // Fully release microphone before switching mobile audio route to speaker
                 stopRecognition(true);
                 state.isSpeaking = true;
                 updateUI();
@@ -683,29 +732,32 @@
                         if (match) utterance.voice = match;
                     }
 
-                    let speechStarted = false;
-                    const startedAt = performance.now();
-
+                    let hasStarted = false;
                     utterance.onstart = () => {
-                        speechStarted = true;
+                        hasStarted = true;
                     };
                     utterance.onend = () => finishSpeech(180);
                     utterance.onerror = () => finishSpeech(100);
 
-                    // Wait for speech to genuinely complete; only recover if mobile WebKit
-                    // drops the onend event AFTER synth.speaking and synth.pending are both false
+                    // Non-interrupting watchdog: only fires if synth genuinely stopped without firing onend
                     const checkSpeechStatus = () => {
                         if (finished || gen !== state.sessionGeneration) return;
-                        const elapsed = performance.now() - startedAt;
-                        const isBusy = synth.speaking || synth.pending;
-
-                        if (!isBusy && (speechStarted || elapsed > 2000)) {
+                        if (synth.speaking || synth.pending) {
+                            speakSafetyTimer = setTimeout(checkSpeechStatus, 350);
+                        } else if (hasStarted) {
                             finishSpeech(180);
-                            return;
+                        } else {
+                            // Give mobile TTS a short moment to start before treating as dropped
+                            speakSafetyTimer = setTimeout(() => {
+                                if (!finished && gen === state.sessionGeneration && !synth.speaking && !synth.pending) {
+                                    finishSpeech(120);
+                                } else if (!finished && gen === state.sessionGeneration) {
+                                    checkSpeechStatus();
+                                }
+                            }, 1200);
                         }
-                        speakSafetyTimer = setTimeout(checkSpeechStatus, 250);
                     };
-                    speakSafetyTimer = setTimeout(checkSpeechStatus, 500);
+                    speakSafetyTimer = setTimeout(checkSpeechStatus, 800);
 
                     try {
                         synth.speak(utterance);
@@ -716,8 +768,8 @@
             }
 
             // --- Speech Recognition Helper ---
-            function startRecognition() {
-                if (state.isSpeaking || (synth && (synth.speaking || synth.pending))) {
+            function startRecognition(force = false) {
+                if (!force && (state.isSpeaking || (synth && (synth.speaking || synth.pending)))) {
                     const gen = state.sessionGeneration;
                     clearTimeout(restartTimer);
                     restartTimer = setTimeout(() => {
@@ -728,109 +780,126 @@
                     }, 180);
                     return;
                 }
+
+                // Recognition is starting — disarm the 10-second fallback watchdog
+                clearTimeout(questionRecognitionWatchdog);
+                questionRecognitionWatchdog = null;
+
                 if (!SpeechRecognition) {
                     updateUI();
                     return;
                 }
 
                 stopRecognition(false);
-                lastRecError = null;
                 const gen = state.sessionGeneration;
+                lastRecError = null;
 
-                try {
-                    recognition = new SpeechRecognition();
-                    recognition.lang = 'en-US';
-                    recognition.continuous = false;
-                    recognition.interimResults = true;
-                    recognition.maxAlternatives = 3;
+                // Play a soft beep right before opening the microphone
+                playSoftBeep();
 
-                    recognition.onstart = () => {
-                        if (gen !== state.sessionGeneration) return;
-                        state.isListening = true;
-                        updateUI();
-                    };
+                beepStartTimer = setTimeout(() => {
+                    if (gen !== state.sessionGeneration) return;
+                    if (state.phase !== 'LISTENING_ANSWER' && state.phase !== 'LISTENING_NEXT') return;
 
-                    recognition.onresult = (event) => {
-                        if (gen !== state.sessionGeneration) return;
-                        let interim = '';
-                        const finalAlternatives = [];
+                    try {
+                        recognition = new SpeechRecognition();
+                        recognition.lang = 'en-US';
+                        recognition.continuous = false;
+                        recognition.interimResults = true;
+                        recognition.maxAlternatives = 3;
 
-                        for (let i = event.resultIndex; i < event.results.length; i++) {
-                            const res = event.results[i];
-                            if (res.isFinal) {
-                                for (let j = 0; j < res.length; j++) {
-                                    const alt = (res[j].transcript || '').trim();
-                                    if (alt && !finalAlternatives.includes(alt)) {
-                                        finalAlternatives.push(alt);
+                        recognition.onstart = () => {
+                            if (gen !== state.sessionGeneration) return;
+                            state.isListening = true;
+                            updateUI();
+                        };
+
+                        recognition.onresult = (event) => {
+                            if (gen !== state.sessionGeneration) return;
+                            let interim = '';
+                            const finalAlternatives = [];
+
+                            for (let i = event.resultIndex; i < event.results.length; i++) {
+                                const res = event.results[i];
+                                if (res.isFinal) {
+                                    for (let alt = 0; alt < res.length; alt++) {
+                                        const t = res[alt].transcript.trim();
+                                        if (t && !finalAlternatives.includes(t)) {
+                                            finalAlternatives.push(t);
+                                        }
                                     }
+                                } else {
+                                    interim += res[0].transcript;
                                 }
-                            } else {
-                                interim += res[0].transcript;
                             }
-                        }
 
-                        if (interim) {
-                            const preview = pendingAnswerBuffer
-                                ? `${pendingAnswerBuffer} ${interim.trim()}`
-                                : interim.trim();
-                            els.liveTranscript.textContent = `"${preview}"`;
-                        }
+                            if (interim) {
+                                els.liveTranscript.textContent = `"${interim.trim()}"`;
+                            }
 
-                        if (finalAlternatives.length > 0) {
-                            handleSpeechAlternatives(finalAlternatives);
-                        }
-                    };
+                            if (finalAlternatives.length > 0) {
+                                els.liveTranscript.textContent = `"${finalAlternatives[0]}"`;
+                                handleSpeechAlternatives(finalAlternatives);
+                            }
+                        };
 
-                    recognition.onerror = (event) => {
-                        if (gen !== state.sessionGeneration) return;
-                        lastRecError = event.error;
+                        recognition.onerror = (event) => {
+                            if (gen !== state.sessionGeneration) return;
+                            lastRecError = event.error;
+                            state.isListening = false;
+
+                            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                                showToast('Microphone access blocked — use Keypad below');
+                                els.manualKeypad.classList.remove('hidden');
+                                updateUI();
+                                return;
+                            }
+                            // Let onend handle all restarts to prevent double-restart race conditions
+                            updateUI();
+                        };
+
+                        recognition.onend = () => {
+                            if (gen !== state.sessionGeneration) return;
+                            state.isListening = false;
+
+                            if (lastRecError === 'not-allowed' || lastRecError === 'service-not-allowed') {
+                                updateUI();
+                                return;
+                            }
+
+                            if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
+                                const retryDelay = lastRecError === 'no-speech' ? 420 : 380;
+                                clearTimeout(restartTimer);
+                                restartTimer = setTimeout(() => {
+                                    if (gen === state.sessionGeneration &&
+                                       (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
+                                        startRecognition();
+                                    }
+                                }, retryDelay);
+                            } else {
+                                updateUI();
+                            }
+                        };
+
+                        recognition.start();
+                    } catch (_) {
                         state.isListening = false;
-
-                        // Do NOT schedule a restart here; onend is the single restart point
-                        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-                            showToast('Microphone access blocked — use Keypad below');
-                            els.manualKeypad.classList.remove('hidden');
-                        }
                         updateUI();
-                    };
-
-                    recognition.onend = () => {
-                        if (gen !== state.sessionGeneration) return;
-                        state.isListening = false;
-
-                        if (lastRecError === 'not-allowed' || lastRecError === 'service-not-allowed') {
-                            updateUI();
-                            return;
-                        }
-
-                        if (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT') {
-                            clearTimeout(restartTimer);
-                            const restartDelay = lastRecError === 'no-speech' ? 420 : 380;
-                            restartTimer = setTimeout(() => {
-                                if (gen === state.sessionGeneration &&
-                                   (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
-                                    startRecognition();
-                                }
-                            }, restartDelay);
-                        } else {
-                            updateUI();
-                        }
-                    };
-
-                    recognition.start();
-                } catch (_) {
-                    state.isListening = false;
-                    updateUI();
-                }
+                    }
+                }, 120);
             }
 
             function stopRecognition(forceAbort = false) {
                 clearTimeout(restartTimer);
                 restartTimer = null;
+                clearTimeout(beepStartTimer);
+                beepStartTimer = null;
 
                 if (forceAbort) {
                     clearTimeout(answerDebounceTimer);
                     answerDebounceTimer = null;
+                    clearTimeout(questionRecognitionWatchdog);
+                    questionRecognitionWatchdog = null;
                     pendingAnswerBuffer = '';
                 }
 
@@ -851,7 +920,7 @@
                 state.isListening = false;
             }
 
-            // --- Spoken Number & Command Parser ---
+            // --- Spoken Number & Command Parser (Decimals, Negatives, Space-Separated Digits) ---
             function parseSpokenNumber(rawText) {
                 if (!rawText) return null;
                 let text = rawText.toLowerCase().trim();
@@ -872,17 +941,32 @@
                     .replace(/,/g, '')
                     .trim();
 
+                // Direct numeric match
                 const directNumMatch = text.match(/^-?\d+(\.\d+)?$/);
                 if (directNumMatch) {
                     return parseFloat(directNumMatch[0]);
                 }
 
+                // Negative prefix check
                 let isNegative = false;
                 if (/^(minus|negative|-)\s*/.test(text)) {
                     isNegative = true;
                     text = text.replace(/^(minus|negative|-)\s*/, '');
                 }
 
+                // Space-separated numeric tokens (e.g., "4 2 5" -> 425, "3000 420" -> 3420)
+                if (/^\d+(?:\s+\d+)+$/.test(text)) {
+                    const digitParts = text.split(/\s+/);
+                    const allShortDigits = digitParts.every(p => p.length <= 2);
+                    if (allShortDigits) {
+                        const joined = parseFloat(digitParts.join(''));
+                        return isNegative ? -joined : joined;
+                    }
+                    const sum = digitParts.reduce((acc, p) => acc + parseFloat(p), 0);
+                    return isNegative ? -sum : sum;
+                }
+
+                // Spoken decimal point: e.g., "13 point 5"
                 if (/\b(point|dot)\b/.test(text)) {
                     const parts = text.split(/\b(?:point|dot)\b/);
                     if (parts.length === 2) {
@@ -915,6 +999,7 @@
                     }
                 }
 
+                // Word-to-number dictionary
                 const small = {
                     zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
                     six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -927,28 +1012,6 @@
                 };
 
                 const tokens = text.split(/[\s-]+/).filter(Boolean);
-
-                // Handle space-separated purely numeric tokens (e.g., "4 2 5" -> 425, "3000 420" -> 3420)
-                if (tokens.length > 1 && tokens.every(t => /^\d+$/.test(t))) {
-                    let combined = parseInt(tokens[0], 10);
-                    let isAdditive = true;
-                    for (let i = 1; i < tokens.length; i++) {
-                        const nextVal = parseInt(tokens[i], 10);
-                        if (
-                            (combined >= 1000 && combined % 1000 === 0 && nextVal < 1000) ||
-                            (combined >= 100 && combined % 100 === 0 && nextVal < 100) ||
-                            (combined >= 20 && combined < 100 && combined % 10 === 0 && nextVal < 10)
-                        ) {
-                            combined += nextVal;
-                        } else {
-                            isAdditive = false;
-                            break;
-                        }
-                    }
-                    const result = isAdditive ? combined : parseFloat(tokens.join(''));
-                    return isNegative ? -result : result;
-                }
-
                 let total = 0;
                 let current = 0;
                 let foundAny = false;
@@ -978,84 +1041,70 @@
                 return isNegative ? -result : result;
             }
 
-            // --- Handle Recognized Voice Input (Evaluates all maxAlternatives) ---
+            // --- Handle Recognized Voice Alternatives (with multi-part answer debounce) ---
             function handleSpeechAlternatives(alternatives) {
-                if (!alternatives || !alternatives.length) return;
-                const primaryText = alternatives[0];
+                const combinedLower = alternatives.join(' ').toLowerCase();
 
-                // Voice command: "Repeat" / "Say again"
-                if (alternatives.some(alt => /\b(repeat|again|pardon|what was the question)\b/i.test(alt))) {
-                    clearTimeout(answerDebounceTimer);
-                    answerDebounceTimer = null;
-                    pendingAnswerBuffer = '';
+                // Voice command: "Repeat"
+                if (/\b(repeat|again|pardon|what was the question)\b/.test(combinedLower)) {
                     repeatQuestion();
                     return;
                 }
 
                 // State: Waiting for "Next" after feedback
                 if (state.phase === 'LISTENING_NEXT') {
-                    if (alternatives.some(alt => /\b(next|continue|go|skip|ready|yes|okay|ok)\b/i.test(alt))) {
+                    if (/\b(next|continue|go|skip|ready|yes|okay|ok)\b/.test(combinedLower)) {
                         startNextQuestion();
                     } else {
-                        els.liveTranscript.textContent = `Heard "${primaryText}" — say "Next"`;
+                        els.liveTranscript.textContent = `Heard "${alternatives[0]}" — say "Next"`;
                     }
                     return;
                 }
 
                 // State: Listening for Answer
                 if (state.phase === 'LISTENING_ANSWER') {
-                    if (alternatives.some(alt => /\b(skip|pass|don't know|dont know|give up|show answer)\b/i.test(alt))) {
-                        clearTimeout(answerDebounceTimer);
-                        answerDebounceTimer = null;
-                        pendingAnswerBuffer = '';
-                        evaluateUserAnswer(null, primaryText);
+                    if (/\b(skip|pass|don't know|dont know|give up|show answer)\b/.test(combinedLower)) {
+                        evaluateUserAnswer(null, alternatives[0]);
                         return;
                     }
 
-                    // Pick the first alternative that parses as a valid number
-                    let matchedNumber = null;
-                    let matchedText = null;
-
+                    // Pick the first alternative that parses to a valid number
+                    let bestTranscript = null;
+                    let bestParsed = null;
                     for (const alt of alternatives) {
-                        const candidateText = pendingAnswerBuffer
-                            ? `${pendingAnswerBuffer} ${alt}`
-                            : alt;
-                        const parsed = parseSpokenNumber(candidateText);
+                        const parsed = parseSpokenNumber(alt);
                         if (parsed !== null && !Number.isNaN(parsed)) {
-                            matchedNumber = parsed;
-                            matchedText = candidateText;
+                            bestTranscript = alt;
+                            bestParsed = parsed;
                             break;
                         }
                     }
 
-                    if (matchedNumber !== null) {
-                        pendingAnswerBuffer = matchedText;
-                        els.liveTranscript.textContent = `"${matchedText}"`;
-
-                        clearTimeout(answerDebounceTimer);
-                        const gen = state.sessionGeneration;
-
-                        // If it already matches the exact expected answer, evaluate immediately
-                        if (state.currentProblem && Math.abs(matchedNumber - state.currentProblem.answer) < 0.001) {
-                            evaluateUserAnswer(matchedNumber, matchedText);
-                            return;
-                        }
-
-                        // Otherwise allow a brief grace window for multi-part spoken numbers
-                        const debounceMs = (state.difficulty === 'hard' || state.difficulty === 'beast') ? 480 : 250;
-                        answerDebounceTimer = setTimeout(() => {
-                            if (gen !== state.sessionGeneration || state.phase !== 'LISTENING_ANSWER') return;
-                            const finalText = pendingAnswerBuffer;
-                            const finalNum = parseSpokenNumber(finalText);
-                            pendingAnswerBuffer = '';
-                            answerDebounceTimer = null;
-                            if (finalNum !== null && !Number.isNaN(finalNum)) {
-                                evaluateUserAnswer(finalNum, finalText);
-                            }
-                        }, debounceMs);
-                    } else if (!pendingAnswerBuffer) {
-                        els.liveTranscript.textContent = `Heard "${primaryText}" — speak a number`;
+                    if (bestParsed === null) {
+                        els.liveTranscript.textContent = `Heard "${alternatives[0]}" — speak a number`;
+                        return;
                     }
+
+                    // Combine with any buffered chunk from a brief mid-number pause
+                    const combinedText = pendingAnswerBuffer
+                        ? `${pendingAnswerBuffer} ${bestTranscript}`
+                        : bestTranscript;
+                    const combinedParsed = parseSpokenNumber(combinedText);
+                    pendingAnswerBuffer = combinedText;
+
+                    const evalVal = combinedParsed !== null ? combinedParsed : bestParsed;
+                    const evalText = combinedParsed !== null ? combinedText : bestTranscript;
+
+                    // Short grace window in Hard/Beast mode so multi-part numbers combine cleanly
+                    const debounceMs = (state.difficulty === 'hard' || state.difficulty === 'beast') ? 480 : 250;
+                    const gen = state.sessionGeneration;
+
+                    clearTimeout(answerDebounceTimer);
+                    answerDebounceTimer = setTimeout(() => {
+                        if (gen !== state.sessionGeneration || state.phase !== 'LISTENING_ANSWER') return;
+                        pendingAnswerBuffer = '';
+                        evaluateUserAnswer(evalVal, evalText);
+                    }, debounceMs);
                 }
             }
 
@@ -1229,6 +1278,34 @@
             }
 
             // --- Session Flow Controllers ---
+            function armQuestionRecognitionWatchdog(gen) {
+                clearTimeout(questionRecognitionWatchdog);
+                questionRecognitionWatchdog = setTimeout(() => {
+                    if (gen !== state.sessionGeneration) return;
+                    if (state.phase !== 'SPEAKING_QUESTION' && state.phase !== 'LISTENING_ANSWER') return;
+                    if (state.isListening) return;
+
+                    // Unblock any stuck TTS queue so the mic can open immediately
+                    clearTimeout(speakSafetyTimer);
+                    clearTimeout(speakDelayTimer);
+                    activeUtterance = null;
+                    state.isSpeaking = false;
+                    if (synth) {
+                        try { synth.cancel(); } catch (_) {}
+                    }
+
+                    state.questionStartTime = performance.now();
+                    state.phase = 'LISTENING_ANSWER';
+                    updateUI();
+
+                    setTimeout(() => {
+                        if (gen === state.sessionGeneration && state.phase === 'LISTENING_ANSWER' && !state.isListening) {
+                            startRecognition(true);
+                        }
+                    }, 120);
+                }, 10000);
+            }
+
             function startNextQuestion() {
                 state.sessionGeneration += 1;
                 stopRecognition(true);
@@ -1240,6 +1317,7 @@
                 els.keypadInput.value = '';
 
                 updateUI();
+                armQuestionRecognitionWatchdog(state.sessionGeneration);
 
                 speak(state.currentProblem.spokenQuestion, () => {
                     if (state.phase === 'SPEAKING_QUESTION') {
@@ -1257,6 +1335,7 @@
                 stopRecognition(true);
                 state.phase = 'SPEAKING_QUESTION';
                 updateUI();
+                armQuestionRecognitionWatchdog(state.sessionGeneration);
 
                 speak(state.currentProblem.spokenQuestion, () => {
                     if (state.phase === 'SPEAKING_QUESTION') {
@@ -1468,11 +1547,13 @@
             // --- Event Listeners ---
             els.btnStart.addEventListener('click', (e) => {
                 e.stopPropagation();
+                unlockAudioContext();
                 requestWakeLock();
                 startNextQuestion();
             });
 
             els.stage.addEventListener('click', () => {
+                unlockAudioContext();
                 if (state.phase === 'IDLE') {
                     requestWakeLock();
                     startNextQuestion();
@@ -1484,6 +1565,7 @@
             });
 
             els.btnPrimaryAction.addEventListener('click', () => {
+                unlockAudioContext();
                 if (state.phase === 'SPEAKING_QUESTION') {
                     evaluateUserAnswer(null, 'Revealed');
                 } else if (state.phase === 'LISTENING_ANSWER') {
