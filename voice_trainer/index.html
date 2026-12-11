@@ -683,11 +683,29 @@
                         if (match) utterance.voice = match;
                     }
 
+                    let speechStarted = false;
+                    const startedAt = performance.now();
+
+                    utterance.onstart = () => {
+                        speechStarted = true;
+                    };
                     utterance.onend = () => finishSpeech(180);
                     utterance.onerror = () => finishSpeech(100);
 
-                    const estimatedDurationMs = Math.max(3800, (text.length * 95) / state.rate + 2200);
-                    speakSafetyTimer = setTimeout(() => finishSpeech(100), estimatedDurationMs);
+                    // Wait for speech to genuinely complete; only recover if mobile WebKit
+                    // drops the onend event AFTER synth.speaking and synth.pending are both false
+                    const checkSpeechStatus = () => {
+                        if (finished || gen !== state.sessionGeneration) return;
+                        const elapsed = performance.now() - startedAt;
+                        const isBusy = synth.speaking || synth.pending;
+
+                        if (!isBusy && (speechStarted || elapsed > 2000)) {
+                            finishSpeech(180);
+                            return;
+                        }
+                        speakSafetyTimer = setTimeout(checkSpeechStatus, 250);
+                    };
+                    speakSafetyTimer = setTimeout(checkSpeechStatus, 500);
 
                     try {
                         synth.speak(utterance);
@@ -700,6 +718,14 @@
             // --- Speech Recognition Helper ---
             function startRecognition() {
                 if (state.isSpeaking || (synth && (synth.speaking || synth.pending))) {
+                    const gen = state.sessionGeneration;
+                    clearTimeout(restartTimer);
+                    restartTimer = setTimeout(() => {
+                        if (gen === state.sessionGeneration &&
+                           (state.phase === 'LISTENING_ANSWER' || state.phase === 'LISTENING_NEXT')) {
+                            startRecognition();
+                        }
+                    }, 180);
                     return;
                 }
                 if (!SpeechRecognition) {
