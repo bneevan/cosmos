@@ -97,7 +97,7 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col overflow-hidden transition-colors duration-300 font-sans antialiased">
 
-    <!-- Browser Compatibility Banner (Shown if SpeechRecognition or SpeechSynthesis is missing) -->
+    <!-- Browser Compatibility Banner (Shown if SpeechRecognition is missing) -->
     <div id="compat-banner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-300 px-3 py-2 text-xs text-center font-medium shrink-0">
         ⚠️ Voice recognition isn't supported in this browser. Use the on-screen keypad or tap controls below.
     </div>
@@ -140,22 +140,22 @@
         </div>
     </header>
 
-    <!-- Compact Mobile Filter Bar: Operations + Difficulty -->
+    <!-- Compact Mobile Filter Bar: All Operators + Hard Difficulty Default -->
     <div class="w-full max-w-xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-1.5 shrink-0 z-10">
-        <!-- Operations -->
+        <!-- Operations (All active by default) -->
         <div class="inline-flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm" role="group" aria-label="Arithmetic Operations">
             <button type="button" data-op="add" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm">+</button>
             <button type="button" data-op="sub" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">−</button>
             <button type="button" data-op="mul" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">×</button>
-            <button type="button" data-op="div" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition text-slate-500 dark:text-slate-400 ml-1">÷</button>
+            <button type="button" data-op="div" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">÷</button>
             <button type="button" data-op="pct" class="op-toggle w-8 sm:w-9 h-8 rounded-lg text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm ml-1">%</button>
         </div>
 
-        <!-- Difficulty -->
+        <!-- Difficulty (Hard active by default) -->
         <div class="inline-flex bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm" role="group" aria-label="Difficulty">
             <button type="button" data-diff="easy" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400">Easy</button>
-            <button type="button" data-diff="medium" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm ml-0.5">Med</button>
-            <button type="button" data-diff="hard" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400 ml-0.5">Hard</button>
+            <button type="button" data-diff="medium" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-500 dark:text-slate-400 ml-0.5">Med</button>
+            <button type="button" data-diff="hard" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-900 dark:bg-slate-700 text-white shadow-sm ml-0.5">Hard</button>
             <button type="button" data-diff="beast" class="diff-btn px-1.5 sm:px-2.5 h-8 rounded-lg text-[11px] sm:text-xs font-bold transition text-rose-500 dark:text-rose-400 ml-0.5">🔥 Beast</button>
         </div>
     </div>
@@ -248,7 +248,7 @@
                         </div>
 
                         <!-- Result Banner (Correct or Incorrect) -->
-                        <div id="result-box" class="hidden flex-col items-center w-full animate-fade-in">
+                        <div id="result-box" class="hidden flex-col items-center w-full">
                             <div id="result-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl border text-xl sm:text-2xl font-mono font-extrabold">
                                 <span id="result-icon">✓</span>
                                 <span>= <span id="result-answer-num">12</span></span>
@@ -315,19 +315,19 @@
 
         <!-- Bottom Thumb-Friendly Action Bar (Visible during active session) -->
         <div id="bottom-action-bar" class="hidden w-full pt-2 pb-1 grid grid-cols-3 gap-2 shrink-0">
-            <!-- Manual Keypad Toggle (Fallback for noisy rooms or unsupported browsers) -->
+            <!-- Manual Keypad Toggle -->
             <button id="btn-toggle-keypad" type="button" class="py-3 px-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
                 <span>⌨️</span>
                 <span>Keypad</span>
             </button>
 
-            <!-- Primary Context Action Button (Tap to Speak / Reveal / Next Question) -->
+            <!-- Primary Context Action Button -->
             <button id="btn-primary-action" type="button" class="col-span-2 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
                 <span id="primary-action-text">Listening...</span>
             </button>
         </div>
 
-        <!-- Collapsible On-Screen Number Pad (Fallback Input with Decimal & Negative support) -->
+        <!-- Collapsible On-Screen Number Pad -->
         <div id="manual-keypad" class="hidden w-full pt-2 pb-1 shrink-0">
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-lg">
                 <div class="flex items-center gap-2 mb-2">
@@ -384,7 +384,7 @@
                 </label>
             </div>
 
-            <!-- Auto-Advance After Feedback (OFF by default so it waits for "Next") -->
+            <!-- Auto-Advance After Feedback -->
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div>
                     <div class="text-sm font-bold">Auto-Advance After Feedback</div>
@@ -453,20 +453,13 @@
     <script>
         /**
          * VocalMath — Mobile Hands-Free Voice Arithmetic Trainer
-         *
-         * State Machine:
-         *  - IDLE: Initial landing screen before microphone/audio unlock
-         *  - SPEAKING_QUESTION: TTS reads out the question
-         *  - LISTENING_ANSWER: SpeechRecognition listens for user's spoken number
-         *  - SPEAKING_FEEDBACK: TTS speaks "Correct!" or "Incorrect. The answer is X."
-         *  - LISTENING_NEXT: SpeechRecognition listens for user to say "Next"
          */
         (() => {
-            // --- Application State ---
+            // --- Application State (All operators & Hard difficulty default) ---
             const state = {
                 phase: 'IDLE', // 'IDLE' | 'SPEAKING_QUESTION' | 'LISTENING_ANSWER' | 'SPEAKING_FEEDBACK' | 'LISTENING_NEXT'
-                operations: { add: true, sub: true, mul: true, div: false, pct: true },
-                difficulty: 'medium', // 'easy' | 'medium' | 'hard' | 'beast'
+                operations: { add: true, sub: true, mul: true, div: true, pct: true },
+                difficulty: 'hard', // 'easy' | 'medium' | 'hard' | 'beast'
                 blindMode: false,
                 autoAdvance: false,
                 conciseSpeech: false,
@@ -474,9 +467,9 @@
                 selectedVoiceURI: '',
                 voices: [],
                 currentProblem: null,
-                questionStartTime: null, // Timestamp when question starts/is asked
-                lastResult: null, // { isCorrect, heardText, parsedNumber, elapsedSec }
-                history: [], // Array of { id, question, userDisplay, expected, isCorrect, elapsedSec }
+                questionStartTime: null,
+                lastResult: null,
+                history: [],
                 stats: {
                     correct: 0,
                     total: 0,
@@ -557,7 +550,7 @@
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
             let recognition = null;
             let autoAdvanceTimer = null;
-            let activeUtterance = null; // Prevent iOS WebKit garbage collection of SpeechSynthesisUtterance
+            let activeUtterance = null;
             let speakSafetyTimer = null;
             let speakDelayTimer = null;
 
@@ -565,7 +558,7 @@
                 els.compatBanner.classList.remove('hidden');
             }
 
-            // --- Wake Lock API (Keeps mobile screen awake hands-free) ---
+            // --- Wake Lock API ---
             async function requestWakeLock() {
                 if ('wakeLock' in navigator && !state.wakeLock) {
                     try {
@@ -575,9 +568,7 @@
                             state.wakeLock = null;
                             els.wakelockBadge.classList.add('hidden');
                         });
-                    } catch (_) {
-                        // Silently ignore if battery saver blocks wake lock
-                    }
+                    } catch (_) {}
                 }
             }
 
@@ -649,12 +640,10 @@
                     return;
                 }
 
-                // Ensure microphone is fully released before switching iOS audio route to speaker
                 stopRecognition();
                 state.isSpeaking = true;
                 updateUI();
 
-                // Cancel any prior speech and wait briefly so iOS Safari doesn't clip the new utterance
                 try {
                     synth.cancel();
                 } catch (_) {}
@@ -671,7 +660,6 @@
                         state.isSpeaking = false;
                         updateUI();
 
-                        // Brief post-speech buffer lets iOS finish audio playback before opening mic
                         setTimeout(() => {
                             if (gen === state.sessionGeneration && onDone) {
                                 onDone();
@@ -680,7 +668,7 @@
                     };
 
                     const utterance = new SpeechSynthesisUtterance(text);
-                    activeUtterance = utterance; // Keep strong reference for iOS WebKit
+                    activeUtterance = utterance;
                     utterance.rate = state.rate;
                     utterance.pitch = 1.0;
                     utterance.volume = 1.0;
@@ -693,7 +681,6 @@
                     utterance.onend = () => finishSpeech(180);
                     utterance.onerror = () => finishSpeech(100);
 
-                    // Generous fallback timeout in case mobile WebKit drops onend on long utterances
                     const estimatedDurationMs = Math.max(3800, (text.length * 95) / state.rate + 2200);
                     speakSafetyTimer = setTimeout(() => finishSpeech(100), estimatedDurationMs);
 
@@ -707,7 +694,6 @@
 
             // --- Speech Recognition Helper ---
             function startRecognition() {
-                // Never activate the microphone while TTS is still speaking (prevents iOS audio cutoff)
                 if (state.isSpeaking || (synth && (synth.speaking || synth.pending))) {
                     return;
                 }
@@ -814,12 +800,11 @@
                 state.isListening = false;
             }
 
-            // --- Spoken Number & Command Parser (Supports Decimals & Negatives) ---
+            // --- Spoken Number & Command Parser ---
             function parseSpokenNumber(rawText) {
                 if (!rawText) return null;
                 let text = rawText.toLowerCase().trim();
 
-                // Normalize common speech recognition homophones & phrases
                 text = text
                     .replace(/\b(the answer is|it is|it's|equals|equal to|equals to|is|uh|um|like)\b/g, ' ')
                     .replace(/\b(and a half|point five)\b/g, ' point 5')
@@ -836,20 +821,17 @@
                     .replace(/,/g, '')
                     .trim();
 
-                // Direct numeric match (supports negatives and decimals like -13.5 or 42)
                 const directNumMatch = text.match(/^-?\d+(\.\d+)?$/);
                 if (directNumMatch) {
                     return parseFloat(directNumMatch[0]);
                 }
 
-                // Check for negative prefix
                 let isNegative = false;
                 if (/^(minus|negative|-)\s*/.test(text)) {
                     isNegative = true;
                     text = text.replace(/^(minus|negative|-)\s*/, '');
                 }
 
-                // Handle spoken decimal point: e.g., "13 point 5" or "thirteen dot five"
                 if (/\b(point|dot)\b/.test(text)) {
                     const parts = text.split(/\b(?:point|dot)\b/);
                     if (parts.length === 2) {
@@ -882,7 +864,6 @@
                     }
                 }
 
-                // Word-to-number dictionary
                 const small = {
                     zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
                     six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -928,13 +909,11 @@
             function handleSpeechTranscript(transcript) {
                 const lower = transcript.toLowerCase();
 
-                // Voice command: "Repeat" / "Say again"
                 if (/\b(repeat|again|pardon|what was the question)\b/.test(lower)) {
                     repeatQuestion();
                     return;
                 }
 
-                // State: Waiting for "Next" after feedback
                 if (state.phase === 'LISTENING_NEXT') {
                     if (/\b(next|continue|go|skip|ready|yes|okay|ok)\b/.test(lower)) {
                         startNextQuestion();
@@ -944,7 +923,6 @@
                     return;
                 }
 
-                // State: Listening for Answer
                 if (state.phase === 'LISTENING_ANSWER') {
                     if (/\b(skip|pass|don't know|dont know|give up|show answer)\b/.test(lower)) {
                         evaluateUserAnswer(null, transcript);
@@ -985,7 +963,7 @@
                         if (diff === 'easy') { a = randInt(2, 19); b = randInt(2, 19); }
                         else if (diff === 'medium') { a = randInt(15, 89); b = randInt(12, 89); }
                         else if (diff === 'hard') { a = randInt(110, 490); b = randInt(45, 390); }
-                        else { a = randInt(450, 3450); b = randInt(350, 2950); } // beast
+                        else { a = randInt(450, 3450); b = randInt(350, 2950); }
                         answer = a + b;
                         break;
 
@@ -995,7 +973,7 @@
                         if (diff === 'easy') { a = randInt(6, 25); b = randInt(2, a - 1); }
                         else if (diff === 'medium') { a = randInt(30, 99); b = randInt(11, a - 5); }
                         else if (diff === 'hard') { a = randInt(150, 550); b = randInt(45, a - 25); }
-                        else { a = randInt(1100, 4800); b = randInt(350, a - 250); } // beast
+                        else { a = randInt(1100, 4800); b = randInt(350, a - 250); }
                         answer = a - b;
                         break;
 
@@ -1005,7 +983,7 @@
                         if (diff === 'easy') { a = randInt(2, 9); b = randInt(2, 9); }
                         else if (diff === 'medium') { a = randInt(6, 15); b = randInt(4, 12); }
                         else if (diff === 'hard') { a = randInt(12, 26); b = randInt(6, 15); }
-                        else { a = randInt(24, 95); b = randInt(13, 49); } // beast
+                        else { a = randInt(24, 95); b = randInt(13, 49); }
                         answer = a * b;
                         break;
 
@@ -1015,7 +993,7 @@
                         if (diff === 'easy') { b = randInt(2, 8); answer = randInt(2, 9); }
                         else if (diff === 'medium') { b = randInt(4, 12); answer = randInt(5, 15); }
                         else if (diff === 'hard') { b = randInt(7, 18); answer = randInt(9, 25); }
-                        else { b = randInt(14, 45); answer = randInt(18, 65); } // beast
+                        else { b = randInt(14, 45); answer = randInt(18, 65); }
                         a = b * answer;
                         break;
 
@@ -1055,7 +1033,6 @@
                             pct = chosen[0];
                             base = pickRandom(chosen[1]);
                         } else {
-                            // Beast: complex / fractional percentages of larger numbers
                             const pairs = [
                                 [7, [300, 450, 600, 850, 1200]],
                                 [12.5, [160, 240, 320, 480, 640, 960]],
@@ -1143,7 +1120,6 @@
 
                 updateUI();
 
-                // Step 1: Speak question aloud, then Step 2: automatically start listening for answer
                 speak(state.currentProblem.spokenQuestion, () => {
                     if (state.phase === 'SPEAKING_QUESTION') {
                         state.questionStartTime = performance.now();
@@ -1177,7 +1153,6 @@
             function evaluateUserAnswer(numericValue, rawHeardText) {
                 if (!state.currentProblem) return;
 
-                // Calculate elapsed time in seconds since question finished reading
                 const elapsedSec = state.questionStartTime
                     ? Math.max(0.1, (performance.now() - state.questionStartTime) / 1000)
                     : null;
@@ -1207,7 +1182,6 @@
                     elapsedSec
                 };
 
-                // Add attempt to top of running history list
                 state.history.unshift({
                     id: state.stats.total,
                     question: state.currentProblem.question,
@@ -1221,7 +1195,6 @@
                 state.phase = 'SPEAKING_FEEDBACK';
                 updateUI();
 
-                // Speak correctness feedback, then wait for user to say "Next"
                 const feedbackSpeech = isCorrect
                     ? `Correct! ${expected}.`
                     : `Incorrect. The right answer is ${expected}.`;
@@ -1247,12 +1220,10 @@
 
             // --- UI State Synchronization ---
             function updateUI() {
-                // Score stats
                 els.statCorrect.textContent = state.stats.correct;
                 els.statTotal.textContent = state.stats.total;
                 els.statStreak.textContent = state.stats.streak;
 
-                // Blind mode toggle icon sync
                 els.toggleBlind.checked = state.blindMode;
                 if (state.blindMode) {
                     els.iconEyeOpen.classList.add('hidden');
@@ -1262,7 +1233,6 @@
                     els.iconEyeOff.classList.add('hidden');
                 }
 
-                // IDLE State
                 if (state.phase === 'IDLE') {
                     els.viewReady.classList.remove('hidden');
                     els.viewActive.classList.add('hidden');
@@ -1274,14 +1244,12 @@
                     return;
                 }
 
-                // Active Session Views
                 els.viewReady.classList.add('hidden');
                 els.viewActive.classList.remove('hidden');
                 els.viewActive.classList.add('flex');
                 els.bottomActionBar.classList.remove('hidden');
                 els.btnRepeat.classList.remove('hidden');
 
-                // Question text & Blind mode visibility
                 const hideQuestion = state.blindMode && (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER');
                 if (hideQuestion) {
                     els.blindPlaceholder.classList.remove('hidden');
@@ -1294,7 +1262,6 @@
                     els.equationDisplay.textContent = state.currentProblem ? state.currentProblem.question : '';
                 }
 
-                // Reset stage border tint
                 els.stage.classList.remove('border-emerald-500/60', 'border-rose-500/60', 'border-indigo-500/60');
 
                 if (state.phase === 'SPEAKING_QUESTION') {
@@ -1379,8 +1346,6 @@
             }
 
             // --- Event Listeners ---
-
-            // Start button & card tap
             els.btnStart.addEventListener('click', (e) => {
                 e.stopPropagation();
                 requestWakeLock();
@@ -1392,15 +1357,12 @@
                     requestWakeLock();
                     startNextQuestion();
                 } else if (state.phase === 'SPEAKING_QUESTION' || state.phase === 'LISTENING_ANSWER') {
-                    // Tapping card reveals answer
                     evaluateUserAnswer(null, 'Revealed');
                 } else if (state.phase === 'SPEAKING_FEEDBACK' || state.phase === 'LISTENING_NEXT') {
-                    // Tapping card advances to next question
                     startNextQuestion();
                 }
             });
 
-            // Bottom Primary Action Button
             els.btnPrimaryAction.addEventListener('click', () => {
                 if (state.phase === 'SPEAKING_QUESTION') {
                     evaluateUserAnswer(null, 'Revealed');
@@ -1415,13 +1377,11 @@
                 }
             });
 
-            // Repeat Question Button
             els.btnRepeat.addEventListener('click', (e) => {
                 e.stopPropagation();
                 repeatQuestion();
             });
 
-            // Quick Audio-Only Toggle
             els.btnQuickBlind.addEventListener('click', (e) => {
                 e.stopPropagation();
                 state.blindMode = !state.blindMode;
@@ -1429,7 +1389,6 @@
                 showToast(state.blindMode ? 'Audio-Only Mode ON' : 'Audio-Only Mode OFF');
             });
 
-            // Clear History Button
             els.btnClearHistory.addEventListener('click', () => {
                 state.history = [];
                 renderHistoryUI();
@@ -1459,7 +1418,7 @@
                 });
             });
 
-            // Difficulty Selector (Easy, Med, Hard, Beast)
+            // Difficulty Selector
             els.diffBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.difficulty = btn.dataset.diff;
