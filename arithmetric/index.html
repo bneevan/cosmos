@@ -1088,27 +1088,36 @@
                     return slice[Math.floor(Math.random() * slice.length)];
                 }
 
-                // 3. Introduce a fresh unseen card
+                // 3. Otherwise pick an unseen new card
                 if (newCards.length > 0) {
                     return newCards[Math.floor(Math.random() * newCards.length)];
                 }
 
-                // 4. All cards seen & none overdue yet: pick lowest accuracy / earliest dueTurn
+                // 4. All cards have been seen and none are due yet: pick soonest-due / lowest-accuracy card
                 candidates.sort((a, b) => {
-                    const accDiff = (a.rec.correct / a.rec.attempts) - (b.rec.correct / b.rec.attempts);
-                    if (Math.abs(accDiff) > 0.08) return accDiff;
-                    return a.rec.dueTurn - b.rec.dueTurn;
+                    if (a.rec.dueTurn !== b.rec.dueTurn) return a.rec.dueTurn - b.rec.dueTurn;
+                    const accA = a.rec.attempts ? (a.rec.correct / a.rec.attempts) : 0;
+                    const accB = b.rec.attempts ? (b.rec.correct / b.rec.attempts) : 0;
+                    return accA - accB;
                 });
-                const fallbackSlice = candidates.slice(0, Math.min(4, candidates.length));
+                const fallbackSlice = candidates.slice(0, Math.min(3, candidates.length));
                 return fallbackSlice[Math.floor(Math.random() * fallbackSlice.length)];
             }
 
-            // --- Soft Beep Audio Cue (Web Audio API) ---
+            // --- Soft Beep Audio Cue (Web Audio API, iOS Safari Hardened) ---
             function unlockAudioContext() {
                 if (!AudioCtx) return;
                 try {
                     if (!audioCtx) audioCtx = new AudioCtx();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    // Play a 1-sample silent buffer on user gesture to fully unlock iOS Safari audio
+                    const silentBuffer = audioCtx.createBuffer(1, 1, 22050);
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = silentBuffer;
+                    src.connect(audioCtx.destination);
+                    src.start(0);
                 } catch (_) {}
             }
 
@@ -1116,24 +1125,34 @@
                 if (!AudioCtx) return;
                 try {
                     if (!audioCtx) audioCtx = new AudioCtx();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
 
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
+                    const triggerTone = () => {
+                        try {
+                            const now = audioCtx.currentTime;
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
 
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(680, now);
+                            // Clear, gentle sine chime (~740Hz) audible on mobile speakers
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(740, now);
 
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(0.06, now + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+                            gain.gain.setValueAtTime(0.0001, now);
+                            gain.gain.linearRampToValueAtTime(0.15, now + 0.015);
+                            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
 
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
 
-                    osc.start(now);
-                    osc.stop(now + 0.12);
+                            osc.start(now);
+                            osc.stop(now + 0.14);
+                        } catch (_) {}
+                    };
+
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(triggerTone).catch(() => {});
+                    } else {
+                        triggerTone();
+                    }
                 } catch (_) {}
             }
 
@@ -1401,7 +1420,7 @@
                         state.isListening = false;
                         updateUI();
                     }
-                }, 120);
+                }, 160);
             }
 
             function stopRecognition(forceAbort = false) {
