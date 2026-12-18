@@ -1,0 +1,71 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Iyengar Style Rava Cake (Eggless Semolina Cake)",
+  "description": "A simple, soft, and spongy Iyengar bakery-style eggless rava (semolina/suji) cake made with wheat flour, curd, ghee, and milk.",
+  "author": {
+    "@type": "Person",
+    "name": "Dipti's Home Kitchen"
+  },
+  "datePublished": "2022-08-21",
+  "recipeCategory": "Dessert",
+  "recipeCuisine": "Indian",
+  "keywords": "Iyengar Rava Cake, Eggless Rava Cake, Sooji Cake, Eggless Semolina Cake, Tea Time Cake",
+  "prepTime": "PT40M",
+  "cookTime": "PT35M",
+  "totalTime": "PT1H15M",
+  "recipeYield": "1 loaf cake (10x30 cm tin)",
+  "recipeIngredient": [
+    "1/2 cup curd (yogurt)",
+    "6 tbsp ghee or oil",
+    "1 cup sugar",
+    "1 cup milk",
+    "1 1/4 cups semolina (suji/rava)",
+    "1/2 cup wheat flour",
+    "1 1/2 tsp baking powder",
+    "1/4 tsp baking soda",
+    "1 pinch salt",
+    "1 tsp vanilla essence (or cardamom powder)",
+    "Oil (for greasing the baking tin)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Mix wet ingredients and sugar",
+      "text": "In a large mixing bowl, take 1/2 cup curd and 6 tablespoons ghee or oil and whisk well until smooth. Add 1 cup sugar and 1 cup milk, and whisk to combine."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Add semolina and rest",
+      "text": "Add 1 1/4 cups semolina (suji) to the bowl, mix well, cover, and set aside for 30 minutes so the semolina absorbs the liquid and thickens."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Prepare the tin and preheat oven",
+      "text": "Grease a 10x30 cm aluminum loaf baking tin with oil, line it with baking parchment paper, and brush the paper with a little oil. Preheat the oven (OTG) to 180°C for 10 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Incorporate dry ingredients and flavoring",
+      "text": "After 30 minutes, stir the thickened semolina mixture. Place a sieve over the bowl and sift in 1/2 cup wheat flour, 1 1/2 teaspoons baking powder, and 1/4 teaspoon baking soda. Add a pinch of salt and 1 teaspoon vanilla essence (or cardamom powder), then mix well until smooth."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Bake the cake",
+      "text": "Transfer the batter into the prepared baking tin and tap it gently on the counter to level it and release air bubbles. Bake at 180°C for 30 to 35 minutes, or until a toothpick inserted into the center comes out clean."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Cool, unmold, and slice",
+      "text": "Cover the baked cake with a cotton cloth for 10 minutes. Run a knife around the edges to loosen it, flip the tin to unmold the cake, peel off the baking paper, slice, and serve."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Iyengar style rava cake | Eggless Rava Cake Recipe I सूजी केक I Eggless Semolina Cake",
+    "description": "Simple Iyengar style eggless rava cake made with rava, wheat flour, baking soda, dahi (yogurt), ghee, and milk.",
+    "uploadDate": "2022-08-21",
+    "duration": "PT6M6S",
+    "contentUrl": "http://www.youtube.com/watch?v=INxy_QsvjWU"
+  }
+}

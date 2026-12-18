@@ -1,0 +1,93 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Moong Dal Pizza",
+  "description": "A healthy, gluten-free, protein-rich pizza prepared on a stovetop skillet (tawa) with a moong dal batter base, topped with pizza sauce, vegetables, and cheese.",
+  "author": {
+    "@type": "Person",
+    "name": "Rinkel (Dine Delicious)"
+  },
+  "url": "https://dinedelicious.in/moong-dal-pizza-recipe-using-balzano-blender-a-healthy-and-gluten-free-pizza-recipe/",
+  "recipeCategory": "Main Course",
+  "recipeCuisine": "Indian",
+  "suitableForDiet": [
+    "https://schema.org/GlutenFreeDiet",
+    "https://schema.org/VegetarianDiet"
+  ],
+  "keywords": "Moong Dal Pizza, Healthy Pizza Recipe, Gluten-Free Pizza, Pizza on Tawa, High Protein Vegetarian Pizza",
+  "prepTime": "PT10M",
+  "cookTime": "PT20M",
+  "totalTime": "PT3H30M",
+  "recipeYield": "3 servings",
+  "recipeIngredient": [
+    "1.5 cups moong dal",
+    "Water (as required)",
+    "Salt (to taste)",
+    "1 tsp Eno (fruit salt)",
+    "Olive oil (for cooking)",
+    "Pizza sauce",
+    "Cheese (grated; or cashew cheese for a vegan option)",
+    "Vegetable toppings of choice",
+    "Chilli flakes and mixed herbs (for garnish)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToSection",
+      "name": "Soaking Moong Dal",
+      "itemListElement": [
+        {
+          "@type": "HowToStep",
+          "text": "Wash and soak moong dal in enough water for 3 to 4 hours."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Drain and rinse under running water, then keep aside in a strainer."
+        }
+      ]
+    },
+    {
+      "@type": "HowToSection",
+      "name": "Making Moong Dal Batter",
+      "itemListElement": [
+        {
+          "@type": "HowToStep",
+          "text": "Grind the soaked moong dal into a fine paste, adding water as required until the consistency is thick yet flowing. Season with salt to taste."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Let the batter ferment overnight if you have time, or stir in 1 teaspoon of Eno (fruit salt) just before preparing to make it instantly."
+        }
+      ]
+    },
+    {
+      "@type": "HowToSection",
+      "name": "Making Pizza",
+      "itemListElement": [
+        {
+          "@type": "HowToStep",
+          "text": "Heat olive oil in a heavy-bottom pan or skillet."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Pour in the moong dal batter to your desired thickness (keeping it slightly thick for better taste) and spread evenly."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Cover and cook on a low flame until the upper side appears slightly dry and the bottom side is well cooked, then flip it over."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Spread pizza sauce on the cooked top side, then add your choice of vegetables and grated cheese."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Drizzle olive oil around the sides to cook the underside, cover, and cook on a low flame until the cheese melts and the base turns crisp."
+        },
+        {
+          "@type": "HowToStep",
+          "text": "Sprinkle chilli flakes and mixed herbs on top and serve hot."
+        }
+      ]
+    }
+  ]
+}

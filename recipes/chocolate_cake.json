@@ -1,0 +1,66 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Moist & Fudgy Chocolate Cake Layers",
+  "description": "Quick one-bowl moist and fudgy chocolate cake layers made with everyday pantry ingredients and hot brewed coffee, baked in 9-inch pans.",
+  "author": {
+    "@type": "Person",
+    "name": "Whisk Takers"
+  },
+  "datePublished": "2024-11-30",
+  "recipeCategory": "Dessert",
+  "keywords": "Chocolate Cake, Fudgy Chocolate Cake Layers, One-Bowl Chocolate Cake",
+  "prepTime": "PT15M",
+  "cookTime": "PT30M",
+  "totalTime": "PT45M",
+  "recipeYield": "2 cake layers (9-inch diameter)",
+  "recipeIngredient": [
+    "2 cups (400 g) granulated sugar",
+    "1 3/4 cups (220 g) all-purpose flour",
+    "1 cup (85 g) unsweetened natural cocoa powder",
+    "1 heaping tsp (7 g) baking soda",
+    "1 heaping tsp (5 g) baking powder",
+    "1/3 tsp (2 g) salt",
+    "2 large eggs (room temperature)",
+    "1/2 cup (120 ml) vegetable oil",
+    "1 cup (240 ml) milk (room temperature)",
+    "2 tsp (10 ml) vanilla extract",
+    "1 tsp (3 g) coffee",
+    "1 cup (240 ml) boiling water"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Mix the dry ingredients",
+      "text": "Pour the granulated sugar into a mixing bowl, then sift in the all-purpose flour, unsweetened natural cocoa powder, baking soda, baking powder, and salt. Whisk together until well combined."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Incorporate the wet ingredients",
+      "text": "Make a small well in the center of the dry mixture and add the eggs, vegetable oil, and milk. Start mixing from the center and gradually work outward, adding a splash of vanilla extract, until the batter is smooth and lump-free."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Brew coffee and prepare cake pans",
+      "text": "Pour boiling water over the coffee and let it brew. Meanwhile, thoroughly grease two 9-inch baking pans and line the bottoms with parchment paper."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Thin the batter with hot coffee",
+      "text": "Slowly pour the hot brewed coffee into the batter little by little, stirring gently until completely incorporated into a smooth, runny batter."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Bake the cake layers",
+      "text": "Divide the batter evenly between the two prepared 9-inch molds. Bake in a preheated oven at 350°F (175°C) for 30 minutes (staggering the pans on different racks if needed) until soft and fluffy."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Moist & Fudgy Chocolate Cake with Everyday Ingredients",
+    "description": "Moist & Fudgy Chocolate Cake with Everyday Ingredients - Cake Layers Preparation",
+    "uploadDate": "2024-11-30",
+    "duration": "PT3M22S",
+    "contentUrl": "http://www.youtube.com/watch?v=EaljSnLrJW8"
+  }
+}

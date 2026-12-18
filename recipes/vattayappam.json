@@ -1,0 +1,65 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Soft Bakery-Style Vattayappam",
+  "description": "A soft, spongy traditional Kerala steamed rice cake made without cooking a rice slurry (kappi kachathe), using soaked raw rice, grated coconut, cooked rice, and instant yeast.",
+  "author": {
+    "@type": "Person",
+    "name": "Lekshmi's Magic"
+  },
+  "datePublished": "2023-06-24",
+  "recipeCategory": "Breakfast / Snack",
+  "recipeCuisine": "Kerala",
+  "keywords": "Vattayappam, Soft Vattayappam, Kerala Traditional Recipe, Steamed Rice Cake, Breakfast Recipe",
+  "prepTime": "PT8H",
+  "cookTime": "PT7M",
+  "totalTime": "PT8H7M",
+  "recipeYield": "3 cakes (1 plate-sized and 2 cake-tin-sized)",
+  "recipeIngredient": [
+    "2 cups raw rice (pachari)",
+    "1 cup grated coconut (white part only, avoiding the brown shell)",
+    "1/4 cup cooked white rice",
+    "1/2 cup sugar (adjust to taste)",
+    "1 green cardamom pod (seeds only)",
+    "1/4 tsp instant yeast (use 3/4 tsp to 1 tsp in colder weather)",
+    "1/4 tsp salt (to taste)",
+    "Coconut water or plain water (as needed for grinding into a thick batter)",
+    "Oil or ghee (for greasing the steaming tins/plates)",
+    "Glazed cherries or nuts (optional, for garnish)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Wash and soak the rice",
+      "text": "Wash 2 cups of raw rice thoroughly 4 to 5 times until the water runs completely clear so the vattayappam stays bright white. Soak the washed rice in water for 3 hours, then drain completely using a strainer."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Combine ingredients and grind",
+      "text": "Mix the drained rice with 1 cup grated coconut, 1/4 cup cooked white rice, 1/2 cup sugar, and the seeds from 1 green cardamom pod. Transfer to a mixer jar in 2 to 3 batches and grind with a little coconut water or plain water into a smooth, thick batter (thicker than dosa batter)."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Add yeast and ferment",
+      "text": "Pour the ground batter into a vessel and whisk well. Stir in 1/4 teaspoon of instant yeast and a pinch of salt (adjust sweetness with powdered sugar if desired). Cover and let the batter ferment for 4 to 5 hours until risen and bubbly."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Prepare the steamer and batter",
+      "text": "Gently stir the fermented batter just once or twice without deflating the air bubbles. Grease a cake tin or deep plate with oil or ghee. Bring water to a boil in a steamer or deep kadai fitted with a level wire stand, place the greased tin on the stand, and pour in the batter up to a quarter of the tin's height."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Steam and serve",
+      "text": "Cover with a lid and steam on high flame for 2 minutes, then reduce to low flame and steam for 3 to 4 minutes (about 7 minutes total). If garnishing with nuts or cherries, add them after the first 2 minutes of steaming. Check doneness with a toothpick, let cool for 10 minutes before unmolding, slice, and serve."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Soft Vattayappam | Breakfast Recipe | ബേക്കറിയില്‍ കിട്ടുന്ന അതേ രുചിയില്‍ | Lekshmi's Magic",
+    "description": "Kerala style soft vattayappam recipe without kappi kachiyathu.",
+    "uploadDate": "2023-06-24",
+    "duration": "PT9M43S",
+    "contentUrl": "http://www.youtube.com/watch?v=oqWvJO0fno4"
+  }
+}

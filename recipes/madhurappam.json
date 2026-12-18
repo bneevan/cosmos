@@ -1,0 +1,83 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Kerala Bakery-Style Madhurappam (Sweet Braided Bun)",
+  "description": "A soft, mildly sweet braided yeast bun (pinnal bun) commonly found in Kerala bakeries, traditionally enjoyed as a tea-time snack.",
+  "keywords": "Madhurappam, Kerala bakery bun, Pinnal bun, sweet braided bun, Malabar bakery recipe, Kerala snacks",
+  "recipeCategory": "Snack",
+  "recipeCuisine": "Indian, Kerala",
+  "prepTime": "PT25M",
+  "cookTime": "PT20M",
+  "totalTime": "PT2H35M",
+  "recipeYield": "6 buns",
+  "suitableForDiet": "https://schema.org",
+  "nutrition": {
+    "@type": "NutritionInformation",
+    "servingSize": "1 bun (approx. 115g)",
+    "calories": "345 kcal",
+    "carbohydrateContent": "58 g",
+    "proteinContent": "9.5 g",
+    "fatContent": "8.5 g",
+    "saturatedFatContent": "4.8 g",
+    "cholesterolContent": "45 mg",
+    "sodiumContent": "230 mg",
+    "fiberContent": "1.8 g",
+    "sugarContent": "14.5 g"
+  },
+  "recipeIngredient": [
+    "1 cup lukewarm milk",
+    "1.5 teaspoons active dry yeast",
+    "1 tablespoon granulated sugar (for yeast activation)",
+    "3 cups (375g) all-purpose flour (maida)",
+    "1/3 cup (65g) granulated sugar",
+    "0.5 teaspoon salt",
+    "2 tablespoons milk powder",
+    "0.25 teaspoon cardamom powder (optional)",
+    "1 large egg, at room temperature",
+    "3 tablespoons (45g) softened unsalted butter or vegetable oil",
+    "2 tablespoons milk (for brushing before baking)",
+    "1 tablespoon melted butter or simple sugar syrup (for brushing after baking)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Activate the Yeast",
+      "text": "Mix the lukewarm milk, 1 tablespoon of sugar, and yeast in a bowl. Let it sit for 5 to 10 minutes until frothy."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Mix the Dough",
+      "text": "In a large mixing bowl, combine the all-purpose flour, remaining sugar, salt, milk powder, and cardamom powder. Add the beaten egg and frothy yeast mixture, then mix until a shaggy dough forms."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Knead the Dough",
+      "text": "Transfer the dough to a lightly floured surface, add the softened butter, and knead for 8 to 10 minutes until smooth, soft, and elastic."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "First Rise",
+      "text": "Place the dough in a greased bowl, cover with a damp cloth or cling wrap, and let it rise in a warm place for 1 to 1.5 hours until doubled in size."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Shape the Braids",
+      "text": "Punch down the risen dough gently and divide it into 6 equal portions. Divide each portion into 3 smaller balls and roll each into a 7 to 8-inch rope. Pinch the top ends together, braid them, tuck both ends underneath, and place on a parchment-lined baking tray."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Second Rise",
+      "text": "Cover the tray loosely with a clean towel and let the buns rise for 30 to 40 minutes until puffy. Meanwhile, preheat the oven to 180°C (350°F)."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Bake",
+      "text": "Brush the tops of the buns gently with milk and bake at 180°C (350°F) for 18 to 22 minutes until the tops turn an even golden brown."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Finish",
+      "text": "Remove from the oven and immediately brush the warm tops with melted butter or simple sugar syrup to keep the crust soft and glossy. Cool slightly before serving."
+    }
+  ]
+}

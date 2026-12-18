@@ -1,0 +1,67 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Fluffy Japanese Soufflé Pancakes",
+  "description": "Light, airy, and fluffy Japanese soufflé pancakes made with just two eggs, milk, cake flour, vanilla extract, and sugar, cooked low and slow with steam.",
+  "author": {
+    "@type": "Person",
+    "name": "Whisk Takers"
+  },
+  "datePublished": "2024-08-28",
+  "recipeCategory": "Breakfast / Dessert",
+  "recipeCuisine": "Japanese",
+  "keywords": "Japanese Soufflé Pancakes, Fluffy Pancakes, Soufflé Pancakes, 2 Egg Pancakes",
+  "prepTime": "PT15M",
+  "cookTime": "PT15M",
+  "totalTime": "PT30M",
+  "recipeYield": "2 to 3 thick pancakes",
+  "recipeIngredient": [
+    "2 medium eggs (separated into yolks and whites)",
+    "4 tsp (20 ml) milk",
+    "1/2 tsp vanilla extract",
+    "2 to 3 tbsp cake flour (or all-purpose flour)",
+    "3 tsp sugar",
+    "Cooking oil (for greasing the pan)",
+    "Water (a few drops, for steaming)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Prepare the egg yolk batter",
+      "text": "Separate the egg yolks from the whites. (Tip: Chill the egg whites in the freezer for 10 to 15 minutes before whipping for a more stable meringue.) Whisk 4 teaspoons of milk and 1/2 teaspoon of vanilla extract into the egg yolks. Gradually sift in 2 to 3 tablespoons of cake flour (or all-purpose flour) little by little, mixing until you get a smooth, creamy batter. Set aside."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Whip the egg whites into meringue",
+      "text": "Start whipping the egg whites on low speed using a mixer. Once foamy, gradually add 3 teaspoons of sugar bit by bit while increasing the mixer speed to high. Whip until the egg whites are shiny and hold stiff peaks—avoid over-whipping so the batter does not turn runny."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Fold meringue into the yolk mixture",
+      "text": "Add about one-third of the whipped egg whites to the egg yolk batter and stir well until smooth (do not use a mixer). Pour this lightened mixture into the remaining egg whites and gently fold together with a spatula to preserve the air pockets."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Pipe batter onto a low-heat skillet",
+      "text": "Transfer the batter into a pastry bag (or a regular bag with a corner cut off, or simply use a spoon). Lightly oil a frying pan and preheat it evenly over very low heat. Gently squeeze or spoon the batter onto the skillet into tall mounds."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Steam and cook the first side",
+      "text": "Add a few drops of water to the pan to create steam, cover with a lid, and cook on very low heat for 7 to 10 minutes without lifting the lid."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Flip and finish cooking",
+      "text": "Carefully flip the pancakes. Add a few more drops of water to the pan, cover again, and cook for another 5 minutes until cooked through, fluffy, and tender. Serve immediately."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Turn 2 Eggs Into Fluffy Japanese Soufflé Pancakes!",
+    "description": "How to make fluffy Japanese soufflé pancakes using just 2 eggs, milk, flour, vanilla extract, and sugar.",
+    "uploadDate": "2024-08-28",
+    "duration": "PT5M26S",
+    "contentUrl": "http://www.youtube.com/watch?v=RaLzxZryEoA"
+  }
+}

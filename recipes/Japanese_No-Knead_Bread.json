@@ -1,0 +1,71 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Japanese No-Knead Bread",
+  "description": "A beginner-friendly, no-knead Japanese bread with a crispy golden crust and a soft, chewy interior, baked in an oven-safe pot with steam from ice cubes.",
+  "author": {
+    "@type": "Person",
+    "name": "Yoshi Kitchen"
+  },
+  "datePublished": "2025-10-08",
+  "recipeCategory": "Bread",
+  "recipeCuisine": "Japanese",
+  "keywords": "Japanese No-Knead Bread, Homemade Bread, No-Knead Bread, Easy Baking, Dutch Oven Bread",
+  "prepTime": "PT2H",
+  "cookTime": "PT40M",
+  "totalTime": "PT2H40M",
+  "recipeYield": "1 round loaf",
+  "recipeIngredient": [
+    "300 g bread flour (plus extra for dusting)",
+    "1 tsp salt",
+    "2 g dry yeast",
+    "225 ml water",
+    "20 g oil (white sesame oil or neutral cooking oil)",
+    "2 ice cubes (for steaming during baking)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Mix the ingredients",
+      "text": "Pour 225 ml water into a mixing bowl. Add 2 g dry yeast and stir to dissolve. Mix in 20 g oil, then add 300 g bread flour and 1 teaspoon salt. Stir with a spatula until combined into a shaggy, sticky dough. Cover with a plate and rest for 30 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "First stretch and fold",
+      "text": "Wet your hands to prevent sticking. Stretch the dough upward from the sides and fold it over itself repeatedly until it becomes elastic and resists stretching. Cover and rest for another 20 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Second stretch and fold and first rise",
+      "text": "Repeat the stretch-and-fold process until the dough is elastic and smooth. Cover with a plate and let it rest until it doubles in size."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Shape the dough and second rest",
+      "text": "Dust the top of the risen dough with bread flour and turn it out onto a floured surface. Gently press it flat, fold it into thirds lengthwise, then roll and shape it into a tight round ball. Line the bowl with parchment paper, place the shaped dough inside, dust lightly with bread flour, cover with plastic wrap, and rest for 30 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Preheat the oven and pot",
+      "text": "Place an oven-safe pot with its lid inside the oven and preheat to 220°C (428°F)."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Score and bake with steam",
+      "text": "Uncover the dough and score a cross pattern on top with a sharp knife. Carefully remove the hot pot from the oven, transfer the dough into the pot using the parchment paper, place 2 ice cubes along the sides outside the parchment, and cover with the lid. Bake at 220°C (428°F) for 25 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Uncover and finish baking",
+      "text": "Remove the lid and continue baking for another 15 minutes until the crust is deeply golden and crisp. Transfer the bread onto a wire rack to cool before slicing."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "This Japanese Bread Recipe Changed My Mornings!",
+    "description": "Mix, rest, and bake — crispy on the outside and soft & chewy inside Japanese no-knead bread.",
+    "uploadDate": "2025-10-08",
+    "duration": "PT4M18S",
+    "contentUrl": "http://www.youtube.com/watch?v=2rqMgq7yGCQ"
+  }
+}

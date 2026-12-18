@@ -1,0 +1,60 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Special Soft & Fluffy Chapathi",
+  "description": "Soft, fluffy, and pliable Indian whole wheat flatbread (chapathi) made with curd, oil, and lukewarm water so it puffs up well and stays soft for hours.",
+  "author": {
+    "@type": "Person",
+    "name": "Taste Of Best"
+  },
+  "datePublished": "2024-05-13",
+  "recipeCategory": "Bread / Flatbread",
+  "recipeCuisine": "Indian",
+  "keywords": "Chapathi, Soft Chapati, Chappathi Recipe, Indian Flatbread, Whole Wheat Roti",
+  "prepTime": "PT15M",
+  "cookTime": "PT10M",
+  "totalTime": "PT25M",
+  "recipeYield": "10 chapathis",
+  "recipeIngredient": [
+    "2 cups whole wheat flour (plus extra for dusting)",
+    "1/2 tsp salt",
+    "1 tbsp non-sour curd (yogurt)",
+    "1 tsp coconut oil or cooking oil",
+    "3/4 cup lukewarm water"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Combine ingredients and knead gently",
+      "text": "In a mixing bowl, combine 2 cups of whole wheat flour, 1/2 teaspoon salt, 1 tablespoon non-sour curd, and 1 teaspoon oil. Pour in 3/4 cup of lukewarm water and knead gently just until the dough comes together smoothly—do not over-knead like parotta dough, or excessive gluten development will make the chapathi chewy instead of soft."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Rest and divide the dough",
+      "text": "Cover the dough and let it rest for 5 minutes. Transfer to a work surface, roll into an elongated log, and cut into 10 equal-sized pieces. Shape each piece into a smooth ball and keep them covered so they do not dry out."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Roll into rounds",
+      "text": "Dust each dough ball with dry whole wheat flour on both sides and roll out evenly into thin, round chapathis (optionally trimming with a round lid for uniform edges). Stack the rolled chapathis on a plate."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Cook on a tawa until puffed",
+      "text": "Heat a pan (tawa) thoroughly, then reduce the flame to medium. Place a rolled chapathi onto the hot pan and cook for 30 seconds before flipping. Wait until small bubbles appear on the top surface, flip again, and gently press with a flat spatula (slicer) so the chapathi puffs up completely."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Store to keep soft",
+      "text": "Repeat with the remaining rolled dough and transfer the cooked chapathis immediately into an airtight container or casserole to keep them soft for hours."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Perfect സോഫ്റ്റ് ചപ്പാത്തി ഇനി ഇങ്ങനെ ഉണ്ടാക്കി നോക്കൂ | Special soft Chapati | chapathi Recipe",
+    "description": "Master the art of making delicious, soft, fluffy Indian flatbread (Chapathi) step by step.",
+    "uploadDate": "2024-05-13",
+    "duration": "PT3M50S",
+    "contentUrl": "http://www.youtube.com/watch?v=0xS2X5sozdQ"
+  }
+}

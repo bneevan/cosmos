@@ -148,6 +148,7 @@
       #cookModeOverlay,
       #importModal,
       #printPreviewModal,
+      #quizModal,
       #toastContainer {
         display: none !important;
       }
@@ -174,7 +175,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso pb-32">
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso pb-20">
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 no-print">
@@ -189,7 +190,7 @@
         <div class="truncate">
           <div class="flex items-center gap-2">
             <span class="font-serif font-bold text-lg sm:text-xl tracking-tight text-espresso">Mise en Place</span>
-            <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sand text-muted border border-stone-200/80">
+            <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-sand text-muted border border-stone-200/80">
               Schema.org Recipe
             </span>
           </div>
@@ -197,19 +198,36 @@
       </div>
 
       <!-- Actions Bar -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5">
-        <!-- Sample Recipe Quick Switcher -->
-        <div class="relative hidden md:block">
-          <select id="sampleSelect" aria-label="Load sample recipe"
-            class="appearance-none bg-white border border-stone-200 hover:border-stone-300 text-espresso text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/30 transition">
-            <option value="kalathappam">Sample: Kalathappam (Kerala)</option>
-            <option value="sourdough">Sample: Rustic Country Sourdough</option>
-            <option value="shakshuka">Sample: Spiced Harissa Shakshuka</option>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Local Directory Recipe Switcher -->
+        <div class="relative hidden lg:block">
+          <select id="sampleSelect" aria-label="Select recipe from directory"
+            class="appearance-none bg-white border border-stone-200 hover:border-stone-300 text-espresso text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/30 transition max-w-[240px] truncate">
+            <option value="chapathi.json">Chapathi</option>
+            <option value="chocolate_cake.json">Chocolate Cake</option>
+            <option value="Eggless_Suji_Cake.json">Eggless Suji Cake</option>
+            <option value="Fluffy_Japanese_Soufflé_Pancakes.json">Fluffy Japanese Soufflé Pancakes</option>
+            <option value="high_protein_moong_dal_veg_pizza.json">High Protein Moong Dal Veg Pizza</option>
+            <option value="Iyengar_Style_Rava_Cake.json">Iyengar Style Rava Cake</option>
+            <option value="Japanese_No-Knead_Bread.json">Japanese No-Knead Bread</option>
+            <option value="kalathappam.json">Kalathappam</option>
+            <option value="madhurappam.json">Madhurappam</option>
+            <option value="vattayappam.json">Vattayappam</option>
           </select>
           <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
+
+        <!-- Culinary Quiz Engine Button -->
+        <button id="openQuizBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sage-light border border-sage/30 text-sage hover:bg-sage hover:text-white transition shadow-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+          <span>Recipe Quiz</span>
+        </button>
 
         <!-- Listen to Full Recipe Voice-Over Button -->
         <button id="headerListenRecipeBtn" type="button"
@@ -217,7 +235,7 @@
           <svg id="headerListenIcon" class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
           </svg>
-          <span id="headerListenText">Listen</span>
+          <span id="headerListenText" class="hidden sm:inline">Listen</span>
         </button>
 
         <!-- Load / Paste Schema Button -->
@@ -326,14 +344,21 @@
       </div>
     </div>
 
-    <!-- Mobile Sample Switcher Bar -->
-    <div class="md:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
-      <label for="sampleSelectMobile" class="text-xs font-medium text-muted shrink-0">Preset:</label>
+    <!-- Mobile Recipe Switcher Bar -->
+    <div class="lg:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
+      <label for="sampleSelectMobile" class="text-xs font-medium text-muted shrink-0">Recipe:</label>
       <select id="sampleSelectMobile"
         class="w-full bg-white border border-stone-200 text-espresso text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none">
-        <option value="kalathappam">Kalathappam (Malabar Cooker Appam)</option>
-        <option value="sourdough">Rustic Country Sourdough (HowToSection)</option>
-        <option value="shakshuka">Spiced Harissa Shakshuka (With Nutrition)</option>
+        <option value="chapathi.json">Chapathi</option>
+        <option value="chocolate_cake.json">Chocolate Cake</option>
+        <option value="Eggless_Suji_Cake.json">Eggless Suji Cake</option>
+        <option value="Fluffy_Japanese_Soufflé_Pancakes.json">Fluffy Japanese Soufflé Pancakes</option>
+        <option value="high_protein_moong_dal_veg_pizza.json">High Protein Moong Dal Veg Pizza</option>
+        <option value="Iyengar_Style_Rava_Cake.json">Iyengar Style Rava Cake</option>
+        <option value="Japanese_No-Knead_Bread.json">Japanese No-Knead Bread</option>
+        <option value="kalathappam.json">Kalathappam</option>
+        <option value="madhurappam.json">Madhurappam</option>
+        <option value="vattayappam.json">Vattayappam</option>
       </select>
     </div>
   </header>
@@ -444,7 +469,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
       <!-- Left Column: Smart Ingredient Scaler & Mise en Place Checklist (4 cols on lg) -->
-      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 space-y-6">
+      <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-28 space-y-6">
         <div class="bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6">
           <div class="flex items-center justify-between gap-2 mb-4">
             <div>
@@ -509,6 +534,31 @@
           </div>
         </div>
 
+        <!-- Culinary Mastery Quiz Launch Card -->
+        <div class="bg-gradient-to-br from-sage-light via-white to-cream rounded-3xl border border-sage/25 shadow-editorial p-5 no-print">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-sage bg-white/90 border border-sage/20 px-2 py-0.5 rounded-full">
+                <span>✦</span> Web-Enriched Quiz Engine
+              </span>
+              <h3 class="font-serif text-lg font-bold text-espresso mt-2">Test Your Culinary Mastery</h3>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Challenge your recall of ingredients, exact proportions, step sequences, timing, food science, and web-sourced culinary concepts.
+              </p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-2">
+            <span id="sidebarQuizBestScore" class="text-[11px] font-mono text-muted">Not attempted yet</span>
+            <button id="sidebarLaunchQuizBtn" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage hover:bg-emerald-800 text-white transition shadow-xs">
+              <span>Start Quiz</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <!-- Optional Nutrition Facts Card -->
         <div id="nutritionCard" class="hidden bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6">
           <div class="flex items-center justify-between mb-3">
@@ -547,6 +597,168 @@
       </section>
     </div>
   </main>
+
+  <!-- Interactive Culinary Concept Quiz Modal -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-espresso/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-cream rounded-3xl border border-stone-200 shadow-2xl max-w-3xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Quiz Modal Header -->
+      <div class="bg-white px-5 sm:px-6 py-4 border-b border-stone-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-sage text-white text-[10px] font-bold uppercase tracking-wider">Quiz Engine</span>
+            <span id="quizWebStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-muted">
+              Ready
+            </span>
+          </div>
+          <h3 id="quizModalRecipeTitle" class="font-serif text-lg sm:text-xl font-bold text-espresso truncate mt-1">Recipe Concept Quiz</h3>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-muted cursor-pointer bg-cream border border-stone-200 px-2.5 py-1.5 rounded-xl" title="Fetch live culinary concepts & facts from Wikipedia">
+            <input id="quizWebEnrichToggle" type="checkbox" checked class="accent-[#3D7A5B] rounded" />
+            <span>Web Facts</span>
+          </label>
+          <button id="quizRegenerateBtn" type="button" title="Build a fresh set of questions"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sand hover:bg-stone-200/80 text-espresso transition">
+            <span>↻ Refresh</span>
+          </button>
+          <button id="closeQuizModalBtn" type="button" class="p-2 rounded-xl text-muted hover:text-espresso hover:bg-sand transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-sand shrink-0">
+        <div id="quizProgressBar" class="h-full bg-sage transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Quiz Body (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-7">
+        <!-- Loading / Web Enrichment State -->
+        <div id="quizLoadingView" class="hidden py-12 text-center space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-sage-light text-sage border border-sage/20 mx-auto flex items-center justify-center animate-pulse">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="font-serif text-xl font-bold text-espresso">Crafting Your Culinary Quiz…</h4>
+            <p id="quizLoadingDetail" class="text-xs sm:text-sm text-muted mt-1">
+              Analyzing recipe chemistry, techniques, and fetching live culinary facts from the web.
+            </p>
+          </div>
+        </div>
+
+        <!-- Active Question View -->
+        <div id="quizQuestionView" class="hidden space-y-5">
+          <!-- Meta Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quizQuestionCounter" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-espresso text-white">
+                Q 1 / 6
+              </span>
+              <span id="quizCategoryBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-terracotta-light text-terracotta">
+                Culinary Science
+              </span>
+              <span id="quizSourceBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                🌐 Web-Enriched
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="quizLiveScore" class="font-mono text-xs font-semibold text-sage bg-sage-light px-2.5 py-1 rounded-full">
+                Score: 0
+              </span>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-2xl border border-stone-200/80 shadow-editorial p-5 sm:p-6">
+            <h4 id="quizQuestionText" class="font-serif text-xl sm:text-2xl font-bold text-espresso leading-snug"></h4>
+
+            <!-- Optional Hint -->
+            <div class="mt-3">
+              <button id="quizToggleHintBtn" type="button"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-saffron hover:underline">
+                <span>💡 Need a hint?</span>
+              </button>
+              <p id="quizHintBox" class="hidden mt-2 text-xs text-espresso/85 bg-saffron-light border border-saffron/30 rounded-xl px-3.5 py-2.5"></p>
+            </div>
+          </div>
+
+          <!-- Answer Options -->
+          <div id="quizOptionsList" class="space-y-2.5"></div>
+
+          <!-- Explanation & Web Knowledge Box (Revealed after answer) -->
+          <div id="quizFeedbackBox" class="hidden rounded-2xl border p-4 sm:p-5 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <span id="quizFeedbackIcon" class="text-lg leading-none mt-0.5"></span>
+              <div class="flex-1 min-w-0">
+                <p id="quizFeedbackHeading" class="text-sm font-bold"></p>
+                <p id="quizFeedbackRationale" class="text-xs sm:text-sm text-espresso/90 mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Live Web Concept Snippet -->
+            <div id="quizWebFactCard" class="hidden bg-white/90 rounded-xl border border-stone-200/80 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">🌐 Culinary Concept from Wikipedia</span>
+                <a id="quizWebFactLink" href="#" target="_blank" rel="noopener noreferrer"
+                  class="text-[11px] font-semibold text-terracotta hover:underline">
+                  Read article ↗
+                </a>
+              </div>
+              <p id="quizWebFactTitle" class="text-xs font-bold text-espresso"></p>
+              <p id="quizWebFactSummary" class="text-xs text-muted mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Summary / Results View -->
+        <div id="quizSummaryView" class="hidden space-y-6">
+          <div class="bg-white rounded-3xl border border-stone-200/80 shadow-editorial p-6 text-center">
+            <span id="quizRankBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sage-light text-sage">
+              Executive Chef
+            </span>
+            <h4 id="quizFinalScoreTitle" class="font-serif text-3xl sm:text-4xl font-bold text-espresso mt-3">6 / 6</h4>
+            <p id="quizFinalMessage" class="text-sm text-muted mt-1.5 max-w-md mx-auto"></p>
+
+            <!-- Category Breakdown -->
+            <div id="quizCategoryBreakdown" class="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left"></div>
+          </div>
+
+          <!-- Web Knowledge Discovered Section -->
+          <div id="quizDiscoveredFactsBox" class="hidden bg-white rounded-2xl border border-stone-200/80 p-5">
+            <h5 class="font-serif text-base font-bold text-espresso mb-2.5">🌐 Culinary Concepts Fetched for This Recipe</h5>
+            <div id="quizDiscoveredFactsList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Question Review List -->
+          <div class="space-y-2.5">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-muted">Question Review</h5>
+            <div id="quizReviewList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Footer Navigation -->
+      <div id="quizModalFooter" class="bg-white px-5 sm:px-6 py-3.5 border-t border-stone-200 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-[11px] text-muted hidden sm:inline">Shortcuts: Keys 1–4 to answer • Enter for next</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="quizRetryBtn" type="button"
+            class="hidden px-4 py-2 rounded-xl text-xs font-semibold bg-sand hover:bg-stone-200 text-espresso transition">
+            Retake Quiz
+          </button>
+          <button id="quizNextBtn" type="button" disabled
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-terracotta hover:bg-terracotta-dark disabled:opacity-40 disabled:pointer-events-none text-white transition shadow-sm">
+            Next Question →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Full-Screen Distraction-Free Cook Mode Overlay -->
   <div id="cookModeOverlay" class="hidden fixed inset-0 z-50 bg-cream flex flex-col overflow-hidden">
@@ -688,7 +900,6 @@
   <!-- Editorial Print & Save PDF Preview Modal -->
   <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-espresso/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
     <div class="bg-cream rounded-3xl border border-stone-200 shadow-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
-      <!-- Modal Header & PDF Options -->
       <div class="bg-white px-5 sm:px-6 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="font-serif text-xl font-bold text-espresso">Print &amp; PDF Edition</h3>
@@ -725,7 +936,6 @@
         </div>
       </div>
 
-      <!-- Simulated Paper Sheet Preview -->
       <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-stone-200/70">
         <div id="printPreviewPaper" class="max-w-[820px] mx-auto bg-white rounded-xl shadow-editorial border border-stone-300/80 p-6 sm:p-10"></div>
       </div>
@@ -793,231 +1003,20 @@
 
   <script>
     /*************************************************************************
-     * 1. SAMPLE SCHEMA.ORG RECIPES
+     * 1. DIRECTORY SCHEMA.ORG RECIPE MANIFEST (Same Directory JSON Files)
      *************************************************************************/
-    const SAMPLE_RECIPES = {
-      kalathappam: {
-        "@context": "https://schema.org/",
-        "@type": "Recipe",
-        "name": "Kalathappam (Malabar Cooker Appam)",
-        "description": "An authentic Kerala Malabar steamed rice and jaggery cake (appam) flavored with cardamom, cumin, fried shallots, and coconut pieces, cooked in a pressure cooker.",
-        "author": {
-          "@type": "Person",
-          "name": "Veena's Curryworld"
-        },
-        "datePublished": "2018-05-28",
-        "recipeCategory": "Snack",
-        "recipeCuisine": "Malabar / Kerala",
-        "keywords": "Kalathappam, Malabar Snack, Cooker Appam, Kerala Recipe, Ramadan Special",
-        "prepTime": "PT4H15M",
-        "cookTime": "PT20M",
-        "totalTime": "PT4H35M",
-        "recipeYield": "1 cake (approx. 3 cups batter)",
-        "recipeIngredient": [
-          "1 cup Kaima rice (Jeerakasala) or white rice (240 ml cup)",
-          "250 g to 300 g jaggery",
-          "1 green cardamom pod (seeds only)",
-          "1 pinch cumin seeds",
-          "1 tbsp cooked rice (any variety)",
-          "3 small onions (shallots), sliced",
-          "2 tbsp coconut, finely chopped",
-          "1 pinch salt",
-          "1.5 cups water (divided)",
-          "4 tbsp coconut oil (divided)",
-          "2 pinches baking soda"
-        ],
-        "recipeInstructions": [
-          {
-            "@type": "HowToStep",
-            "name": "Soak and grind the rice",
-            "text": "Soak the rice for a minimum of 4 hours, then wash well and drain. Add the drained rice, cooked rice, cumin seeds, cardamom seeds, and 1/2 cup of water to a mixer jar. Grind into a smooth, fine paste."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Thin the batter",
-            "text": "Add another 1/2 cup of water to the paste and blend well until smooth. Transfer the batter to a mixing bowl and set aside."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Melt the jaggery",
-            "text": "In a saucepan, combine the jaggery with the remaining 1/2 cup of water. Melt over medium flame, stirring occasionally, until completely dissolved."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Fry coconut and shallots",
-            "text": "Heat 2 tablespoons of coconut oil in a pan and roast the sliced small onions (shallots) and finely chopped coconut pieces until golden brown. Remove the fried mixture and set aside, reserving the remaining oil."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Combine jaggery syrup and batter",
-            "text": "Strain the hot melted jaggery directly into the rice batter, pouring with one hand while stirring continuously with the other to prevent lumps. Add a pinch of salt and 2 pinches of baking soda, and mix thoroughly into a loose batter."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Cook in a pressure cooker",
-            "text": "Heat a 5-liter heavy-bottomed aluminum pressure cooker on high flame. Pour in the leftover coconut oil from frying along with the remaining 2 tablespoons of coconut oil, swirling to coat the sides. Once the oil is piping hot, pour in the jaggery-rice batter and top with the fried coconut and shallots."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Steam without whistle",
-            "text": "Close the cooker lid with the gasket on, remove the weight (whistle), and cook on high flame for 2 minutes. Reduce to the lowest flame and cook for 15 minutes. Turn off the heat and allow the cooker to cool for 15 minutes before opening, slicing, and serving."
-          }
-        ],
-        "video": {
-          "@type": "VideoObject",
-          "name": "കലത്തപ്പം || Perfect Kalathappam -Malabar Snack ||Easy Cooker Appam |Ramadan Special |Ep:367",
-          "description": "Authentic Kerala Dishes with my personal Touch - Kalathappam - A perfect foolproof Recipe",
-          "uploadDate": "2018-05-28",
-          "duration": "PT20M10S",
-          "contentUrl": "http://www.youtube.com/watch?v=hR9WvEyPetA"
-        }
-      },
-
-      sourdough: {
-        "@context": "https://schema.org/",
-        "@type": "Recipe",
-        "name": "Rustic Country Sourdough Boule",
-        "description": "A naturally leavened artisan sourdough loaf with an open, custardy crumb and deeply caramelized blistered crust, structured with HowToSection phases.",
-        "author": { "@type": "Person", "name": "Elena Rostova" },
-        "datePublished": "2025-11-12",
-        "recipeCategory": "Bread",
-        "recipeCuisine": "Artisan Bakery",
-        "keywords": "Sourdough, Naturally Leavened, Boule, Artisan Bread, Fermentation",
-        "prepTime": "PT45M",
-        "cookTime": "PT45M",
-        "totalTime": "PT16H",
-        "recipeYield": "1 large boule (900g)",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "ratingCount": "318"
-        },
-        "nutrition": {
-          "@type": "NutritionInformation",
-          "calories": "210 kcal",
-          "carbohydrateContent": "42 g",
-          "proteinContent": "7 g",
-          "fatContent": "0.5 g",
-          "sodiumContent": "430 mg"
-        },
-        "recipeIngredient": [
-          "450 g unbleached bread flour",
-          "50 g whole wheat flour",
-          "375 g warm water (28°C / 82°F)",
-          "100 g active bubbly sourdough starter (100% hydration)",
-          "10 g fine sea salt"
-        ],
-        "recipeInstructions": [
-          {
-            "@type": "HowToSection",
-            "name": "Autolyse & Mix",
-            "itemListElement": [
-              {
-                "@type": "HowToStep",
-                "name": "Autolyse flour and water",
-                "text": "Whisk the bread flour and whole wheat flour together. Pour in 350 g of the warm water and mix by hand until no dry flour remains. Cover and rest for 45 minutes."
-              },
-              {
-                "@type": "HowToStep",
-                "name": "Incorporate starter and salt",
-                "text": "Dimple the sourdough starter into the dough and knead for 3 minutes. Add the sea salt with the remaining 25 g water and pinch until smooth."
-              }
-            ]
-          },
-          {
-            "@type": "HowToSection",
-            "name": "Bulk Fermentation & Shaping",
-            "itemListElement": [
-              {
-                "@type": "HowToStep",
-                "name": "Coil folds",
-                "text": "Perform 4 sets of gentle coil folds spaced 30 minutes apart during the first 2 hours of bulk fermentation. Let rise for another 2 hours until domed and airy."
-              },
-              {
-                "@type": "HowToStep",
-                "name": "Shape and cold proof",
-                "text": "Preshape into a tight round, bench rest for 20 minutes, then shape into a taut boule and place seam-side up in a floured banneton. Refrigerate overnight for 12 hours."
-              }
-            ]
-          },
-          {
-            "@type": "HowToSection",
-            "name": "Bake",
-            "itemListElement": [
-              {
-                "@type": "HowToStep",
-                "name": "Bake in Dutch oven",
-                "text": "Preheat a Dutch oven at 250°C (480°F) for 30 minutes. Score the cold dough, transfer carefully into the hot pot, cover, and bake for 20 minutes. Remove the lid, lower heat to 230°C (450°F), and bake for 22 minutes until deeply mahogany."
-              }
-            ]
-          }
-        ]
-      },
-
-      shakshuka: {
-        "@context": "https://schema.org/",
-        "@type": "Recipe",
-        "name": "Spiced Harissa & Roasted Pepper Shakshuka",
-        "description": "Eggs gently poached in a smoky, vibrant sauce of charred bell peppers, crushed tomatoes, rose harissa, and toasted cumin, finished with creamy feta and fresh herbs.",
-        "author": { "@type": "Organization", "name": "Levant Table Kitchen" },
-        "datePublished": "2026-01-18",
-        "recipeCategory": "Breakfast / Brunch",
-        "recipeCuisine": "Middle Eastern / North African",
-        "keywords": "Shakshuka, Poached Eggs, Harissa, Vegetarian, Skillet Meal",
-        "prepTime": "PT15M",
-        "cookTime": "PT25M",
-        "totalTime": "PT40M",
-        "recipeYield": "4 servings",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.8",
-          "ratingCount": "142"
-        },
-        "nutrition": {
-          "@type": "NutritionInformation",
-          "calories": "320 kcal",
-          "proteinContent": "17 g",
-          "fatContent": "21 g",
-          "carbohydrateContent": "18 g",
-          "fiberContent": "4 g"
-        },
-        "recipeIngredient": [
-          "3 tbsp extra-virgin olive oil",
-          "1 large yellow onion, finely diced",
-          "2 red bell peppers, cored and sliced into strips",
-          "4 cloves garlic, thinly sliced",
-          "2 tbsp rose harissa paste",
-          "1.5 tsp ground cumin",
-          "1 tsp smoked paprika",
-          "800 g canned crushed San Marzano tomatoes",
-          "6 large free-range eggs",
-          "75 g sheep's milk feta cheese, crumbled",
-          "1/2 cup fresh cilantro and flat-leaf parsley leaves, roughly chopped"
-        ],
-        "recipeInstructions": [
-          {
-            "@type": "HowToStep",
-            "name": "Soften aromatics",
-            "text": "Warm the olive oil in a wide 12-inch skillet over medium heat. Add the diced onion and sliced red bell peppers with a pinch of salt and sauté for 10 minutes until sweet and tender."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Bloom spices and harissa",
-            "text": "Stir in the sliced garlic, rose harissa paste, ground cumin, and smoked paprika. Cook for 90 seconds until intensely fragrant."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Simmer tomato base",
-            "text": "Pour in the crushed tomatoes, reduce heat to medium-low, and simmer gently for 12 minutes until thickened enough to hold a spoon trail."
-          },
-          {
-            "@type": "HowToStep",
-            "name": "Poach eggs and garnish",
-            "text": "Make 6 shallow wells in the sauce and crack an egg into each. Cover the skillet and cook for 6 minutes until egg whites are set and yolks remain jammy. Scatter crumbled feta and fresh herbs over the top before serving."
-          }
-        ]
-      }
-    };
+    const DIRECTORY_RECIPES = [
+      { file: "chapathi.json", label: "Chapathi" },
+      { file: "chocolate_cake.json", label: "Chocolate Cake" },
+      { file: "Eggless_Suji_Cake.json", label: "Eggless Suji Cake" },
+      { file: "Fluffy_Japanese_Soufflé_Pancakes.json", label: "Fluffy Japanese Soufflé Pancakes" },
+      { file: "high_protein_moong_dal_veg_pizza.json", label: "High Protein Moong Dal Veg Pizza" },
+      { file: "Iyengar_Style_Rava_Cake.json", label: "Iyengar Style Rava Cake" },
+      { file: "Japanese_No-Knead_Bread.json", label: "Japanese No-Knead Bread" },
+      { file: "kalathappam.json", label: "Kalathappam" },
+      { file: "madhurappam.json", label: "Madhurappam" },
+      { file: "vattayappam.json", label: "Vattayappam" }
+    ];
 
     /*************************************************************************
      * 2. APPLICATION STATE
@@ -1025,6 +1024,8 @@
     const state = {
       rawSchema: null,
       recipe: null,
+      activeRecipeFile: null,
+      recipeFileCache: {},
       scaleFactor: 1,
       checkedIngredients: new Set(),
       completedSteps: new Set(),
@@ -1037,7 +1038,7 @@
       tts: {
         active: false,
         paused: false,
-        queue: [], // { type: 'intro'|'ingredient'|'step', index: number, title: string, text: string }
+        queue: [],
         currentIndex: 0,
         rate: 0.95,
         voiceURI: "",
@@ -1047,6 +1048,17 @@
         includeDescription: true,
         includeNutrition: true,
         includeStepCheckboxes: true
+      },
+      quiz: {
+        open: false,
+        loading: false,
+        webEnrichEnabled: true,
+        questions: [],
+        currentIndex: 0,
+        answers: [], // { selectedIdx, isCorrect }
+        webFacts: [], // { term, title, extract, url }
+        webCache: {}, // term -> fact or null
+        bestScoresByRecipe: {} // recipeName -> { score, total }
       }
     };
 
@@ -1071,9 +1083,7 @@
             const candidate = JSON.parse(script.textContent);
             const found = findRecipeEntity(candidate);
             if (found) return found;
-          } catch (_) {
-            // Continue searching
-          }
+          } catch (_) {}
         }
         throw new Error('Found JSON-LD script block(s), but none contained "@type": "Recipe".');
       }
@@ -1553,7 +1563,7 @@
     }
 
     /*************************************************************************
-     * 6. RECIPE VOICE-OVER NARRATOR ENGINE (Full Recipe, Ingredients, Steps)
+     * 6. RECIPE VOICE-OVER NARRATOR ENGINE
      *************************************************************************/
     function populateTtsVoices() {
       if (!("speechSynthesis" in window)) return;
@@ -1578,7 +1588,6 @@
       const r = state.recipe;
       const queue = [];
 
-      // 1. Recipe Intro
       const introParts = [r.name];
       if (r.author) introParts.push(`by ${r.author}`);
       if (r.description) introParts.push(r.description);
@@ -1591,7 +1600,6 @@
         text: introParts.join(". ")
       });
 
-      // 2. Ingredients
       r.ingredients.forEach((ing, idx) => {
         const plain = getPlainScaledIngredient(ing, state.scaleFactor);
         queue.push({
@@ -1602,7 +1610,6 @@
         });
       });
 
-      // 3. Method Steps
       let lastSection = null;
       r.steps.forEach((step, idx) => {
         const sectionPrefix = (step.section && step.section !== lastSection)
@@ -1734,12 +1741,12 @@
 
       if (!state.tts.active) {
         dock.classList.add("hidden");
-        headerBtnText.textContent = "Listen";
+        if (headerBtnText) headerBtnText.textContent = "Listen";
         return;
       }
 
       dock.classList.remove("hidden");
-      headerBtnText.textContent = "Listening";
+      if (headerBtnText) headerBtnText.textContent = "Listening";
       const item = state.tts.queue[state.tts.currentIndex];
       titleEl.textContent = item ? item.title : "Narrating Recipe";
       counterEl.textContent = `${state.tts.currentIndex + 1} / ${state.tts.queue.length}`;
@@ -1771,7 +1778,1195 @@
     }
 
     /*************************************************************************
-     * 7. EDITORIAL PRINT / PDF RENDERER
+     * 7. CULINARY CONCEPT QUIZ ENGINE (Curated + Dynamic + Live Web Facts)
+     *************************************************************************/
+    const CURATED_RECIPE_QUIZZES = {
+      kalathappam: [
+        {
+          category: "Culinary Science",
+          question: "Why is a small amount of already cooked rice ground together with the soaked raw rice in Kalathappam?",
+          options: [
+            "Gelatinized starch yields a soft, tender crumb",
+            "It increases the batter's acidity for fermentation",
+            "It prevents the jaggery from caramelizing on the bottom",
+            "It replaces the need for baking soda completely"
+          ],
+          correctIndex: 0,
+          hint: "Think about how pre-cooked starch affects texture in South Indian appam batters.",
+          rationale: "Cooked rice contains pre-gelatinized starch that retains moisture during steaming, producing Kalathappam's signature soft, spongy interior rather than a dense rice cake.",
+          webTerm: "Appam"
+        },
+        {
+          category: "Technique & Safety",
+          question: "Why must the pressure cooker's weight (whistle) be removed while keeping the gasket on when cooking Kalathappam?",
+          options: [
+            "To create a gentle, unpressurized steam-baking chamber",
+            "To build maximum pressure for faster gelatinization",
+            "To allow excess coconut oil to evaporate cleanly",
+            "To keep the batter completely dry like an oven"
+          ],
+          correctIndex: 0,
+          hint: "You want trapped steam and even bottom heat without high-pressure steam blasts.",
+          rationale: "Keeping the gasket traps gentle steam while removing the weight prevents dangerous pressure buildup, allowing the cake to rise evenly and develop crisp caramelized edges.",
+          webTerm: "Pressure cooking"
+        },
+        {
+          category: "Batter Chemistry",
+          question: "Why should the hot melted jaggery syrup be poured slowly while stirring the rice batter continuously?",
+          options: [
+            "To prevent raw rice starch from clumping into cooked lumps",
+            "To whip air bubbles into the batter like a meringue",
+            "To cool the jaggery below room temperature before cooking",
+            "To separate the cardamom oil from the water"
+          ],
+          correctIndex: 0,
+          hint: "Consider what happens when boiling liquid hits raw starch in one spot.",
+          rationale: "Hot syrup can partially gelatinize raw rice flour on contact; continuous stirring distributes the heat evenly, producing a smooth, lump-free batter with a delicate lacy texture.",
+          webTerm: "Jaggery"
+        },
+        {
+          category: "Heat Control",
+          question: "What is the purpose of cooking on high flame for the first 2 minutes before dropping to the lowest flame for 15 minutes?",
+          options: [
+            "High initial heat forms the porous lacy holes and crisp base",
+            "High heat evaporates all water before steaming begins",
+            "High heat activates yeast fermentation inside the cooker",
+            "High heat melts the fried shallots into the batter"
+          ],
+          correctIndex: 0,
+          hint: "Think about how the signature vertical pores (kuzhi) form when batter hits a hot vessel.",
+          rationale: "Pouring batter into piping-hot oil and holding high heat for 2 minutes generates rapid steam channels upward through the batter, creating Kalathappam's prized honeycomb pores.",
+          webTerm: "Coconut oil"
+        }
+      ],
+      sourdough: [
+        {
+          category: "Baking Science",
+          question: "What is the primary purpose of the 45-minute autolyse (resting flour and water before adding salt and starter)?",
+          options: [
+            "Hydrates flour and activates enzymes to form gluten naturally",
+            "Kills wild bacteria before introducing the starter",
+            "Causes rapid carbon dioxide production for initial rise",
+            "Caramelizes the whole wheat bran for darker crust color"
+          ],
+          correctIndex: 0,
+          hint: "Autolyse happens before any leavening or salt is present.",
+          rationale: "Resting flour and water allows protease and amylase enzymes to hydrate proteins and begin passive gluten development, improving dough extensibility with less kneading.",
+          webTerm: "Sourdough"
+        },
+        {
+          category: "Technique & Method",
+          question: "Why does the recipe use gentle coil folds spaced 30 minutes apart instead of vigorous machine kneading?",
+          options: [
+            "Builds dough tension while preserving delicate fermentation gas",
+            "Prevents the sea salt from dissolving too quickly",
+            "Removes excess moisture from high-hydration dough",
+            "Speeds up the overnight cold proof by half"
+          ],
+          correctIndex: 0,
+          hint: "High-hydration sourdough relies on trapped gas bubbles for an open crumb.",
+          rationale: "Coil folds align the gluten network gradually across bulk fermentation without tearing or degassing the airy pockets created by wild yeast.",
+          webTerm: "Gluten"
+        },
+        {
+          category: "Oven Physics",
+          question: "Why is the sourdough boule baked covered inside a preheated Dutch oven for the first 20 minutes?",
+          options: [
+            "Trapped steam keeps the crust supple for maximum oven spring",
+            "The lid blocks heat so the interior cooks before the crust",
+            "It prevents lactic acid from evaporating during baking",
+            "It stops the dough from absorbing ambient oven humidity"
+          ],
+          correctIndex: 0,
+          hint: "What happens if a bread crust hardens too early in the bake?",
+          rationale: "The lidded Dutch oven traps moisture released by the dough, creating a steamy environment that delays crust setting so the loaf expands fully before browning uncovered.",
+          webTerm: "Dutch oven"
+        },
+        {
+          category: "Fermentation",
+          question: "What benefit does the 12-hour cold proof in the refrigerator provide?",
+          options: [
+            "Slows yeast while enhancing complex tang and crisp scoring",
+            "Doubles the rate of yeast multiplication overnight",
+            "Eliminates all gluten elasticity before baking",
+            "Replaces the need to preheat the Dutch oven"
+          ],
+          correctIndex: 0,
+          hint: "Think about both flavor development and handling cold dough with a lame.",
+          rationale: "Cold retardation slows yeast activity while allowing organic acids to develop deeper flavor, and firming the chilled dough makes clean scoring much easier.",
+          webTerm: "Proofing (baking technique)"
+        }
+      ],
+      shakshuka: [
+        {
+          category: "Flavor Chemistry",
+          question: "Why are garlic, rose harissa, cumin, and smoked paprika cooked briefly in oil before adding the tomatoes?",
+          options: [
+            "Blooming in fat releases oil-soluble aromatic compounds",
+            "Cooking spices in oil removes all capsaicin heat",
+            "High oil heat neutralizes the acidity of tomatoes",
+            "It thickens the sauce by gelatinizing spice starches"
+          ],
+          correctIndex: 0,
+          hint: "Many volatile flavor molecules in spices dissolve better in oil than in water.",
+          rationale: "Blooming spices in warm oil unlocks fat-soluble flavor compounds and deepens aroma, whereas adding them straight to watery tomatoes yields a flatter taste.",
+          webTerm: "Shakshouka"
+        },
+        {
+          category: "Technique & Method",
+          question: "Why should the crushed tomato base simmer until thickened enough to hold a spoon trail before cracking in the eggs?",
+          options: [
+            "A thick sauce supports shallow wells so eggs stay intact",
+            "Thin sauce prevents egg whites from ever coagulating",
+            "Simmering turns tomato pectin into a hard crust",
+            "Thickening lowers the skillet temperature below 60°C"
+          ],
+          correctIndex: 0,
+          hint: "Think about what happens when you crack an egg into a watery soup vs. a thick ragout.",
+          rationale: "Reducing excess water concentrates tomato flavor and creates a sturdy base that cradles each egg neatly in its well rather than letting whites disperse.",
+          webTerm: "Harissa"
+        },
+        {
+          category: "Heat Control",
+          question: "Why is the skillet covered for 6 minutes after cracking the eggs into the sauce?",
+          options: [
+            "Trapped steam sets the tops of the whites while keeping yolks jammy",
+            "Covering prevents the feta cheese from melting too fast",
+            "It boils the eggs rapidly to achieve fully hard yolks",
+            "It reduces the sauce by half while eggs cook"
+          ],
+          correctIndex: 0,
+          hint: "Bottom heat cooks the underside of the egg; how does the top of the white cook?",
+          rationale: "Covering traps gentle steam above the skillet so the translucent egg whites set evenly on top before bottom heat overcooks the creamy yolks.",
+          webTerm: "Poaching (cooking)"
+        },
+        {
+          category: "Flavor Balance",
+          question: "What culinary role do crumbled feta and fresh herbs play as a final garnish off the heat?",
+          options: [
+            "Add salty creaminess and bright freshness against smoky acidity",
+            "Bind the tomato sauce together as an emulsifier",
+            "Lower the spice level by chemically neutralizing cumin",
+            "Cook the remaining raw egg whites through residual heat"
+          ],
+          correctIndex: 0,
+          hint: "Contrast rich, smoky, acidic tomato sauces with cold, bright toppings.",
+          rationale: "Salty sheep's milk feta and fresh herbs provide temperature, texture, and flavor contrast—brightening the rich, smoky harissa-tomato base right before serving.",
+          webTerm: "Feta"
+        }
+      ]
+    };
+
+    // Culinary science concept bank used dynamically for ANY imported Schema.org recipe
+    const CULINARY_SCIENCE_PATTERNS = [
+      {
+        regex: /\bbaking soda\b|\bsodium bicarbonate\b/i,
+        category: "Culinary Science",
+        webTerm: "Sodium bicarbonate",
+        question: "What is the culinary role of baking soda in this recipe?",
+        options: [
+          "Produces carbon dioxide gas for lift and promotes browning",
+          "Acts as a thickener by absorbing cold liquid",
+          "Preserves bright green chlorophyll in herbs",
+          "Prevents sugars from dissolving in water"
+        ],
+        correctIndex: 0,
+        hint: "Baking soda is an alkaline chemical leavener.",
+        rationale: "Baking soda releases carbon dioxide bubbles when heated or combined with acidic ingredients, lightening texture while its alkalinity accelerates Maillard browning."
+      },
+      {
+        regex: /\bsoak\b.*\brice\b|\brice\b.*\bsoak\b/i,
+        category: "Ingredient Prep",
+        webTerm: "Rice",
+        question: "Why is soaking raw rice for several hours important before grinding or cooking?",
+        options: [
+          "Hydrates starch granules for finer grinding and even cooking",
+          "Removes all carbohydrates from the grain surface",
+          "Ferments the rice into alcohol before cooking",
+          "Hardens the outer bran layer to keep grains crisp"
+        ],
+        correctIndex: 0,
+        hint: "Dry rice grains are hard and brittle compared to hydrated grains.",
+        rationale: "Soaking allows water to penetrate the rice endosperm, softening grains so they grind into a silky paste and gelatinize evenly without gritty cores."
+      },
+      {
+        regex: /\bjaggery\b/i,
+        category: "Ingredient Role",
+        webTerm: "Jaggery",
+        question: "How does jaggery differ from refined white sugar in cooking?",
+        options: [
+          "Unrefined cane or palm sugar retaining molasses and minerals",
+          "A savory spice derived from dried tree bark",
+          "A refined cornstarch syrup with zero caramel notes",
+          "A dairy-based sweetener made from reduced whey"
+        ],
+        correctIndex: 0,
+        hint: "Notice its deep amber-brown color and rich caramel aroma.",
+        rationale: "Jaggery is an unrefined sugar made by boiling down sugarcane juice or palm sap, contributing complex caramel-molasses depth and rich color."
+      },
+      {
+        regex: /\bcardamom\b/i,
+        category: "Aromatics",
+        webTerm: "Cardamom",
+        question: "Why do recipes often specify using freshly crushed cardamom seeds rather than whole pods?",
+        options: [
+          "Exposes volatile essential oils for maximum floral aroma",
+          "Whole pods are toxic if steeped in warm liquid",
+          "Crushing removes the citrusy flavor compounds",
+          "Seeds act as a binding agent for loose batters"
+        ],
+        correctIndex: 0,
+        hint: "The aromatic compounds are locked inside the tiny dark seeds.",
+        rationale: "Cardamom's intense eucalyptus-floral essential oils reside inside the seeds; cracking or grinding them releases far more fragrance into the dish."
+      },
+      {
+        regex: /\bcumin\b/i,
+        category: "Aromatics",
+        webTerm: "Cumin",
+        question: "What flavor profile does cumin contribute when toasted or bloomed in this recipe?",
+        options: [
+          "Warm, earthy, slightly citrusy depth from cuminaldehyde",
+          "Bright sourness similar to lemon juice",
+          "Sweet vanilla notes that replace sugar",
+          "Cooling menthol freshness like peppermint"
+        ],
+        correctIndex: 0,
+        hint: "Cumin is a foundational warming spice across Indian and Middle Eastern cuisines.",
+        rationale: "Cumin seeds are rich in cuminaldehyde; gentle heat releases their signature warm, earthy, and subtly nutty aroma."
+      },
+      {
+        regex: /\bgarlic\b/i,
+        category: "Flavor Chemistry",
+        webTerm: "Garlic",
+        question: "Why should sliced or minced garlic be sautéed only briefly over moderate heat?",
+        options: [
+          "High heat scorches garlic sugars, turning it sharply bitter",
+          "Garlic loses all aroma unless boiled for 30 minutes",
+          "Brief cooking keeps garlic completely raw and tasteless",
+          "Long frying turns garlic into a sweet caramel syrup"
+        ],
+        correctIndex: 0,
+        hint: "Garlic cooks much faster than onions because of its lower moisture content.",
+        rationale: "Garlic has low water content and high sugar concentration, so it burns quickly and develops acrid bitterness if left over high heat."
+      },
+      {
+        regex: /\byogurt\b|\bcurd\b|\bbuttermilk\b/i,
+        category: "Culinary Science",
+        webTerm: "Yogurt",
+        question: "What functional benefit does yogurt or curd add to doughs, batters, or marinades?",
+        options: [
+          "Lactic acid tenderizes proteins and adds subtle moisture",
+          "Increases pH to make the dish strongly alkaline",
+          "Prevents gluten from hydrating with water",
+          "Replaces salt as the primary seasoning"
+        ],
+        correctIndex: 0,
+        hint: "Think about the mild acidity and dairy fats in cultured yogurt.",
+        rationale: "Yogurt's gentle lactic acidity tenderizes gluten or meat proteins while its fats and moisture keep the final dish soft and supple."
+      },
+      {
+        regex: /\bsimmer\b/i,
+        category: "Heat Control",
+        webTerm: "Simmering",
+        question: "Why does a recipe instruct you to simmer gently rather than maintain a rapid rolling boil?",
+        options: [
+          "Gentle bubbles concentrate flavor without toughening or breaking textures",
+          "Simmering cooks food at a higher temperature than boiling",
+          "Boiling prevents water from evaporating out of sauces",
+          "Simmering stops all heat transfer to the ingredients"
+        ],
+        correctIndex: 0,
+        hint: "Compare gentle convection around 85–95°C with turbulent boiling at 100°C.",
+        rationale: "Simmering keeps liquid just below a full boil, allowing flavors to meld and thicken smoothly while keeping delicate proteins and vegetables intact."
+      },
+      {
+        regex: /\bsalt\b/i,
+        category: "Flavor Science",
+        webTerm: "Salt",
+        question: "Even in sweet dishes or doughs, why is a pinch of salt included?",
+        options: [
+          "Enhances flavor perception, balances sweetness, and strengthens structure",
+          "Increases the boiling point of batter by 20 degrees",
+          "Replaces baking soda as a chemical leavener",
+          "Prevents aromatic spices from releasing flavor"
+        ],
+        correctIndex: 0,
+        hint: "Salt suppresses bitterness and sharpens sweet and savory notes.",
+        rationale: "Salt suppresses bitter receptors while amplifying sweetness and aroma; in wheat doughs, it also tightens gluten strands and moderates fermentation."
+      },
+      {
+        regex: /\bflour\b|\bdough\b|\bknead\b/i,
+        category: "Baking Science",
+        webTerm: "Gluten",
+        question: "What happens when wheat flour is hydrated and worked into a dough?",
+        options: [
+          "Glutenin and gliadin proteins link into an elastic gluten network",
+          "Starch molecules evaporate to leave pure protein",
+          "Baking enzymes convert all water into oil",
+          "Flour turns acidic to preserve the dough"
+        ],
+        correctIndex: 0,
+        hint: "This protein matrix traps gas and gives breads their chew.",
+        rationale: "Hydrating wheat flour enables glutenin and gliadin proteins to bond into gluten, providing the elasticity and strength needed to hold shape and trap steam or gas."
+      }
+    ];
+
+    // Fetch live culinary fact from Wikipedia (CORS-friendly MediaWiki + REST Summary API)
+    async function fetchWikipediaConcept(term) {
+      const cleanTerm = String(term || "").trim();
+      if (!cleanTerm) return null;
+      const cacheKey = cleanTerm.toLowerCase();
+      if (cacheKey in state.quiz.webCache) {
+        return state.quiz.webCache[cacheKey];
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+      try {
+        // 1. Search Wikipedia for the best matching article title
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanTerm)}&srlimit=1&format=json&origin=*`;
+        const searchResp = await fetch(searchUrl, { signal: controller.signal });
+        if (!searchResp.ok) throw new Error("Search failed");
+        const searchData = await searchResp.json();
+        const topHit = searchData?.query?.search?.[0];
+        if (!topHit || !topHit.title) {
+          state.quiz.webCache[cacheKey] = null;
+          return null;
+        }
+
+        // 2. Fetch concise summary from Wikipedia REST API
+        const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topHit.title.replace(/ /g, "_"))}`;
+        const sumResp = await fetch(summaryUrl, { signal: controller.signal });
+        if (!sumResp.ok) throw new Error("Summary failed");
+        const sumData = await sumResp.json();
+
+        if (!sumData.extract || sumData.type === "disambiguation") {
+          state.quiz.webCache[cacheKey] = null;
+          return null;
+        }
+
+        // Keep first 2 sentences for clean reading
+        const sentences = sumData.extract.match(/[^.!?]+[.!?]+/g) || [sumData.extract];
+        const conciseExtract = sentences.slice(0, 2).join(" ").trim();
+
+        const fact = {
+          term: cleanTerm,
+          title: sumData.title || topHit.title,
+          extract: conciseExtract,
+          url: sumData.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(topHit.title.replace(/ /g, "_"))}`
+        };
+
+        state.quiz.webCache[cacheKey] = fact;
+        return fact;
+      } catch (_) {
+        state.quiz.webCache[cacheKey] = null;
+        return null;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    // Extract clean culinary concepts from any Schema.org recipe for web lookup
+    function extractLookupTermsFromRecipe(recipe) {
+      const terms = [];
+      // Dish core name (before parentheses)
+      const baseName = recipe.name.replace(/\([^)]*\)/g, "").trim();
+      if (baseName) terms.push(baseName);
+
+      // Cuisine
+      if (recipe.cuisines.length > 0) {
+        const firstCuisine = recipe.cuisines[0].split(/[\/,]/)[0].trim();
+        if (firstCuisine) terms.push(`${firstCuisine} cuisine`);
+      }
+
+      // Notable ingredients
+      const knownIngredients = [
+        "Jaggery", "Cardamom", "Cumin", "Shallot", "Coconut oil",
+        "Sourdough", "Harissa", "Feta", "Shakshouka", "Turmeric",
+        "Garam masala", "Saffron", "Ghee", "Tamarind", "Basmati",
+        "Paneer", "Miso", "Tahini", "Ricotta", "Paprika", "Coriander"
+      ];
+      const fullText = (recipe.ingredients.join(" ") + " " + recipe.steps.map(s => s.text).join(" ")).toLowerCase();
+      knownIngredients.forEach(item => {
+        if (fullText.includes(item.toLowerCase()) && !terms.includes(item)) {
+          terms.push(item);
+        }
+      });
+
+      return terms.slice(0, 4);
+    }
+
+    function shuffleQuestionOptions(q) {
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      for (let i = indexed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+      }
+      return {
+        ...q,
+        options: indexed.map(o => o.text),
+        correctIndex: indexed.findIndex(o => o.isCorrect)
+      };
+    }
+
+    // Build a practical Kitchen Math / Batch Scaling question dynamically from the recipe's ingredients
+    function buildScalingMathQuestion(recipe) {
+      const numericIngs = recipe.ingredients.filter(ing => /^\d+(?:\.\d+|\s+\d+\/\d+|\/\d+)?\s+/.test(ing.trim()));
+      if (numericIngs.length === 0) return null;
+
+      const picked = numericIngs[Math.floor(Math.random() * numericIngs.length)];
+      const factorChoices = [2, 3, 0.5];
+      const targetFactor = factorChoices[Math.floor(Math.random() * factorChoices.length)];
+      const correctText = getPlainScaledIngredient(picked, targetFactor);
+
+      // Build distinct, plausible wrong scalings
+      const wrongFactors = [targetFactor * 2, targetFactor * 0.5, targetFactor + 1, targetFactor + 0.5]
+        .filter(f => f > 0 && f !== targetFactor && f !== 1);
+      const distractors = [];
+      for (const wf of wrongFactors) {
+        const candidate = getPlainScaledIngredient(picked, wf);
+        if (candidate !== correctText && !distractors.includes(candidate)) {
+          distractors.push(candidate);
+        }
+        if (distractors.length === 3) break;
+      }
+      if (distractors.length < 3) {
+        if (!distractors.includes(picked) && picked !== correctText) distractors.push(picked);
+      }
+      while (distractors.length < 3) {
+        distractors.push(getPlainScaledIngredient(picked, targetFactor + distractors.length + 2));
+      }
+
+      return shuffleQuestionOptions({
+        category: "Kitchen Math",
+        question: `If you scale "${recipe.name}" to a ${targetFactor}× batch, what is the scaled amount for: "${picked}"?`,
+        options: [correctText, ...distractors.slice(0, 3)],
+        correctIndex: 0,
+        hint: `Multiply the original quantity by ${targetFactor}.`,
+        rationale: `Scaling a recipe by ${targetFactor}× multiplies each measured quantity proportionally, turning "${picked}" into "${correctText}".`
+      });
+    }
+
+    // Helper: strip leading measurements/units to get a clean display name for an ingredient
+    function extractCleanIngredientLabel(ing) {
+      return ing
+        .replace(/^\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:to|-)\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?\s*(?:cups?|tbsp|tablespoons?|tsp|teaspoons?|g|grams?|kg|ml|l|oz|lb|pinch(?:es)?|cloves?|cans?|slices?)?\b\s*(?:of\s+)?/i, "")
+        .replace(/\([^)]*\)/g, "")
+        .replace(/,\s*(?:divided|sliced|chopped|finely chopped|diced|minced|crumbled|roughly chopped|thinly sliced|cored.*|any variety).*$/i, "")
+        .trim()
+        .replace(/^./, c => c.toUpperCase());
+    }
+
+    // Build an Ingredient Recall question ("Which ingredient is NOT required?")
+    function buildIngredientRecallQuestion(recipe) {
+      if (!recipe.ingredients || recipe.ingredients.length < 3) return null;
+
+      const allIngLower = recipe.ingredients.join(" ").toLowerCase();
+      const distractorPool = [
+        "Soy sauce", "Heavy whipping cream", "Cinnamon stick", "Fresh basil leaves",
+        "Unsalted butter", "Parmesan cheese", "Lemon zest", "Toasted sesame oil",
+        "Star anise", "Balsamic vinegar", "Maple syrup", "Black mustard seeds",
+        "Bay leaves", "Raw honey", "Grated nutmeg", "Cornstarch", "Apple cider vinegar",
+        "Curry leaves", "Tamarind paste", "Garam masala", "Vanilla extract", "Worcestershire sauce"
+      ];
+
+      const validDistractors = distractorPool.filter(d => {
+        const words = d.toLowerCase().split(/\s+/).filter(w => w.length >= 4);
+        return !words.some(w => allIngLower.includes(w));
+      });
+      if (validDistractors.length === 0) return null;
+
+      const oddOneOut = validDistractors[Math.floor(Math.random() * validDistractors.length)];
+
+      // Pick 3 distinct real ingredients
+      const cleanedReal = recipe.ingredients
+        .map(extractCleanIngredientLabel)
+        .filter((v, i, arr) => v.length >= 3 && arr.indexOf(v) === i);
+      if (cleanedReal.length < 3) return null;
+
+      const shuffledReal = [...cleanedReal].sort(() => Math.random() - 0.5).slice(0, 3);
+
+      return shuffleQuestionOptions({
+        category: "Ingredient Recall",
+        question: `Ingredient Check: Which of the following ingredients is NOT required to make "${recipe.name}"?`,
+        options: [oddOneOut, ...shuffledReal],
+        correctIndex: 0,
+        hint: `Three of these are part of the ${recipe.ingredients.length}-ingredient mise en place list for this dish.`,
+        rationale: `${oddOneOut} is not used in "${recipe.name}". The recipe specifically calls for ${shuffledReal.join(", ")} (among its ${recipe.ingredients.length} total ingredients).`
+      });
+    }
+
+    // Build an Ingredient Proportions & Quantities question (exact 1x batch measurement)
+    function buildIngredientProportionQuestion(recipe) {
+      if (!recipe.ingredients || recipe.ingredients.length === 0) return null;
+
+      const qtyRegex = /^\s*((?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:to|-)\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?)\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|g|grams?|kg|ml|l|oz|lb|pinch(?:es)?|cloves?)?\b\s*(.+)$/i;
+
+      const candidates = [];
+      recipe.ingredients.forEach(ing => {
+        const m = ing.match(qtyRegex);
+        if (!m) return;
+        const numPart = m[1].trim();
+        const unitPart = (m[2] || "").trim();
+        const restPart = m[3].trim();
+        if (!restPart || restPart.length < 3) return;
+        const originalMeasure = unitPart ? `${numPart} ${unitPart}` : numPart;
+        candidates.push({ ing, numPart, unitPart, restPart, originalMeasure });
+      });
+
+      if (candidates.length === 0) return null;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      // Generate 3 realistic wrong proportions using the same unit
+      const scaleMeasure = (measureStr, mult) =>
+        measureStr.replace(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g, tok => {
+          let val = 0;
+          if (tok.includes(" ") && tok.includes("/")) {
+            const [w, f] = tok.split(/\s+/);
+            const [n, d] = f.split("/");
+            val = parseFloat(w) + parseFloat(n) / parseFloat(d);
+          } else if (tok.includes("/")) {
+            const [n, d] = tok.split("/");
+            val = parseFloat(n) / parseFloat(d);
+          } else {
+            val = parseFloat(tok);
+          }
+          return isNaN(val) ? tok : formatScaledNumber(Math.max(0.25, val * mult));
+        });
+
+      const multipliers = [0.5, 2, 3, 1.5, 4, 0.25];
+      const distractors = [];
+      for (const mult of multipliers) {
+        const wrong = scaleMeasure(picked.originalMeasure, mult);
+        if (wrong !== picked.originalMeasure && !distractors.includes(wrong)) {
+          distractors.push(wrong);
+        }
+        if (distractors.length === 3) break;
+      }
+
+      if (distractors.length < 3) return null;
+
+      return shuffleQuestionOptions({
+        category: "Proportions & Quantities",
+        question: `For a standard 1× batch of "${recipe.name}", what is the required proportion of: ${picked.restPart}?`,
+        options: [picked.originalMeasure, ...distractors],
+        correctIndex: 0,
+        hint: `Think carefully about the balance of ${picked.restPart} relative to the other core ingredients.`,
+        rationale: `A standard 1× batch of "${recipe.name}" calls for "${picked.ing}". Maintaining this proportion keeps the texture and flavor balanced.`
+      });
+    }
+
+    // Build a Step Timing & Duration question from explicit times mentioned in the steps (or prep/cook metadata)
+    function buildStepTimingQuestion(recipe) {
+      const timeRegex = /\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
+      const matches = [];
+
+      recipe.steps.forEach((step, idx) => {
+        let m;
+        timeRegex.lastIndex = 0;
+        while ((m = timeRegex.exec(step.text)) !== null) {
+          const amount = parseFloat(m[1]);
+          const unitRaw = m[2];
+          if (!isNaN(amount) && amount > 0) {
+            matches.push({
+              stepIdx: idx,
+              stepName: step.name || `Step ${idx + 1}`,
+              stepText: step.text,
+              amount,
+              unitRaw,
+              fullMatch: m[0]
+            });
+          }
+        }
+      });
+
+      if (matches.length > 0) {
+        const picked = matches[Math.floor(Math.random() * matches.length)];
+        const unitLower = picked.unitRaw.toLowerCase();
+        const isHour = unitLower.startsWith("h");
+        const isMin = unitLower.startsWith("m");
+
+        // Extract the specific sentence containing the timing and mask the duration
+        const sentences = picked.stepText.match(/[^.!?]+[.!?]*/g) || [picked.stepText];
+        const targetSentence = sentences.find(s => s.includes(picked.fullMatch)) || picked.stepText;
+        const maskedSentence = targetSentence.trim().replace(picked.fullMatch, "_____");
+
+        // Generate 3 plausible alternative durations
+        const formatDur = (val, unit) => {
+          const clean = Number.isInteger(val) ? val : Number(val.toFixed(1));
+          const plural = clean === 1 ? unit.replace(/s$/, "") : unit.endsWith("s") ? unit : unit + "s";
+          return `${clean} ${plural}`;
+        };
+
+        const wrongCandidates = [];
+        if (isHour) {
+          wrongCandidates.push(
+            formatDur(Math.max(1, Math.round(picked.amount / 2)), "hours"),
+            formatDur(Math.round(picked.amount * 2), "hours"),
+            "30 minutes",
+            formatDur(picked.amount + 2, "hours"),
+            "45 minutes"
+          );
+        } else if (isMin) {
+          wrongCandidates.push(
+            formatDur(Math.max(1, Math.round(picked.amount / 3)), "minutes"),
+            formatDur(Math.round(picked.amount * 2), "minutes"),
+            formatDur(picked.amount + 10, "minutes"),
+            picked.amount <= 5 ? "45 seconds" : "1 hour",
+            formatDur(picked.amount + 5, "minutes")
+          );
+        } else {
+          wrongCandidates.push(
+            formatDur(Math.max(10, Math.round(picked.amount / 3)), "seconds"),
+            formatDur(Math.round(picked.amount * 2), "seconds"),
+            "5 minutes",
+            "10 minutes"
+          );
+        }
+
+        const distractors = wrongCandidates
+          .filter((v, i, arr) => v.toLowerCase() !== picked.fullMatch.toLowerCase() && arr.indexOf(v) === i)
+          .slice(0, 3);
+
+        return shuffleQuestionOptions({
+          category: "Step Timing",
+          question: `Timing Check (${picked.stepName}): How much time is required in this step?\n"${maskedSentence}"`,
+          options: [picked.fullMatch, ...distractors],
+          correctIndex: 0,
+          hint: `Consider whether this step involves quick active cooking, gentle simmering, or extended resting/soaking.`,
+          rationale: `In Step ${picked.stepIdx + 1} (${picked.stepName}), the recipe specifies ${picked.fullMatch}: "${targetSentence.trim()}"`
+        });
+      }
+
+      // Fallback to cookTime / totalTime metadata if no step mentions an inline duration
+      const metaTime = recipe.cookTime || recipe.totalTime || recipe.prepTime;
+      const metaLabel = recipe.cookTime ? "cook time" : recipe.totalTime ? "total time" : "prep time";
+      if (!metaTime) return null;
+
+      const fallbackTimes = ["10 min", "25 min", "45 min", "1 hr 30 min", "3 hrs"]
+        .filter(t => t.toLowerCase() !== metaTime.toLowerCase())
+        .slice(0, 3);
+
+      return shuffleQuestionOptions({
+        category: "Step Timing",
+        question: `What is the listed ${metaLabel} for "${recipe.name}"?`,
+        options: [metaTime, ...fallbackTimes],
+        correctIndex: 0,
+        hint: "Recall the timing metrics shown in the recipe header.",
+        rationale: `The Schema.org metadata lists the ${metaLabel} for "${recipe.name}" as ${metaTime}.`
+      });
+    }
+
+    // Build a 3-Step Chronological Sequence question from any recipe with >= 4 steps
+    function buildThreeStepOrderQuestion(recipe) {
+      if (!recipe.steps || recipe.steps.length < 4) return null;
+
+      const n = recipe.steps.length;
+      const i = Math.floor(Math.random() * Math.max(1, Math.floor(n / 3)));
+      const j = Math.min(n - 2, Math.max(i + 1, Math.floor(n / 2)));
+      const k = Math.min(n - 1, Math.max(j + 1, n - 1));
+
+      const summarize = (s) => {
+        if (s.name) return s.name;
+        const firstClause = s.text.split(/[.,!?]/)[0].trim();
+        return firstClause.length > 42 ? firstClause.slice(0, 42) + "…" : firstClause;
+      };
+
+      const a = summarize(recipe.steps[i]);
+      const b = summarize(recipe.steps[j]);
+      const c = summarize(recipe.steps[k]);
+
+      if (a === b || b === c || a === c) return null;
+
+      const correctOrder = `${a} → ${b} → ${c}`;
+      const distractors = [
+        `${b} → ${a} → ${c}`,
+        `${a} → ${c} → ${b}`,
+        `${c} → ${b} → ${a}`
+      ];
+
+      return shuffleQuestionOptions({
+        category: "Step Sequence",
+        question: `Which of the following shows the correct chronological sequence of steps for "${recipe.name}"?`,
+        options: [correctOrder, ...distractors],
+        correctIndex: 0,
+        hint: "Trace the dish from initial preparation through cooking and finishing.",
+        rationale: `The correct workflow progresses from Step ${i + 1} (${a}), then Step ${j + 1} (${b}), and finally Step ${k + 1} (${c}).`
+      });
+    }
+
+    // Build a Method Sequencing question from any recipe with >= 3 steps
+    function buildMethodSequenceQuestion(recipe) {
+      if (recipe.steps.length < 3) return null;
+      const idx = Math.min(recipe.steps.length - 1, Math.max(1, Math.floor(recipe.steps.length / 2)));
+      const targetStep = recipe.steps[idx];
+      const prevStep = recipe.steps[idx - 1];
+
+      const summarizeStep = (s, i) => s.name || s.text.split(/[.!?]/)[0].slice(0, 72) + (s.text.length > 72 ? "…" : "");
+      const correctLabel = summarizeStep(prevStep, idx - 1);
+      const targetLabel = summarizeStep(targetStep, idx);
+
+      const otherSteps = recipe.steps
+        .map((s, i) => ({ label: summarizeStep(s, i), i }))
+        .filter(item => item.i !== idx && item.i !== idx - 1)
+        .map(item => item.label);
+
+      const fallbackDistractors = [
+        "Serve immediately without resting",
+        "Discard all reserved cooking oil",
+        "Freeze the mixture overnight before mixing"
+      ];
+
+      const distractors = [...otherSteps, ...fallbackDistractors]
+        .filter((v, i, arr) => v !== correctLabel && arr.indexOf(v) === i)
+        .slice(0, 3);
+
+      return shuffleQuestionOptions({
+        category: "Step Sequence",
+        question: `In the workflow for "${recipe.name}", which step comes immediately BEFORE "${targetLabel}"?`,
+        options: [correctLabel, ...distractors],
+        correctIndex: 0,
+        hint: "Review the mise en place and cooking progression from prep to finish.",
+        rationale: `Completing "${correctLabel}" right before "${targetLabel}" ensures the components are properly prepared and at the right temperature for the next stage.`
+      });
+    }
+
+    // Build a Web-Enriched Concept Question from a live Wikipedia summary
+    function buildWebConceptQuestion(fact, allFacts) {
+      if (!fact || !fact.extract || fact.extract.length < 40) return null;
+
+      // Mask the concept title in the summary to create a conceptual identification question
+      const escapedTitle = fact.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const masked = fact.extract.replace(new RegExp(`\\b${escapedTitle}\\b`, "gi"), "this culinary concept");
+
+      const distractorPool = [
+        ...allFacts.filter(f => f.title !== fact.title).map(f => f.title),
+        "Emulsification",
+        "Caramelization",
+        "Blanching",
+        "Fermentation",
+        "Sous-vide",
+        "Braising"
+      ].filter((v, i, arr) => v.toLowerCase() !== fact.title.toLowerCase() && arr.indexOf(v) === i);
+
+      return shuffleQuestionOptions({
+        category: "Web Culinary Knowledge",
+        isWebEnriched: true,
+        question: `Based on culinary reference knowledge, which concept or ingredient used in this recipe is described below?\n"${masked}"`,
+        options: [fact.title, ...distractorPool.slice(0, 3)],
+        correctIndex: 0,
+        hint: `Think about a signature ingredient, dish tradition, or technique featured in "${state.recipe.name}".`,
+        rationale: `This refers to ${fact.title}, a key element connected to this recipe's flavor, heritage, or technique.`,
+        webFact: fact
+      });
+    }
+
+    function detectPresetKeyForRecipe(recipe) {
+      const lowerName = recipe.name.toLowerCase();
+      if (lowerName.includes("kalathappam")) return "kalathappam";
+      if (lowerName.includes("sourdough")) return "sourdough";
+      if (lowerName.includes("shakshuka")) return "shakshuka";
+      return null;
+    }
+
+    async function generateRecipeQuiz() {
+      const r = state.recipe;
+      if (!r) return;
+
+      state.quiz.loading = true;
+      state.quiz.questions = [];
+      state.quiz.answers = [];
+      state.quiz.currentIndex = 0;
+      state.quiz.webFacts = [];
+
+      renderQuizModalView();
+
+      // 1. Determine web lookup terms and fetch live culinary facts in parallel (if enabled)
+      const presetKey = detectPresetKeyForRecipe(r);
+      const curatedBase = presetKey ? CURATED_RECIPE_QUIZZES[presetKey] : [];
+      const webFactsMap = {};
+
+      if (state.quiz.webEnrichEnabled) {
+        const termsToFetch = new Set(extractLookupTermsFromRecipe(r));
+        curatedBase.forEach(q => {
+          if (q.webTerm) termsToFetch.add(q.webTerm);
+        });
+
+        const combinedPreview = `${r.name} ${r.description} ${r.ingredients.join(" ")} ${r.steps.map(s => s.text).join(" ")}`;
+        CULINARY_SCIENCE_PATTERNS.forEach(p => {
+          if (p.regex.test(combinedPreview) && p.webTerm && termsToFetch.size < 6) {
+            termsToFetch.add(p.webTerm);
+          }
+        });
+
+        const termList = Array.from(termsToFetch).slice(0, 6);
+        const results = await Promise.all(termList.map(t => fetchWikipediaConcept(t)));
+        results.forEach((fact, idx) => {
+          if (fact) {
+            webFactsMap[termList[idx].toLowerCase()] = fact;
+            if (!state.quiz.webFacts.some(f => f.title === fact.title)) {
+              state.quiz.webFacts.push(fact);
+            }
+          }
+        });
+      }
+
+      // 2. Assemble balanced 8-question mastery quiz covering Ingredients, Proportions, Timing, Sequence, Science, Math & Web Facts
+      const assembled = [];
+
+      // (A) Ingredient Recall
+      const recallQ = buildIngredientRecallQuestion(r);
+      if (recallQ) assembled.push(recallQ);
+
+      // (B) Ingredient Proportions & Quantities
+      const propQ = buildIngredientProportionQuestion(r);
+      if (propQ) assembled.push(propQ);
+
+      // (C) Step Timing & Duration
+      const timingQ = buildStepTimingQuestion(r);
+      if (timingQ) assembled.push(timingQ);
+
+      // (D) Step Sequencing (alternates between 3-step chronological order and immediate-before workflow)
+      const seqQ = (r.steps.length >= 4 && Math.random() > 0.35)
+        ? buildThreeStepOrderQuestion(r) || buildMethodSequenceQuestion(r)
+        : buildMethodSequenceQuestion(r);
+      if (seqQ) assembled.push(seqQ);
+
+      // (E) Curated or Dynamic Culinary Science Questions (pick up to 2 for variety on refresh)
+      const sciencePool = [];
+      curatedBase.forEach(q => {
+        const matchedFact = q.webTerm ? webFactsMap[q.webTerm.toLowerCase()] : null;
+        sciencePool.push(shuffleQuestionOptions({
+          ...q,
+          isWebEnriched: Boolean(matchedFact),
+          webFact: matchedFact || null
+        }));
+      });
+
+      if (sciencePool.length < 2) {
+        const combinedText = `${r.name} ${r.description} ${r.ingredients.join(" ")} ${r.steps.map(s => s.text).join(" ")}`;
+        for (const pattern of CULINARY_SCIENCE_PATTERNS) {
+          if (sciencePool.length >= 3) break;
+          if (pattern.regex.test(combinedText)) {
+            const matchedFact = webFactsMap[pattern.webTerm.toLowerCase()] || null;
+            sciencePool.push(shuffleQuestionOptions({
+              category: pattern.category,
+              question: pattern.question,
+              options: pattern.options,
+              correctIndex: pattern.correctIndex,
+              hint: pattern.hint,
+              rationale: pattern.rationale,
+              isWebEnriched: Boolean(matchedFact),
+              webFact: matchedFact
+            }));
+          }
+        }
+      }
+
+      const selectedScience = [...sciencePool].sort(() => Math.random() - 0.5).slice(0, 2);
+      assembled.push(...selectedScience);
+
+      // (F) Kitchen Math / Batch Scaling
+      const mathQ = buildScalingMathQuestion(r);
+      if (mathQ) assembled.push(mathQ);
+
+      // (G) Live Web-Enriched Concept Identification Question (if Wikipedia facts were fetched)
+      if (state.quiz.webFacts.length > 0) {
+        const pickedFact = state.quiz.webFacts[Math.floor(Math.random() * state.quiz.webFacts.length)];
+        const webQ = buildWebConceptQuestion(pickedFact, state.quiz.webFacts);
+        if (webQ) assembled.push(webQ);
+      } else if (sciencePool.length > 2) {
+        // Fill slot with a 3rd culinary science question if web facts are disabled/offline
+        const extraScience = sciencePool.find(q => !selectedScience.includes(q));
+        if (extraScience) assembled.push(extraScience);
+      }
+
+      // Fallback guarantee so every recipe always has at least 1 question
+      if (assembled.length === 0) {
+        assembled.push(shuffleQuestionOptions({
+          category: "Recipe Overview",
+          question: `Which of the following is the primary category or focus of "${r.name}"?`,
+          options: [
+            r.categories[0] || r.cuisines[0] || "Prepared Home Dish",
+            "Fermented Beverage",
+            "Raw Cured Charcuterie",
+            "Frozen Sorbet"
+          ],
+          correctIndex: 0,
+          hint: "Check the recipe header badges and description.",
+          rationale: `"${r.name}" is categorized under ${r.categories[0] || r.cuisines[0] || "this culinary tradition"} based on its Schema.org metadata.`
+        }));
+      }
+
+      // Shuffle final question order slightly so each category feels fresh on retake
+      state.quiz.questions = assembled.slice(0, 8).sort(() => Math.random() - 0.5);
+      state.quiz.loading = false;
+      renderQuizModalView();
+    }
+
+    function openQuizModal() {
+      stopVoiceOver();
+      state.quiz.open = true;
+      document.getElementById("quizModal").classList.remove("hidden");
+      document.getElementById("quizModalRecipeTitle").textContent = `${state.recipe.name} — Mastery Quiz`;
+      generateRecipeQuiz();
+    }
+
+    function closeQuizModal() {
+      state.quiz.open = false;
+      document.getElementById("quizModal").classList.add("hidden");
+    }
+
+    function renderQuizModalView() {
+      const loadingView = document.getElementById("quizLoadingView");
+      const questionView = document.getElementById("quizQuestionView");
+      const summaryView = document.getElementById("quizSummaryView");
+      const statusBadge = document.getElementById("quizWebStatusBadge");
+      const progressBar = document.getElementById("quizProgressBar");
+      const nextBtn = document.getElementById("quizNextBtn");
+      const retryBtn = document.getElementById("quizRetryBtn");
+
+      if (state.quiz.loading) {
+        loadingView.classList.remove("hidden");
+        questionView.classList.add("hidden");
+        summaryView.classList.add("hidden");
+        statusBadge.textContent = "Fetching concepts…";
+        statusBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700";
+        progressBar.style.width = "15%";
+        nextBtn.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+        return;
+      }
+
+      loadingView.classList.add("hidden");
+
+      // Update Web Enrichment Status Badge
+      if (state.quiz.webFacts.length > 0) {
+        statusBadge.textContent = `🌐 ${state.quiz.webFacts.length} Web Fact${state.quiz.webFacts.length > 1 ? "s" : ""} Loaded`;
+        statusBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200";
+      } else if (!state.quiz.webEnrichEnabled) {
+        statusBadge.textContent = "Local Engine Only";
+        statusBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-muted";
+      } else {
+        statusBadge.textContent = "Local Culinary Science";
+        statusBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sand text-muted";
+      }
+
+      const total = state.quiz.questions.length;
+      const isFinished = state.quiz.currentIndex >= total;
+
+      if (isFinished) {
+        questionView.classList.add("hidden");
+        summaryView.classList.remove("hidden");
+        progressBar.style.width = "100%";
+        nextBtn.classList.add("hidden");
+        retryBtn.classList.remove("hidden");
+        renderQuizSummary();
+        return;
+      }
+
+      // Render Active Question
+      summaryView.classList.add("hidden");
+      questionView.classList.remove("hidden");
+      retryBtn.classList.add("hidden");
+      nextBtn.classList.remove("hidden");
+
+      const qIdx = state.quiz.currentIndex;
+      const q = state.quiz.questions[qIdx];
+      const existingAnswer = state.quiz.answers[qIdx];
+      const currentScore = state.quiz.answers.filter(a => a && a.isCorrect).length;
+
+      progressBar.style.width = `${Math.round(((qIdx + (existingAnswer ? 1 : 0)) / total) * 100)}%`;
+      document.getElementById("quizQuestionCounter").textContent = `Q ${qIdx + 1} / ${total}`;
+      document.getElementById("quizCategoryBadge").textContent = q.category;
+      document.getElementById("quizLiveScore").textContent = `Score: ${currentScore}`;
+      document.getElementById("quizSourceBadge").classList.toggle("hidden", !q.isWebEnriched);
+
+      document.getElementById("quizQuestionText").textContent = q.question;
+
+      // Hint reset
+      const hintBtn = document.getElementById("quizToggleHintBtn");
+      const hintBox = document.getElementById("quizHintBox");
+      hintBox.textContent = q.hint || "";
+      hintBox.classList.add("hidden");
+      hintBtn.classList.toggle("hidden", !q.hint || Boolean(existingAnswer));
+
+      // Options
+      const letters = ["A", "B", "C", "D"];
+      const optionsList = document.getElementById("quizOptionsList");
+      optionsList.innerHTML = q.options.map((optText, optIdx) => {
+        let btnClass = "bg-white border-stone-200 hover:border-terracotta hover:bg-terracotta-light/30 text-espresso cursor-pointer";
+        let badgeClass = "bg-sand text-espresso";
+
+        if (existingAnswer) {
+          if (optIdx === q.correctIndex) {
+            btnClass = "bg-sage-light border-sage text-espresso ring-2 ring-sage/20";
+            badgeClass = "bg-sage text-white";
+          } else if (optIdx === existingAnswer.selectedIdx && !existingAnswer.isCorrect) {
+            btnClass = "bg-red-50 border-red-300 text-red-900";
+            badgeClass = "bg-red-500 text-white";
+          } else {
+            btnClass = "bg-white/60 border-stone-200/70 text-muted opacity-70";
+            badgeClass = "bg-stone-100 text-muted";
+          }
+        }
+
+        return `
+          <button type="button" ${existingAnswer ? "disabled" : `onclick="selectQuizOption(${optIdx})"`}
+            class="w-full text-left rounded-2xl border p-3.5 sm:p-4 flex items-start gap-3 transition ${btnClass}">
+            <span class="w-7 h-7 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0 ${badgeClass}">
+              ${letters[optIdx] || optIdx + 1}
+            </span>
+            <span class="text-sm sm:text-[15px] font-medium leading-snug pt-0.5">${escapeHtml(optText)}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Feedback & Web Fact Card
+      const feedbackBox = document.getElementById("quizFeedbackBox");
+      const webFactCard = document.getElementById("quizWebFactCard");
+      if (existingAnswer) {
+        feedbackBox.classList.remove("hidden");
+        if (existingAnswer.isCorrect) {
+          feedbackBox.className = "rounded-2xl border border-sage/40 bg-sage-light/70 p-4 sm:p-5 space-y-3";
+          document.getElementById("quizFeedbackIcon").textContent = "✅";
+          document.getElementById("quizFeedbackHeading").textContent = "Spot on! Great culinary intuition.";
+          document.getElementById("quizFeedbackHeading").className = "text-sm font-bold text-sage";
+        } else {
+          feedbackBox.className = "rounded-2xl border border-terracotta/40 bg-terracotta-light/70 p-4 sm:p-5 space-y-3";
+          document.getElementById("quizFeedbackIcon").textContent = "🍳";
+          document.getElementById("quizFeedbackHeading").textContent = `Not quite — Correct answer: ${q.options[q.correctIndex]}`;
+          document.getElementById("quizFeedbackHeading").className = "text-sm font-bold text-terracotta-dark";
+        }
+        document.getElementById("quizFeedbackRationale").textContent = q.rationale;
+
+        if (q.webFact) {
+          webFactCard.classList.remove("hidden");
+          document.getElementById("quizWebFactTitle").textContent = q.webFact.title;
+          document.getElementById("quizWebFactSummary").textContent = q.webFact.extract;
+          document.getElementById("quizWebFactLink").href = q.webFact.url;
+        } else {
+          webFactCard.classList.add("hidden");
+        }
+
+        nextBtn.disabled = false;
+        nextBtn.textContent = qIdx === total - 1 ? "See Mastery Results →" : "Next Question →";
+      } else {
+        feedbackBox.classList.add("hidden");
+        webFactCard.classList.add("hidden");
+        nextBtn.disabled = true;
+        nextBtn.textContent = qIdx === total - 1 ? "See Mastery Results →" : "Next Question →";
+      }
+    }
+
+    window.selectQuizOption = function(optIdx) {
+      const qIdx = state.quiz.currentIndex;
+      if (state.quiz.answers[qIdx]) return;
+      const q = state.quiz.questions[qIdx];
+      state.quiz.answers[qIdx] = {
+        selectedIdx: optIdx,
+        isCorrect: optIdx === q.correctIndex
+      };
+      renderQuizModalView();
+    };
+
+    function renderQuizSummary() {
+      const total = state.quiz.questions.length;
+      const score = state.quiz.answers.filter(a => a && a.isCorrect).length;
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      // Save best score for current recipe
+      const rName = state.recipe.name;
+      const prevBest = state.quiz.bestScoresByRecipe[rName];
+      if (!prevBest || score > prevBest.score) {
+        state.quiz.bestScoresByRecipe[rName] = { score, total };
+      }
+      updateSidebarQuizBadge();
+
+      let rank = "Kitchen Apprentice";
+      let msg = "Review the culinary explanations below and try again to sharpen your technique.";
+      if (pct === 100) {
+        rank = "Executive Chef";
+        msg = "Flawless mastery! You understand both the craft and the science behind every step.";
+      } else if (pct >= 75) {
+        rank = "Sous Chef";
+        msg = "Strong command of this recipe's technique, timing, and flavor chemistry.";
+      } else if (pct >= 50) {
+        rank = "Line Cook";
+        msg = "Solid foundation! A quick look at the missed concepts will elevate your next cook.";
+      }
+
+      document.getElementById("quizRankBadge").textContent = `${rank} • ${pct}%`;
+      document.getElementById("quizFinalScoreTitle").textContent = `${score} / ${total}`;
+      document.getElementById("quizFinalMessage").textContent = msg;
+
+      // Category breakdown
+      const catStats = {};
+      state.quiz.questions.forEach((q, idx) => {
+        if (!catStats[q.category]) catStats[q.category] = { correct: 0, total: 0 };
+        catStats[q.category].total += 1;
+        if (state.quiz.answers[idx]?.isCorrect) catStats[q.category].correct += 1;
+      });
+      document.getElementById("quizCategoryBreakdown").innerHTML = Object.entries(catStats).map(([cat, st]) => `
+        <div class="bg-cream rounded-xl p-3 border border-stone-200/70">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-muted truncate">${escapeHtml(cat)}</span>
+          <span class="block font-mono text-sm font-bold text-espresso mt-0.5">${st.correct} / ${st.total}</span>
+        </div>
+      `).join("");
+
+      // Discovered web facts
+      const factsBox = document.getElementById("quizDiscoveredFactsBox");
+      const factsList = document.getElementById("quizDiscoveredFactsList");
+      if (state.quiz.webFacts.length > 0) {
+        factsBox.classList.remove("hidden");
+        factsList.innerHTML = state.quiz.webFacts.map(f => `
+          <div class="bg-cream rounded-xl p-3 border border-stone-200/70">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-xs text-espresso">${escapeHtml(f.title)}</strong>
+              <a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-terracotta hover:underline">Wikipedia ↗</a>
+            </div>
+            <p class="text-xs text-muted mt-1 leading-relaxed">${escapeHtml(f.extract)}</p>
+          </div>
+        `).join("");
+      } else {
+        factsBox.classList.add("hidden");
+      }
+
+      // Question Review List
+      document.getElementById("quizReviewList").innerHTML = state.quiz.questions.map((q, idx) => {
+        const ans = state.quiz.answers[idx];
+        const ok = ans && ans.isCorrect;
+        return `
+          <div class="bg-white rounded-2xl border ${ok ? "border-sage/30" : "border-terracotta/30"} p-4">
+            <div class="flex items-start gap-2.5">
+              <span class="text-sm mt-0.5">${ok ? "✅" : "❌"}</span>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-espresso">${escapeHtml(q.question)}</p>
+                <p class="text-xs text-sage font-medium mt-1">Correct: ${escapeHtml(q.options[q.correctIndex])}</p>
+                <p class="text-xs text-muted mt-1 leading-relaxed">${escapeHtml(q.rationale)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateSidebarQuizBadge() {
+      const el = document.getElementById("sidebarQuizBestScore");
+      if (!el || !state.recipe) return;
+      const best = state.quiz.bestScoresByRecipe[state.recipe.name];
+      if (best) {
+        el.textContent = `Best Score: ${best.score} / ${best.total}`;
+        el.className = "text-[11px] font-mono font-semibold text-sage";
+      } else {
+        el.textContent = "Not attempted yet";
+        el.className = "text-[11px] font-mono text-muted";
+      }
+    }
+
+    /*************************************************************************
+     * 8. EDITORIAL PRINT / PDF RENDERER
      *************************************************************************/
     function buildPrintSheetMarkup() {
       const r = state.recipe;
@@ -1804,7 +2999,6 @@
         }
       ];
 
-      // Left column: Scaled Ingredients with square print checkboxes
       const ingredientsHtml = r.ingredients.map((ing, idx) => {
         const isChecked = state.checkedIngredients.has(idx);
         const scaledHtml = scaleIngredientText(escapeHtml(ing), state.scaleFactor)
@@ -1817,7 +3011,6 @@
         `;
       }).join("");
 
-      // Optional Nutrition Facts box in left column
       let nutritionBoxHtml = "";
       if (state.printOptions.includeNutrition && r.nutrition && typeof r.nutrition === "object") {
         const labelMap = {
@@ -1849,7 +3042,6 @@
         }
       }
 
-      // Right column: Numbered Method steps grouped by HowToSection headers
       let lastSection = null;
       const stepsHtml = r.steps.map((step, idx) => {
         let sectionHtml = "";
@@ -1951,7 +3143,7 @@
     }
 
     /*************************************************************************
-     * 8. MAIN UI RENDERING ENGINE
+     * 9. MAIN UI RENDERING ENGINE
      *************************************************************************/
     function loadRecipeObject(rawObj) {
       stopVoiceOver();
@@ -2073,6 +3265,7 @@
       renderIngredients();
       renderInstructions();
       syncPrintOutputs();
+      updateSidebarQuizBadge();
       if (state.cookMode.active) renderCookModeStep();
     }
 
@@ -2219,7 +3412,7 @@
     };
 
     /*************************************************************************
-     * 9. DISTRACTION-FREE COOK MODE
+     * 10. DISTRACTION-FREE COOK MODE
      *************************************************************************/
     window.openCookModeAtStep = function(idx = 0) {
       stopVoiceOver();
@@ -2352,7 +3545,7 @@
     }
 
     /*************************************************************************
-     * 10. CLIPBOARD, MARKDOWN EXPORT & EVENT HANDLERS
+     * 11. CLIPBOARD, MARKDOWN EXPORT & EVENT HANDLERS
      *************************************************************************/
     function copyTextFallback(text, successMsg) {
       const textarea = document.createElement("textarea");
@@ -2428,21 +3621,91 @@
       renderAll();
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      loadRecipeObject(SAMPLE_RECIPES.kalathappam);
+    async function loadDirectoryRecipe(filename, { isInitial = false } = {}) {
+      const desktopSel = document.getElementById("sampleSelect");
+      const mobileSel = document.getElementById("sampleSelectMobile");
+      if (desktopSel) desktopSel.value = filename;
+      if (mobileSel) mobileSel.value = filename;
 
-      // Sample Switchers
-      const handleSampleChange = (e) => {
-        const key = e.target.value;
-        if (SAMPLE_RECIPES[key]) {
-          document.getElementById("sampleSelect").value = key;
-          document.getElementById("sampleSelectMobile").value = key;
-          loadRecipeObject(SAMPLE_RECIPES[key]);
-          showToast(`Loaded "${SAMPLE_RECIPES[key].name}"`);
+      // Return immediately from in-memory cache if already fetched
+      if (state.recipeFileCache[filename]) {
+        state.activeRecipeFile = filename;
+        loadRecipeObject(state.recipeFileCache[filename]);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("recipe", filename);
+          window.history.replaceState({}, "", url);
+        } catch (_) {}
+        if (!isInitial) showToast(`Loaded "${state.recipe.name}"`);
+        return;
+      }
+
+      // Try NFC path first, then NFD fallback for accented filenames on macOS filesystems
+      const candidateNames = [filename];
+      const nfdName = filename.normalize("NFD");
+      if (nfdName !== filename) candidateNames.push(nfdName);
+
+      try {
+        let response = null;
+        for (const candidate of candidateNames) {
+          const res = await fetch(`./${encodeURIComponent(candidate)}`, { cache: "no-cache" });
+          if (res.ok) {
+            response = res;
+            break;
+          }
+          response = res;
+        }
+
+        if (!response || !response.ok) {
+          throw new Error(`HTTP ${response ? response.status : "Error"} (${response?.statusText || "Unable to fetch file"})`);
+        }
+
+        const rawText = await response.text();
+        const extracted = extractRecipeFromInput(rawText);
+        state.recipeFileCache[filename] = extracted;
+        state.activeRecipeFile = filename;
+        loadRecipeObject(extracted);
+
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("recipe", filename);
+          window.history.replaceState({}, "", url);
+        } catch (_) {}
+
+        if (!isInitial) {
+          showToast(`Loaded "${state.recipe.name}"`);
+        }
+      } catch (err) {
+        if (state.activeRecipeFile) {
+          if (desktopSel) desktopSel.value = state.activeRecipeFile;
+          if (mobileSel) mobileSel.value = state.activeRecipeFile;
+        } else {
+          document.getElementById("recipeTitle").textContent = "Unable to Load Recipe";
+          document.getElementById("recipeDescription").textContent =
+            `Could not fetch "./${filename}" (${err.message}). Make sure the JSON files are in the same directory and served over HTTP (e.g., python3 -m http.server).`;
+          document.getElementById("recipeDescription").classList.remove("hidden");
+        }
+        showToast(`Failed to load "${filename}": ${err.message}`);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load recipe from ?recipe= query param if valid, otherwise default to the first directory JSON file
+      const params = new URLSearchParams(window.location.search);
+      const requestedFile = params.get("recipe");
+      const validRequested = DIRECTORY_RECIPES.find(r => r.file === requestedFile);
+      const initialFile = validRequested ? validRequested.file : DIRECTORY_RECIPES[0].file;
+      loadDirectoryRecipe(initialFile, { isInitial: true });
+
+      // Directory Recipe Switchers
+      const handleRecipeChange = (e) => {
+        const filename = e.target.value;
+        if (filename) {
+          loadDirectoryRecipe(filename);
         }
       };
-      document.getElementById("sampleSelect").addEventListener("change", handleSampleChange);
-      document.getElementById("sampleSelectMobile").addEventListener("change", handleSampleChange);
+      document.getElementById("sampleSelect").addEventListener("change", handleRecipeChange);
+      document.getElementById("sampleSelectMobile").addEventListener("change", handleRecipeChange);
 
       document.getElementById("dismissWarningsBtn").addEventListener("click", () => {
         document.getElementById("schemaWarningsBar").classList.add("hidden");
@@ -2484,6 +3747,26 @@
       });
       document.getElementById("copyJsonLdBtn").addEventListener("click", () => {
         copyTextFallback(JSON.stringify(state.rawSchema, null, 2), "Copied Schema.org JSON-LD!");
+      });
+
+      // Quiz Engine Controls
+      document.getElementById("openQuizBtn").addEventListener("click", openQuizModal);
+      document.getElementById("sidebarLaunchQuizBtn").addEventListener("click", openQuizModal);
+      document.getElementById("closeQuizModalBtn").addEventListener("click", closeQuizModal);
+      document.getElementById("quizRegenerateBtn").addEventListener("click", generateRecipeQuiz);
+      document.getElementById("quizRetryBtn").addEventListener("click", generateRecipeQuiz);
+      document.getElementById("quizWebEnrichToggle").addEventListener("change", (e) => {
+        state.quiz.webEnrichEnabled = e.target.checked;
+        generateRecipeQuiz();
+      });
+      document.getElementById("quizToggleHintBtn").addEventListener("click", () => {
+        document.getElementById("quizHintBox").classList.toggle("hidden");
+      });
+      document.getElementById("quizNextBtn").addEventListener("click", () => {
+        if (state.quiz.currentIndex < state.quiz.questions.length) {
+          state.quiz.currentIndex += 1;
+          renderQuizModalView();
+        }
       });
 
       // Voice-Over Narrator Controls
@@ -2561,6 +3844,7 @@
         printModal.classList.add("hidden");
         document.getElementById("importModal").classList.add("hidden");
         document.getElementById("cookIngredientsDrawer").classList.add("hidden");
+        if (state.quiz.open) closeQuizModal();
         if (state.cookMode.active) closeCookMode();
         syncPrintOutputs();
         window.print();
@@ -2632,13 +3916,29 @@
         toggleStepComplete(state.cookMode.currentStepIndex);
       });
 
+      // Global Keyboard Shortcuts (Escape, Cook Mode Arrows, Quiz Shortcuts)
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           printModal.classList.add("hidden");
           document.getElementById("importModal").classList.add("hidden");
+          if (state.quiz.open) closeQuizModal();
           if (state.cookMode.active) closeCookMode();
           return;
         }
+
+        if (state.quiz.open && !state.quiz.loading && state.quiz.currentIndex < state.quiz.questions.length) {
+          if (["1", "2", "3", "4"].includes(e.key)) {
+            const idx = parseInt(e.key, 10) - 1;
+            const q = state.quiz.questions[state.quiz.currentIndex];
+            if (q && idx < q.options.length && !state.quiz.answers[state.quiz.currentIndex]) {
+              window.selectQuizOption(idx);
+            }
+          } else if (e.key === "Enter" && state.quiz.answers[state.quiz.currentIndex]) {
+            document.getElementById("quizNextBtn").click();
+          }
+          return;
+        }
+
         if (!state.cookMode.active) return;
         if (e.key === "ArrowRight") document.getElementById("cookNextBtn").click();
         else if (e.key === "ArrowLeft") document.getElementById("cookPrevBtn").click();

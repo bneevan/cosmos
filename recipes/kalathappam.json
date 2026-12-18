@@ -1,0 +1,76 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Kalathappam (Malabar Cooker Appam)",
+  "description": "An authentic Kerala Malabar steamed rice and jaggery cake (appam) flavored with cardamom, cumin, fried shallots, and coconut pieces, cooked in a pressure cooker.",
+  "author": {
+    "@type": "Person",
+    "name": "Veena's Curryworld"
+  },
+  "datePublished": "2018-05-28",
+  "recipeCategory": "Snack",
+  "recipeCuisine": "Malabar / Kerala",
+  "keywords": "Kalathappam, Malabar Snack, Cooker Appam, Kerala Recipe, Ramadan Special",
+  "prepTime": "PT4H15M",
+  "cookTime": "PT20M",
+  "totalTime": "PT4H35M",
+  "recipeYield": "1 cake (approx. 3 cups batter)",
+  "recipeIngredient": [
+    "1 cup Kaima rice (Jeerakasala) or white rice (240 ml cup)",
+    "250 g to 300 g jaggery",
+    "1 green cardamom pod (seeds only)",
+    "1 pinch cumin seeds",
+    "1 tbsp cooked rice (any variety)",
+    "3 small onions (shallots), sliced",
+    "2 tbsp coconut, finely chopped",
+    "1 pinch salt",
+    "1.5 cups water (divided)",
+    "4 tbsp coconut oil (divided)",
+    "2 pinches baking soda"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Soak and grind the rice",
+      "text": "Soak the rice for a minimum of 4 hours, then wash well and drain. Add the drained rice, cooked rice, cumin seeds, cardamom seeds, and 1/2 cup of water to a mixer jar. Grind into a smooth, fine paste."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Thin the batter",
+      "text": "Add another 1/2 cup of water to the paste and blend well until smooth. Transfer the batter to a mixing bowl and set aside."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Melt the jaggery",
+      "text": "In a saucepan, combine the jaggery with the remaining 1/2 cup of water. Melt over medium flame, stirring occasionally, until completely dissolved."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Fry coconut and shallots",
+      "text": "Heat 2 tablespoons of coconut oil in a pan and roast the sliced small onions (shallots) and finely chopped coconut pieces until golden brown. Remove the fried mixture and set aside, reserving the remaining oil."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Combine jaggery syrup and batter",
+      "text": "Strain the hot melted jaggery directly into the rice batter, pouring with one hand while stirring continuously with the other to prevent lumps. Add a pinch of salt and 2 pinches of baking soda, and mix thoroughly into a loose batter."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Cook in a pressure cooker",
+      "text": "Heat a 5-liter heavy-bottomed aluminum pressure cooker on high flame. Pour in the leftover coconut oil from frying along with the remaining 2 tablespoons of coconut oil, swirling to coat the sides. Once the oil is piping hot, pour in the jaggery-rice batter and top with the fried coconut and shallots."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Steam without whistle",
+      "text": "Close the cooker lid with the gasket on, remove the weight (whistle), and cook on high flame for 2 minutes. Reduce to the lowest flame and cook for 15 minutes. Turn off the heat and allow the cooker to cool for 15 minutes before opening, slicing, and serving."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "കലത്തപ്പം || Perfect Kalathappam -Malabar Snack ||Easy Cooker Appam |Ramadan Special |Ep:367",
+    "description": "Authentic Kerala Dishes with my personal Touch - Kalathappam - A perfect foolproof Recipe",
+    "uploadDate": "2018-05-28",
+    "duration": "PT20M10S",
+    "contentUrl": "http://www.youtube.com/watch?v=hR9WvEyPetA"
+  }
+}

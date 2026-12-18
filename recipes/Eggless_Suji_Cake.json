@@ -1,0 +1,68 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Recipe",
+  "name": "Eggless Suji Cake (Easy Rava Cake Without Oven)",
+  "description": "A soft, spongy eggless semolina (suji/rava) cake flavored with green cardamom, baked easily on the stovetop in a pan without an oven.",
+  "author": {
+    "@type": "Person",
+    "name": "Petals cook & craft"
+  },
+  "datePublished": "2023-09-13",
+  "recipeCategory": "Dessert",
+  "recipeCuisine": "Indian",
+  "keywords": "Eggless Suji Cake, Rava Cake, Cake Without Oven, Semolina Cake, Tea Time Cake",
+  "prepTime": "PT15M",
+  "cookTime": "PT45M",
+  "totalTime": "PT1H",
+  "recipeYield": "1 round cake (approx. 8–10 slices)",
+  "recipeIngredient": [
+    "1 cup suji (rava / semolina)",
+    "3/4 cup sugar",
+    "2 green cardamom pods",
+    "1 cup all-purpose flour (maida)",
+    "1/2 tbsp baking powder",
+    "1/2 tbsp baking soda",
+    "1/2 cup cooking oil (plus extra for greasing the tin)",
+    "1 1/2 cups boiled milk (added in stages)"
+  ],
+  "recipeInstructions": [
+    {
+      "@type": "HowToStep",
+      "name": "Grind dry base",
+      "text": "Add 1 cup suji (rava), 3/4 cup sugar, and 2 green cardamom pods to a mixer jar. Grind together into a fine powder and transfer it to a mixing bowl."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Combine dry ingredients",
+      "text": "Add 1 cup all-purpose flour, 1/2 tablespoon baking powder, and 1/2 tablespoon baking soda to the bowl. Whisk well until evenly combined."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Mix wet ingredients into batter",
+      "text": "Pour in 1/2 cup oil and the first cup of boiled milk. Whisk until smooth. Add the remaining 1/2 cup of boiled milk and mix thoroughly to form a smooth, lump-free, pourable batter."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Prepare the cake tin",
+      "text": "Grease a round cake tin with a little oil and dust it evenly with flour. Pour the batter into the prepared tin and tap it gently on the counter to release air bubbles."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Preheat the pan and bake",
+      "text": "Preheat a deep heavy-bottomed pan (kadai) with a wire stand inside for 5 minutes on medium flame. Place the cake tin on the stand, cover with a lid (plugging any steam hole with a toothpick), and cook on medium flame for 40 to 45 minutes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Check doneness and unmold",
+      "text": "Insert a toothpick into the center of the cake; when it comes out clean, the cake is ready. Remove the tin from the pan, run a knife around the edges to loosen it, unmold onto a plate, slice, and serve."
+    }
+  ],
+  "video": {
+    "@type": "VideoObject",
+    "name": "Eggless Suji cake / Easy Rava cake recipes without oven /@petalscookcraft",
+    "description": "Eggless suji cake / Easy rava cake recipe made without an oven.",
+    "uploadDate": "2023-09-13",
+    "duration": "PT3M5S",
+    "contentUrl": "http://www.youtube.com/watch?v=GMmjuuwqidc"
+  }
+}
