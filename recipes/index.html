@@ -144,6 +144,7 @@
       .no-print,
       #schemaWarningsBar,
       #timerDock,
+      #floatingTimerWidget,
       #voiceNarratorDock,
       #cookModeOverlay,
       #importModal,
@@ -175,7 +176,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso pb-20">
+<body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-espresso">
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-stone-200/80 no-print">
@@ -255,7 +256,7 @@
       </div>
     </div>
 
-    <!-- Sleek Attached Voice-Over Narrator Strip inside Header (Shown above Active Timers when active) -->
+    <!-- Sleek Attached Voice-Over Narrator Strip inside Header -->
     <div id="voiceNarratorDock" class="hidden bg-terracotta-light/95 border-t border-terracotta/25 text-espresso transition-all">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
         <!-- Now Reading Info -->
@@ -312,33 +313,6 @@
       </div>
     </div>
 
-    <!-- Attached Timers Strip inside Header (Always visible, sits below Voice-Over when active) -->
-    <div id="headerTimersBar" class="bg-espresso text-white border-t border-stone-800/90 transition-all">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 flex-1 min-w-0 overflow-x-auto">
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="headerTimersDot" class="w-2 h-2 rounded-full bg-stone-500"></span>
-            <span id="headerTimersSummary" class="text-[11px] font-bold uppercase tracking-wider text-stone-300">Timers</span>
-          </div>
-          <div id="headerTimersList" class="flex items-center gap-2 flex-1 min-w-0 overflow-x-auto py-0.5">
-            <span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>
-          </div>
-        </div>
-
-        <!-- Quick Add Custom Timer Form attached to Header -->
-        <form id="customTimerForm" novalidate class="flex items-center gap-1.5 shrink-0">
-          <input id="customTimerLabel" type="text" placeholder="Label (e.g. Simmer)"
-            class="w-28 sm:w-36 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-terracotta" />
-          <input id="customTimerMinutes" type="number" min="0" step="any" inputmode="decimal" placeholder="Min"
-            class="w-16 sm:w-20 bg-stone-800 border border-stone-700 text-white placeholder-stone-400 font-mono text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-terracotta" />
-          <button type="submit"
-            class="px-2.5 py-1 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition shrink-0">
-            + Timer
-          </button>
-        </form>
-      </div>
-    </div>
-
     <!-- Mobile recipes.json Switcher Bar -->
     <div id="mobileSampleBar" class="lg:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
       <label for="sampleSelectMobile" class="text-xs font-medium text-muted shrink-0">Recipe:</label>
@@ -352,8 +326,8 @@
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+  <!-- Main Content Container (Dynamic bottom clearance keeps last instruction comfortably above the floating timer) -->
+  <main id="mainWorkspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 transition-[padding] duration-200">
 
     <!-- Schema Validation & Diagnostics Banner (Collapsible) -->
     <div id="schemaWarningsBar" class="hidden mb-6 rounded-2xl bg-saffron-light border border-saffron/30 p-4 no-print">
@@ -984,6 +958,75 @@
     </div>
   </div>
 
+  <!-- Floating Bottom-Left Kitchen Timers Widget (Analog & Digital Modes) -->
+  <div id="floatingTimerWidget" class="fixed bottom-4 left-4 z-40 no-print">
+    <!-- Minimized Floating Pill (Shown initially) -->
+    <button id="timerExpandPillBtn" type="button"
+      class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-espresso border border-stone-200/90 shadow-floating hover:bg-cream hover:border-terracotta/40 transition">
+      <span id="floatingPillDot" class="w-2 h-2 rounded-full bg-stone-300"></span>
+      <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span id="floatingPillText" class="font-mono text-xs font-semibold text-espresso">Timers</span>
+    </button>
+
+    <!-- Expanded Floating Timer Card (Initially minimized) -->
+    <div id="floatingTimerCard" class="hidden w-[310px] sm:w-[340px] bg-white/95 backdrop-blur-md text-espresso rounded-3xl border border-stone-200/90 shadow-floating overflow-hidden">
+      <!-- Widget Header: Status + Analog/Digital Switch + Collapse -->
+      <div class="px-4 py-3 border-b border-stone-200/80 bg-cream/70 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="floatingTimersDot" class="w-2 h-2 rounded-full bg-stone-300 shrink-0"></span>
+          <span class="font-serif text-sm font-bold text-espresso truncate">Kitchen Timers</span>
+          <span id="floatingTimersCount" class="text-[10px] font-mono text-muted bg-sand border border-stone-200/80 px-1.5 py-0.5 rounded-full shrink-0">0</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center bg-sand border border-stone-200/80 rounded-xl p-0.5">
+            <button id="timerModeAnalogBtn" type="button"
+              class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition bg-terracotta text-white">
+              Analog
+            </button>
+            <button id="timerModeDigitalBtn" type="button"
+              class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition text-muted hover:text-espresso">
+              Digital
+            </button>
+          </div>
+          <button id="timerCollapseBtn" type="button" title="Minimize timer widget"
+            class="w-6 h-6 rounded-lg text-muted hover:text-espresso hover:bg-sand inline-flex items-center justify-center text-xs transition">
+            —
+          </button>
+        </div>
+      </div>
+
+      <!-- Widget Body -->
+      <div class="p-3.5 space-y-3">
+        <!-- Analog Clock Dial Stage (Visible in Analog Mode) -->
+        <div id="analogTimerStage" class="flex flex-col items-center justify-center py-2.5 bg-cream rounded-2xl border border-stone-200/80">
+          <div id="analogDialContainer" class="relative w-32 h-32 flex items-center justify-center"></div>
+          <p id="analogDialCaption" class="text-[11px] text-muted mt-1.5 text-center px-3 truncate w-full">
+            Click any ⏱ time badge or add a timer
+          </p>
+          <div id="analogPrimaryControls" class="hidden mt-2 flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- Active Timers List (Full cards in Digital mode, compact queue in Analog mode) -->
+        <div id="floatingTimersList" class="space-y-2 max-h-44 overflow-y-auto"></div>
+
+        <!-- Custom Timer Creator -->
+        <form id="customTimerForm" novalidate class="flex items-center gap-1.5 pt-2 border-t border-stone-200/80">
+          <input id="customTimerLabel" type="text" placeholder="Label (e.g. Simmer)"
+            class="flex-1 min-w-0 bg-cream border border-stone-200 text-espresso placeholder-muted text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+          <input id="customTimerMinutes" type="number" min="0" step="any" inputmode="decimal" placeholder="Min"
+            class="w-16 bg-cream border border-stone-200 text-espresso placeholder-muted font-mono text-xs rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+          <button type="submit"
+            class="px-3 py-1.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition shrink-0 shadow-xs">
+            + Add
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1009,6 +1052,8 @@
       checkedIngredients: new Set(),
       completedSteps: new Set(),
       timers: [],
+      timerViewMode: "analog", // "analog" | "digital"
+      timerExpanded: false,
       cookMode: {
         active: false,
         currentStepIndex: 0,
@@ -1397,6 +1442,18 @@
       return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
     }
 
+    function syncTimerBottomClearance() {
+      requestAnimationFrame(() => {
+        const mainEl = document.getElementById("mainWorkspace");
+        const widgetEl = document.getElementById("floatingTimerWidget");
+        if (!mainEl || !widgetEl) return;
+        const rect = widgetEl.getBoundingClientRect();
+        // Add widget height + bottom offset (16px) + comfortable breathing room (40px)
+        const requiredPadding = Math.max(96, Math.ceil(rect.height + 56));
+        mainEl.style.paddingBottom = `${requiredPadding}px`;
+      });
+    }
+
     window.launchTimer = function(seconds, label = "Kitchen Timer") {
       const id = "tmr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       state.timers.push({
@@ -1407,6 +1464,7 @@
         running: true,
         ringing: false
       });
+      state.timerExpanded = true;
       renderTimers();
       showToast(`Started timer: ${label}`);
     };
@@ -1456,6 +1514,7 @@
           if (t.remainingSeconds === 0) {
             t.running = false;
             t.ringing = true;
+            state.timerExpanded = true;
             playChimeSound();
             showToast(`⏰ Timer finished: ${t.label}`);
           }
@@ -1464,81 +1523,238 @@
       if (needsRender) renderTimers();
     }, 1000);
 
+    function setTimerViewMode(mode) {
+      state.timerViewMode = mode === "digital" ? "digital" : "analog";
+      try { localStorage.setItem("mise_timer_mode", state.timerViewMode); } catch (_) {}
+      const analogBtn = document.getElementById("timerModeAnalogBtn");
+      const digitalBtn = document.getElementById("timerModeDigitalBtn");
+      if (analogBtn && digitalBtn) {
+        analogBtn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition ${
+          state.timerViewMode === "analog" ? "bg-terracotta text-white shadow-xs" : "text-muted hover:text-espresso"
+        }`;
+        digitalBtn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition ${
+          state.timerViewMode === "digital" ? "bg-terracotta text-white shadow-xs" : "text-muted hover:text-espresso"
+        }`;
+      }
+      renderTimers();
+    }
+
+    function setTimerWidgetExpanded(expanded) {
+      state.timerExpanded = Boolean(expanded);
+      const card = document.getElementById("floatingTimerCard");
+      const pill = document.getElementById("timerExpandPillBtn");
+      if (card) card.classList.toggle("hidden", !state.timerExpanded);
+      if (pill) {
+        pill.classList.toggle("hidden", state.timerExpanded);
+        pill.classList.toggle("inline-flex", !state.timerExpanded);
+      }
+      syncTimerBottomClearance();
+    }
+
+    function renderAnalogDial(primary) {
+      const stage = document.getElementById("analogTimerStage");
+      const container = document.getElementById("analogDialContainer");
+      const caption = document.getElementById("analogDialCaption");
+      const controls = document.getElementById("analogPrimaryControls");
+      if (!stage || !container) return;
+
+      if (state.timerViewMode !== "analog") {
+        stage.classList.add("hidden");
+        stage.classList.remove("flex");
+        return;
+      }
+
+      stage.classList.remove("hidden");
+      stage.classList.add("flex");
+
+      const radius = 52;
+      const circumference = 2 * Math.PI * radius;
+      const ratio = primary && primary.totalSeconds > 0
+        ? Math.max(0, Math.min(1, primary.remainingSeconds / primary.totalSeconds))
+        : 0;
+      const strokeOffset = circumference * (1 - ratio);
+      const handAngle = primary ? (1 - ratio) * 360 : 0;
+      const strokeColor = primary?.ringing ? "#C85A32" : primary?.running ? "#D9822B" : "#3D7A5B";
+
+      let ticks = "";
+      for (let i = 0; i < 12; i++) {
+        const major = i % 3 === 0;
+        ticks += `<line x1="64" y1="${major ? 8 : 10}" x2="64" y2="${major ? 15 : 13}" stroke="#78716C" stroke-width="${major ? 2 : 1}" opacity="${major ? 0.75 : 0.35}" transform="rotate(${i * 30} 64 64)" />`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 128 128" class="w-32 h-32">
+          <circle cx="64" cy="64" r="${radius}" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="5.5"></circle>
+          ${ticks}
+          <circle cx="64" cy="64" r="${radius}" fill="none" stroke="${strokeColor}" stroke-width="5.5" stroke-linecap="round"
+            stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${strokeOffset.toFixed(2)}" transform="rotate(-90 64 64)"></circle>
+          <line x1="64" y1="64" x2="64" y2="24" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"
+            transform="rotate(${handAngle.toFixed(2)} 64 64)" opacity="${primary ? 0.95 : 0.25}"></line>
+          <circle cx="64" cy="64" r="3.5" fill="#1F1D1A"></circle>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center pt-10 pointer-events-none">
+          <span class="font-mono text-xs font-bold tabular-nums ${primary?.ringing ? "text-terracotta" : "text-espresso"}">
+            ${primary ? (primary.ringing ? "DONE!" : formatClock(primary.remainingSeconds)) : "00:00"}
+          </span>
+        </div>
+      `;
+
+      if (primary) {
+        caption.textContent = `${primary.label}${primary.ringing ? " — Finished!" : primary.running ? " (running)" : " (paused)"}`;
+        controls.classList.remove("hidden");
+        controls.innerHTML = `
+          <button type="button" onclick="toggleTimer('${primary.id}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${primary.ringing ? "bg-terracotta text-white" : "bg-white hover:bg-sand border border-stone-200 text-espresso"}">
+            ${primary.ringing ? "Silence" : primary.running ? "⏸ Pause" : "▶ Resume"}
+          </button>
+          <button type="button" onclick="addMinuteToTimer('${primary.id}')"
+            class="px-2 py-1 rounded-lg bg-white hover:bg-sand border border-stone-200 text-espresso font-mono text-[11px] transition">
+            +1m
+          </button>
+          <button type="button" onclick="resetTimer('${primary.id}')" title="Reset"
+            class="px-2 py-1 rounded-lg bg-white hover:bg-sand border border-stone-200 text-espresso text-[11px] transition">
+            ↺
+          </button>
+          <button type="button" onclick="removeTimer('${primary.id}')" title="Dismiss"
+            class="px-2 py-1 rounded-lg hover:bg-red-50 text-muted hover:text-red-600 text-[11px] transition">
+            ✕
+          </button>
+        `;
+      } else {
+        caption.textContent = "Click any ⏱ time badge or add a timer";
+        controls.classList.add("hidden");
+        controls.innerHTML = "";
+      }
+    }
+
     function renderTimers() {
-      const headerListEl = document.getElementById("headerTimersList");
-      const headerSummaryEl = document.getElementById("headerTimersSummary");
-      const headerDotEl = document.getElementById("headerTimersDot");
+      const floatingListEl = document.getElementById("floatingTimersList");
+      const floatingDotEl = document.getElementById("floatingTimersDot");
+      const floatingCountEl = document.getElementById("floatingTimersCount");
+      const pillDotEl = document.getElementById("floatingPillDot");
+      const pillTextEl = document.getElementById("floatingPillText");
       const cookListEl = document.getElementById("cookTimersList");
       const cookSummaryEl = document.getElementById("cookTimersSummary");
       const cookDotEl = document.getElementById("cookTimersDot");
 
-      if (state.timers.length === 0) {
-        const emptyHtml = `<span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>`;
-        if (headerDotEl) headerDotEl.className = "w-2 h-2 rounded-full bg-stone-500";
-        if (headerSummaryEl) headerSummaryEl.textContent = "Timers";
-        if (headerListEl) headerListEl.innerHTML = emptyHtml;
+      setTimerWidgetExpanded(state.timerExpanded);
 
+      const activeCount = state.timers.filter(t => t.running).length;
+      const primary = state.timers.find(t => t.ringing) || state.timers.find(t => t.running) || state.timers[0] || null;
+
+      renderAnalogDial(primary);
+
+      const dotClass = activeCount > 0
+        ? "w-2 h-2 rounded-full bg-terracotta animate-pulse shrink-0"
+        : primary?.ringing
+          ? "w-2 h-2 rounded-full bg-terracotta animate-ping shrink-0"
+          : state.timers.length > 0
+            ? "w-2 h-2 rounded-full bg-saffron shrink-0"
+            : "w-2 h-2 rounded-full bg-stone-300 shrink-0";
+
+      if (floatingDotEl) floatingDotEl.className = dotClass;
+      if (pillDotEl) pillDotEl.className = dotClass;
+      if (floatingCountEl) floatingCountEl.textContent = String(state.timers.length);
+      if (pillTextEl) {
+        pillTextEl.textContent = primary
+          ? `${primary.ringing ? "DONE!" : formatClock(primary.remainingSeconds)}${state.timers.length > 1 ? ` (+${state.timers.length - 1})` : ""}`
+          : "Timers";
+      }
+
+      if (floatingListEl) {
+        const listTimers = state.timerViewMode === "analog"
+          ? state.timers.filter(t => !primary || t.id !== primary.id)
+          : state.timers;
+
+        if (listTimers.length === 0) {
+          floatingListEl.innerHTML = state.timerViewMode === "digital"
+            ? `<p class="text-[11px] text-muted bg-cream border border-stone-200/80 rounded-xl px-3 py-2.5 text-center">No active timers. Click any ⏱ badge or add one below.</p>`
+            : "";
+        } else {
+          floatingListEl.innerHTML = listTimers.map(t => {
+            const pct = t.totalSeconds > 0 ? Math.max(0, Math.min(100, Math.round((t.remainingSeconds / t.totalSeconds) * 100))) : 0;
+            const cardClass = t.ringing
+              ? "timer-ringing bg-terracotta-light border-terracotta text-espresso"
+              : "bg-cream border-stone-200/80 text-espresso";
+            const clockClass = t.ringing
+              ? "text-terracotta font-extrabold"
+              : t.running
+                ? "text-terracotta"
+                : "text-muted";
+
+            return `
+              <div class="rounded-2xl border px-3 py-2 transition ${cardClass}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-medium truncate ${t.ringing ? "text-espresso font-bold" : "text-muted"}" title="${escapeHtml(t.label)}">
+                      ${escapeHtml(t.label)}
+                    </div>
+                    <div class="font-mono text-sm font-bold tabular-nums ${clockClass}">
+                      ${t.ringing ? "DONE! 00:00" : formatClock(t.remainingSeconds)}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="toggleTimer('${t.id}')" title="${t.ringing ? "Silence" : t.running ? "Pause" : "Resume"}"
+                      class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-[11px] font-bold transition ${
+                        t.ringing ? "bg-terracotta text-white" : "bg-white hover:bg-sand border border-stone-200 text-espresso"
+                      }">
+                      ${t.ringing ? "■" : t.running ? "⏸" : "▶"}
+                    </button>
+                    <button type="button" onclick="addMinuteToTimer('${t.id}')" title="Add 1 minute"
+                      class="px-1.5 h-6 rounded-lg inline-flex items-center justify-center font-mono text-[10px] bg-white hover:bg-sand border border-stone-200 text-espresso transition">
+                      +1m
+                    </button>
+                    <button type="button" onclick="resetTimer('${t.id}')" title="Reset"
+                      class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-[11px] bg-white hover:bg-sand border border-stone-200 text-espresso transition">
+                      ↺
+                    </button>
+                    <button type="button" onclick="removeTimer('${t.id}')" title="Dismiss"
+                      class="w-6 h-6 rounded-lg inline-flex items-center justify-center text-[11px] hover:bg-red-50 text-muted hover:text-red-600 transition">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-1.5 w-full h-1 bg-sand rounded-full overflow-hidden">
+                  <div class="h-full ${t.ringing ? "bg-terracotta" : "bg-saffron"} transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      syncTimerBottomClearance();
+
+      // Keep Cook Mode header timers strip synchronized
+      if (state.timers.length === 0) {
         if (cookDotEl) cookDotEl.className = "w-2 h-2 rounded-full bg-stone-500";
         if (cookSummaryEl) cookSummaryEl.textContent = "Timers";
-        if (cookListEl) cookListEl.innerHTML = emptyHtml;
+        if (cookListEl) cookListEl.innerHTML = `<span class="text-[11px] text-stone-400">Click any time badge in a step or add custom</span>`;
         return;
       }
 
-      const activeCount = state.timers.filter(t => t.running).length;
-      const dotClass = activeCount > 0
-        ? "w-2 h-2 rounded-full bg-terracotta animate-pulse"
-        : "w-2 h-2 rounded-full bg-amber-400";
-      const summaryText = `Timers (${activeCount}/${state.timers.length})`;
-
-      const pillsHtml = state.timers.map(t => {
+      const cookSummaryText = `Timers (${activeCount}/${state.timers.length})`;
+      const cookPillsHtml = state.timers.map(t => {
         const pillStateClass = t.ringing
           ? "timer-ringing bg-terracotta-light border-terracotta text-espresso"
           : "bg-stone-800/95 border-stone-700/90 text-white";
-        const clockClass = t.ringing
-          ? "text-terracotta font-extrabold"
-          : t.running
-            ? "text-amber-300"
-            : "text-stone-400";
-
+        const clockClass = t.ringing ? "text-terracotta font-extrabold" : t.running ? "text-amber-300" : "text-stone-400";
         return `
           <div class="inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 shrink-0 transition ${pillStateClass}">
-            <span class="text-[11px] font-medium max-w-[130px] truncate ${t.ringing ? "text-espresso font-bold" : "text-stone-300"}" title="${escapeHtml(t.label)}">
-              ${escapeHtml(t.label)}
-            </span>
-            <span class="font-mono text-xs font-bold tabular-nums ${clockClass}">
-              ${t.ringing ? "DONE!" : formatClock(t.remainingSeconds)}
-            </span>
+            <span class="text-[11px] font-medium max-w-[130px] truncate ${t.ringing ? "text-espresso font-bold" : "text-stone-300"}" title="${escapeHtml(t.label)}">${escapeHtml(t.label)}</span>
+            <span class="font-mono text-xs font-bold tabular-nums ${clockClass}">${t.ringing ? "DONE!" : formatClock(t.remainingSeconds)}</span>
             <div class="flex items-center gap-0.5 pl-1 border-l ${t.ringing ? "border-terracotta/30" : "border-stone-700"}">
-              <button type="button" onclick="toggleTimer('${t.id}')" title="${t.ringing ? "Silence" : t.running ? "Pause" : "Resume"}"
-                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold transition ${
-                  t.ringing ? "bg-terracotta text-white" : "hover:bg-stone-700 text-stone-200"
-                }">
-                ${t.ringing ? "■" : t.running ? "⏸" : "▶"}
-              </button>
-              <button type="button" onclick="addMinuteToTimer('${t.id}')" title="Add 1 minute"
-                class="px-1.5 h-5 rounded-full inline-flex items-center justify-center font-mono text-[10px] hover:bg-stone-700 text-stone-300 transition">
-                +1m
-              </button>
-              <button type="button" onclick="resetTimer('${t.id}')" title="Reset timer"
-                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] hover:bg-stone-700 text-stone-300 transition">
-                ↺
-              </button>
-              <button type="button" onclick="removeTimer('${t.id}')" title="Dismiss timer"
-                class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] hover:bg-red-500/25 text-stone-400 hover:text-red-300 transition">
-                ✕
-              </button>
+              <button type="button" onclick="toggleTimer('${t.id}')" class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] font-bold">${t.ringing ? "■" : t.running ? "⏸" : "▶"}</button>
+              <button type="button" onclick="addMinuteToTimer('${t.id}')" class="px-1.5 h-5 rounded-full inline-flex items-center justify-center font-mono text-[10px]">+1m</button>
+              <button type="button" onclick="removeTimer('${t.id}')" class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[10px] hover:text-red-300">✕</button>
             </div>
           </div>
         `;
       }).join("");
 
-      if (headerDotEl) headerDotEl.className = dotClass;
-      if (headerSummaryEl) headerSummaryEl.textContent = summaryText;
-      if (headerListEl) headerListEl.innerHTML = pillsHtml;
-
       if (cookDotEl) cookDotEl.className = dotClass;
-      if (cookSummaryEl) cookSummaryEl.textContent = summaryText;
-      if (cookListEl) cookListEl.innerHTML = pillsHtml;
+      if (cookSummaryEl) cookSummaryEl.textContent = cookSummaryText;
+      if (cookListEl) cookListEl.innerHTML = cookPillsHtml;
     }
 
     /*************************************************************************
@@ -2968,6 +3184,7 @@
       renderInstructions();
       syncPrintOutputs();
       updateSidebarQuizBadge();
+      syncTimerBottomClearance();
       if (state.cookMode.active) renderCookModeStep();
     }
 
@@ -3633,6 +3850,17 @@
 
       bindCustomTimerForm("customTimerForm", "customTimerLabel", "customTimerMinutes");
       bindCustomTimerForm("cookCustomTimerForm", "cookCustomTimerLabel", "cookCustomTimerMinutes");
+
+      // Floating Bottom-Left Timer Widget Mode & Collapse Controls
+      let savedTimerMode = "analog";
+      try { savedTimerMode = localStorage.getItem("mise_timer_mode") || "analog"; } catch (_) {}
+      setTimerViewMode(savedTimerMode);
+
+      document.getElementById("timerModeAnalogBtn").addEventListener("click", () => setTimerViewMode("analog"));
+      document.getElementById("timerModeDigitalBtn").addEventListener("click", () => setTimerViewMode("digital"));
+      document.getElementById("timerCollapseBtn").addEventListener("click", () => setTimerWidgetExpanded(false));
+      document.getElementById("timerExpandPillBtn").addEventListener("click", () => setTimerWidgetExpanded(true));
+      window.addEventListener("resize", syncTimerBottomClearance);
 
       // Cook Mode Controls
       document.getElementById("startCookModeBtn").addEventListener("click", () => openCookModeAtStep(0));
