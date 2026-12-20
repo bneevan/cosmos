@@ -199,25 +199,20 @@
 
       <!-- Actions Bar -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Local Directory Recipe Switcher -->
-        <div class="relative hidden lg:block">
-          <select id="sampleSelect" aria-label="Select recipe from directory"
-            class="appearance-none bg-white border border-stone-200 hover:border-stone-300 text-espresso text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/30 transition max-w-[240px] truncate">
-            <option value="chapathi.json">Chapathi</option>
-            <option value="chocolate_cake.json">Chocolate Cake</option>
-            <option value="Eggless_Suji_Cake.json">Eggless Suji Cake</option>
-            <option value="Fluffy_Japanese_Soufflé_Pancakes.json">Fluffy Japanese Soufflé Pancakes</option>
-            <option value="high_protein_moong_dal_veg_pizza.json">High Protein Moong Dal Veg Pizza</option>
-            <option value="Iyengar_Style_Rava_Cake.json">Iyengar Style Rava Cake</option>
-            <option value="Japanese_No-Knead_Bread.json">Japanese No-Knead Bread</option>
-            <option value="kalathappam.json">Kalathappam</option>
-            <option value="madhurappam.json">Madhurappam</option>
-            <option value="vattayappam.json">Vattayappam</option>
+        <!-- Dynamic recipes.json Switcher -->
+        <div id="sampleSelectWrapper" class="relative hidden lg:block">
+          <select id="sampleSelect" aria-label="Load recipe from recipes.json"
+            class="appearance-none bg-white border border-stone-200 hover:border-stone-300 text-espresso text-xs sm:text-sm font-medium rounded-xl pl-3 pr-8 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-terracotta/30 transition max-w-[230px] truncate">
+            <option value="">Loading recipes.json…</option>
           </select>
           <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
           </svg>
         </div>
+        <!-- Shown instead of selector when recipes.json is missing -->
+        <span id="sampleSelectMissing" class="hidden items-center px-3 py-1.5 rounded-xl text-xs font-medium bg-saffron-light text-espresso border border-saffron/30">
+          recipes.json is missing
+        </span>
 
         <!-- Culinary Quiz Engine Button -->
         <button id="openQuizBtn" type="button"
@@ -344,22 +339,16 @@
       </div>
     </div>
 
-    <!-- Mobile Recipe Switcher Bar -->
-    <div class="lg:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
+    <!-- Mobile recipes.json Switcher Bar -->
+    <div id="mobileSampleBar" class="lg:hidden px-4 py-2 bg-sand/60 border-t border-stone-200/60 flex items-center justify-between gap-2">
       <label for="sampleSelectMobile" class="text-xs font-medium text-muted shrink-0">Recipe:</label>
       <select id="sampleSelectMobile"
         class="w-full bg-white border border-stone-200 text-espresso text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none">
-        <option value="chapathi.json">Chapathi</option>
-        <option value="chocolate_cake.json">Chocolate Cake</option>
-        <option value="Eggless_Suji_Cake.json">Eggless Suji Cake</option>
-        <option value="Fluffy_Japanese_Soufflé_Pancakes.json">Fluffy Japanese Soufflé Pancakes</option>
-        <option value="high_protein_moong_dal_veg_pizza.json">High Protein Moong Dal Veg Pizza</option>
-        <option value="Iyengar_Style_Rava_Cake.json">Iyengar Style Rava Cake</option>
-        <option value="Japanese_No-Knead_Bread.json">Japanese No-Knead Bread</option>
-        <option value="kalathappam.json">Kalathappam</option>
-        <option value="madhurappam.json">Madhurappam</option>
-        <option value="vattayappam.json">Vattayappam</option>
+        <option value="">Loading recipes.json…</option>
       </select>
+      <span id="sampleSelectMobileMissing" class="hidden w-full text-xs font-medium text-espresso bg-saffron-light border border-saffron/30 rounded-lg px-2.5 py-1.5 text-center">
+        recipes.json is missing
+      </span>
     </div>
   </header>
 
@@ -676,7 +665,7 @@
 
           <!-- Question Card -->
           <div class="bg-white rounded-2xl border border-stone-200/80 shadow-editorial p-5 sm:p-6">
-            <h4 id="quizQuestionText" class="font-serif text-xl sm:text-2xl font-bold text-espresso leading-snug"></h4>
+            <h4 id="quizQuestionText" class="font-serif text-xl sm:text-2xl font-bold text-espresso leading-snug whitespace-pre-line"></h4>
 
             <!-- Optional Hint -->
             <div class="mt-3">
@@ -1003,29 +992,19 @@
 
   <script>
     /*************************************************************************
-     * 1. DIRECTORY SCHEMA.ORG RECIPE MANIFEST (Same Directory JSON Files)
+     * 1. MANIFEST LOADER CONFIG (./recipes.json in Schema.org @graph format)
      *************************************************************************/
-    const DIRECTORY_RECIPES = [
-      { file: "chapathi.json", label: "Chapathi" },
-      { file: "chocolate_cake.json", label: "Chocolate Cake" },
-      { file: "Eggless_Suji_Cake.json", label: "Eggless Suji Cake" },
-      { file: "Fluffy_Japanese_Soufflé_Pancakes.json", label: "Fluffy Japanese Soufflé Pancakes" },
-      { file: "high_protein_moong_dal_veg_pizza.json", label: "High Protein Moong Dal Veg Pizza" },
-      { file: "Iyengar_Style_Rava_Cake.json", label: "Iyengar Style Rava Cake" },
-      { file: "Japanese_No-Knead_Bread.json", label: "Japanese No-Knead Bread" },
-      { file: "kalathappam.json", label: "Kalathappam" },
-      { file: "madhurappam.json", label: "Madhurappam" },
-      { file: "vattayappam.json", label: "Vattayappam" }
-    ];
+    const MANIFEST_URL = "./recipes.json";
 
     /*************************************************************************
      * 2. APPLICATION STATE
      *************************************************************************/
     const state = {
+      manifestEntries: [], // [{ name, url }]
+      recipeCache: {},     // url -> parsed Schema.org Recipe object
+      activeRecipeUrl: null,
       rawSchema: null,
       recipe: null,
-      activeRecipeFile: null,
-      recipeFileCache: {},
       scaleFactor: 1,
       checkedIngredients: new Set(),
       completedSteps: new Set(),
@@ -1055,10 +1034,10 @@
         webEnrichEnabled: true,
         questions: [],
         currentIndex: 0,
-        answers: [], // { selectedIdx, isCorrect }
-        webFacts: [], // { term, title, extract, url }
-        webCache: {}, // term -> fact or null
-        bestScoresByRecipe: {} // recipeName -> { score, total }
+        answers: [],
+        webFacts: [],
+        webCache: {},
+        bestScoresByRecipe: {}
       }
     };
 
@@ -1586,6 +1565,7 @@
 
     function buildFullRecipeSpeechQueue() {
       const r = state.recipe;
+      if (!r) return [];
       const queue = [];
 
       const introParts = [r.name];
@@ -1629,6 +1609,7 @@
 
     function buildIngredientsSpeechQueue() {
       const r = state.recipe;
+      if (!r) return [];
       return r.ingredients.map((ing, idx) => {
         const plain = getPlainScaledIngredient(ing, state.scaleFactor);
         return {
@@ -1642,6 +1623,7 @@
 
     function buildStepsSpeechQueue(startStepIdx = 0) {
       const r = state.recipe;
+      if (!r) return [];
       const queue = [];
       let lastSection = null;
       for (let idx = startStepIdx; idx < r.steps.length; idx++) {
@@ -1809,155 +1791,10 @@
           hint: "You want trapped steam and even bottom heat without high-pressure steam blasts.",
           rationale: "Keeping the gasket traps gentle steam while removing the weight prevents dangerous pressure buildup, allowing the cake to rise evenly and develop crisp caramelized edges.",
           webTerm: "Pressure cooking"
-        },
-        {
-          category: "Batter Chemistry",
-          question: "Why should the hot melted jaggery syrup be poured slowly while stirring the rice batter continuously?",
-          options: [
-            "To prevent raw rice starch from clumping into cooked lumps",
-            "To whip air bubbles into the batter like a meringue",
-            "To cool the jaggery below room temperature before cooking",
-            "To separate the cardamom oil from the water"
-          ],
-          correctIndex: 0,
-          hint: "Consider what happens when boiling liquid hits raw starch in one spot.",
-          rationale: "Hot syrup can partially gelatinize raw rice flour on contact; continuous stirring distributes the heat evenly, producing a smooth, lump-free batter with a delicate lacy texture.",
-          webTerm: "Jaggery"
-        },
-        {
-          category: "Heat Control",
-          question: "What is the purpose of cooking on high flame for the first 2 minutes before dropping to the lowest flame for 15 minutes?",
-          options: [
-            "High initial heat forms the porous lacy holes and crisp base",
-            "High heat evaporates all water before steaming begins",
-            "High heat activates yeast fermentation inside the cooker",
-            "High heat melts the fried shallots into the batter"
-          ],
-          correctIndex: 0,
-          hint: "Think about how the signature vertical pores (kuzhi) form when batter hits a hot vessel.",
-          rationale: "Pouring batter into piping-hot oil and holding high heat for 2 minutes generates rapid steam channels upward through the batter, creating Kalathappam's prized honeycomb pores.",
-          webTerm: "Coconut oil"
-        }
-      ],
-      sourdough: [
-        {
-          category: "Baking Science",
-          question: "What is the primary purpose of the 45-minute autolyse (resting flour and water before adding salt and starter)?",
-          options: [
-            "Hydrates flour and activates enzymes to form gluten naturally",
-            "Kills wild bacteria before introducing the starter",
-            "Causes rapid carbon dioxide production for initial rise",
-            "Caramelizes the whole wheat bran for darker crust color"
-          ],
-          correctIndex: 0,
-          hint: "Autolyse happens before any leavening or salt is present.",
-          rationale: "Resting flour and water allows protease and amylase enzymes to hydrate proteins and begin passive gluten development, improving dough extensibility with less kneading.",
-          webTerm: "Sourdough"
-        },
-        {
-          category: "Technique & Method",
-          question: "Why does the recipe use gentle coil folds spaced 30 minutes apart instead of vigorous machine kneading?",
-          options: [
-            "Builds dough tension while preserving delicate fermentation gas",
-            "Prevents the sea salt from dissolving too quickly",
-            "Removes excess moisture from high-hydration dough",
-            "Speeds up the overnight cold proof by half"
-          ],
-          correctIndex: 0,
-          hint: "High-hydration sourdough relies on trapped gas bubbles for an open crumb.",
-          rationale: "Coil folds align the gluten network gradually across bulk fermentation without tearing or degassing the airy pockets created by wild yeast.",
-          webTerm: "Gluten"
-        },
-        {
-          category: "Oven Physics",
-          question: "Why is the sourdough boule baked covered inside a preheated Dutch oven for the first 20 minutes?",
-          options: [
-            "Trapped steam keeps the crust supple for maximum oven spring",
-            "The lid blocks heat so the interior cooks before the crust",
-            "It prevents lactic acid from evaporating during baking",
-            "It stops the dough from absorbing ambient oven humidity"
-          ],
-          correctIndex: 0,
-          hint: "What happens if a bread crust hardens too early in the bake?",
-          rationale: "The lidded Dutch oven traps moisture released by the dough, creating a steamy environment that delays crust setting so the loaf expands fully before browning uncovered.",
-          webTerm: "Dutch oven"
-        },
-        {
-          category: "Fermentation",
-          question: "What benefit does the 12-hour cold proof in the refrigerator provide?",
-          options: [
-            "Slows yeast while enhancing complex tang and crisp scoring",
-            "Doubles the rate of yeast multiplication overnight",
-            "Eliminates all gluten elasticity before baking",
-            "Replaces the need to preheat the Dutch oven"
-          ],
-          correctIndex: 0,
-          hint: "Think about both flavor development and handling cold dough with a lame.",
-          rationale: "Cold retardation slows yeast activity while allowing organic acids to develop deeper flavor, and firming the chilled dough makes clean scoring much easier.",
-          webTerm: "Proofing (baking technique)"
-        }
-      ],
-      shakshuka: [
-        {
-          category: "Flavor Chemistry",
-          question: "Why are garlic, rose harissa, cumin, and smoked paprika cooked briefly in oil before adding the tomatoes?",
-          options: [
-            "Blooming in fat releases oil-soluble aromatic compounds",
-            "Cooking spices in oil removes all capsaicin heat",
-            "High oil heat neutralizes the acidity of tomatoes",
-            "It thickens the sauce by gelatinizing spice starches"
-          ],
-          correctIndex: 0,
-          hint: "Many volatile flavor molecules in spices dissolve better in oil than in water.",
-          rationale: "Blooming spices in warm oil unlocks fat-soluble flavor compounds and deepens aroma, whereas adding them straight to watery tomatoes yields a flatter taste.",
-          webTerm: "Shakshouka"
-        },
-        {
-          category: "Technique & Method",
-          question: "Why should the crushed tomato base simmer until thickened enough to hold a spoon trail before cracking in the eggs?",
-          options: [
-            "A thick sauce supports shallow wells so eggs stay intact",
-            "Thin sauce prevents egg whites from ever coagulating",
-            "Simmering turns tomato pectin into a hard crust",
-            "Thickening lowers the skillet temperature below 60°C"
-          ],
-          correctIndex: 0,
-          hint: "Think about what happens when you crack an egg into a watery soup vs. a thick ragout.",
-          rationale: "Reducing excess water concentrates tomato flavor and creates a sturdy base that cradles each egg neatly in its well rather than letting whites disperse.",
-          webTerm: "Harissa"
-        },
-        {
-          category: "Heat Control",
-          question: "Why is the skillet covered for 6 minutes after cracking the eggs into the sauce?",
-          options: [
-            "Trapped steam sets the tops of the whites while keeping yolks jammy",
-            "Covering prevents the feta cheese from melting too fast",
-            "It boils the eggs rapidly to achieve fully hard yolks",
-            "It reduces the sauce by half while eggs cook"
-          ],
-          correctIndex: 0,
-          hint: "Bottom heat cooks the underside of the egg; how does the top of the white cook?",
-          rationale: "Covering traps gentle steam above the skillet so the translucent egg whites set evenly on top before bottom heat overcooks the creamy yolks.",
-          webTerm: "Poaching (cooking)"
-        },
-        {
-          category: "Flavor Balance",
-          question: "What culinary role do crumbled feta and fresh herbs play as a final garnish off the heat?",
-          options: [
-            "Add salty creaminess and bright freshness against smoky acidity",
-            "Bind the tomato sauce together as an emulsifier",
-            "Lower the spice level by chemically neutralizing cumin",
-            "Cook the remaining raw egg whites through residual heat"
-          ],
-          correctIndex: 0,
-          hint: "Contrast rich, smoky, acidic tomato sauces with cold, bright toppings.",
-          rationale: "Salty sheep's milk feta and fresh herbs provide temperature, texture, and flavor contrast—brightening the rich, smoky harissa-tomato base right before serving.",
-          webTerm: "Feta"
         }
       ]
     };
 
-    // Culinary science concept bank used dynamically for ANY imported Schema.org recipe
     const CULINARY_SCIENCE_PATTERNS = [
       {
         regex: /\bbaking soda\b|\bsodium bicarbonate\b/i,
@@ -2050,19 +1887,19 @@
         rationale: "Garlic has low water content and high sugar concentration, so it burns quickly and develops acrid bitterness if left over high heat."
       },
       {
-        regex: /\byogurt\b|\bcurd\b|\bbuttermilk\b/i,
-        category: "Culinary Science",
-        webTerm: "Yogurt",
-        question: "What functional benefit does yogurt or curd add to doughs, batters, or marinades?",
+        regex: /\bcoconut milk\b/i,
+        category: "Heat Control",
+        webTerm: "Coconut milk",
+        question: "Why is thick coconut milk usually stirred in at the end over low heat rather than boiled vigorously?",
         options: [
-          "Lactic acid tenderizes proteins and adds subtle moisture",
-          "Increases pH to make the dish strongly alkaline",
-          "Prevents gluten from hydrating with water",
-          "Replaces salt as the primary seasoning"
+          "Vigorous boiling can split the fat emulsion and curdle the sauce",
+          "Boiling prevents coconut aroma from dissolving",
+          "Thick coconut milk turns bitter above 60°C",
+          "High heat turns coconut milk into solid butter immediately"
         ],
         correctIndex: 0,
-        hint: "Think about the mild acidity and dairy fats in cultured yogurt.",
-        rationale: "Yogurt's gentle lactic acidity tenderizes gluten or meat proteins while its fats and moisture keep the final dish soft and supple."
+        hint: "Think about how creamy emulsions behave under a hard rolling boil.",
+        rationale: "Simmering coconut milk gently preserves its silky emulsion; hard boiling can break the fats and cause separation."
       },
       {
         regex: /\bsimmer\b/i,
@@ -2083,7 +1920,7 @@
         regex: /\bsalt\b/i,
         category: "Flavor Science",
         webTerm: "Salt",
-        question: "Even in sweet dishes or doughs, why is a pinch of salt included?",
+        question: "Why is salt an essential seasoning across both savory and sweet recipes?",
         options: [
           "Enhances flavor perception, balances sweetness, and strengthens structure",
           "Increases the boiling point of batter by 20 degrees",
@@ -2092,26 +1929,10 @@
         ],
         correctIndex: 0,
         hint: "Salt suppresses bitterness and sharpens sweet and savory notes.",
-        rationale: "Salt suppresses bitter receptors while amplifying sweetness and aroma; in wheat doughs, it also tightens gluten strands and moderates fermentation."
-      },
-      {
-        regex: /\bflour\b|\bdough\b|\bknead\b/i,
-        category: "Baking Science",
-        webTerm: "Gluten",
-        question: "What happens when wheat flour is hydrated and worked into a dough?",
-        options: [
-          "Glutenin and gliadin proteins link into an elastic gluten network",
-          "Starch molecules evaporate to leave pure protein",
-          "Baking enzymes convert all water into oil",
-          "Flour turns acidic to preserve the dough"
-        ],
-        correctIndex: 0,
-        hint: "This protein matrix traps gas and gives breads their chew.",
-        rationale: "Hydrating wheat flour enables glutenin and gliadin proteins to bond into gluten, providing the elasticity and strength needed to hold shape and trap steam or gas."
+        rationale: "Salt suppresses bitter receptors while amplifying sweetness and aroma; in wheat doughs, it also tightens gluten strands."
       }
     ];
 
-    // Fetch live culinary fact from Wikipedia (CORS-friendly MediaWiki + REST Summary API)
     async function fetchWikipediaConcept(term) {
       const cleanTerm = String(term || "").trim();
       if (!cleanTerm) return null;
@@ -2124,7 +1945,6 @@
       const timeoutId = setTimeout(() => controller.abort(), 4500);
 
       try {
-        // 1. Search Wikipedia for the best matching article title
         const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanTerm)}&srlimit=1&format=json&origin=*`;
         const searchResp = await fetch(searchUrl, { signal: controller.signal });
         if (!searchResp.ok) throw new Error("Search failed");
@@ -2135,7 +1955,6 @@
           return null;
         }
 
-        // 2. Fetch concise summary from Wikipedia REST API
         const summaryUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topHit.title.replace(/ /g, "_"))}`;
         const sumResp = await fetch(summaryUrl, { signal: controller.signal });
         if (!sumResp.ok) throw new Error("Summary failed");
@@ -2146,7 +1965,6 @@
           return null;
         }
 
-        // Keep first 2 sentences for clean reading
         const sentences = sumData.extract.match(/[^.!?]+[.!?]+/g) || [sumData.extract];
         const conciseExtract = sentences.slice(0, 2).join(" ").trim();
 
@@ -2167,25 +1985,19 @@
       }
     }
 
-    // Extract clean culinary concepts from any Schema.org recipe for web lookup
     function extractLookupTermsFromRecipe(recipe) {
       const terms = [];
-      // Dish core name (before parentheses)
       const baseName = recipe.name.replace(/\([^)]*\)/g, "").trim();
       if (baseName) terms.push(baseName);
 
-      // Cuisine
       if (recipe.cuisines.length > 0) {
         const firstCuisine = recipe.cuisines[0].split(/[\/,]/)[0].trim();
         if (firstCuisine) terms.push(`${firstCuisine} cuisine`);
       }
 
-      // Notable ingredients
       const knownIngredients = [
-        "Jaggery", "Cardamom", "Cumin", "Shallot", "Coconut oil",
-        "Sourdough", "Harissa", "Feta", "Shakshouka", "Turmeric",
-        "Garam masala", "Saffron", "Ghee", "Tamarind", "Basmati",
-        "Paneer", "Miso", "Tahini", "Ricotta", "Paprika", "Coriander"
+        "Coconut milk", "Curry leaf", "Cardamom", "Cumin", "Shallot", "Coconut oil",
+        "Appam", "Jaggery", "Turmeric", "Garam masala", "Ghee", "Tamarind", "Basmati", "Pilaf"
       ];
       const fullText = (recipe.ingredients.join(" ") + " " + recipe.steps.map(s => s.text).join(" ")).toLowerCase();
       knownIngredients.forEach(item => {
@@ -2210,7 +2022,6 @@
       };
     }
 
-    // Build a practical Kitchen Math / Batch Scaling question dynamically from the recipe's ingredients
     function buildScalingMathQuestion(recipe) {
       const numericIngs = recipe.ingredients.filter(ing => /^\d+(?:\.\d+|\s+\d+\/\d+|\/\d+)?\s+/.test(ing.trim()));
       if (numericIngs.length === 0) return null;
@@ -2220,7 +2031,6 @@
       const targetFactor = factorChoices[Math.floor(Math.random() * factorChoices.length)];
       const correctText = getPlainScaledIngredient(picked, targetFactor);
 
-      // Build distinct, plausible wrong scalings
       const wrongFactors = [targetFactor * 2, targetFactor * 0.5, targetFactor + 1, targetFactor + 0.5]
         .filter(f => f > 0 && f !== targetFactor && f !== 1);
       const distractors = [];
@@ -2231,8 +2041,8 @@
         }
         if (distractors.length === 3) break;
       }
-      if (distractors.length < 3) {
-        if (!distractors.includes(picked) && picked !== correctText) distractors.push(picked);
+      if (distractors.length < 3 && !distractors.includes(picked) && picked !== correctText) {
+        distractors.push(picked);
       }
       while (distractors.length < 3) {
         distractors.push(getPlainScaledIngredient(picked, targetFactor + distractors.length + 2));
@@ -2248,7 +2058,6 @@
       });
     }
 
-    // Helper: strip leading measurements/units to get a clean display name for an ingredient
     function extractCleanIngredientLabel(ing) {
       return ing
         .replace(/^\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:to|-)\s*(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?))?\s*(?:cups?|tbsp|tablespoons?|tsp|teaspoons?|g|grams?|kg|ml|l|oz|lb|pinch(?:es)?|cloves?|cans?|slices?)?\b\s*(?:of\s+)?/i, "")
@@ -2258,17 +2067,15 @@
         .replace(/^./, c => c.toUpperCase());
     }
 
-    // Build an Ingredient Recall question ("Which ingredient is NOT required?")
     function buildIngredientRecallQuestion(recipe) {
       if (!recipe.ingredients || recipe.ingredients.length < 3) return null;
 
       const allIngLower = recipe.ingredients.join(" ").toLowerCase();
       const distractorPool = [
-        "Soy sauce", "Heavy whipping cream", "Cinnamon stick", "Fresh basil leaves",
-        "Unsalted butter", "Parmesan cheese", "Lemon zest", "Toasted sesame oil",
-        "Star anise", "Balsamic vinegar", "Maple syrup", "Black mustard seeds",
-        "Bay leaves", "Raw honey", "Grated nutmeg", "Cornstarch", "Apple cider vinegar",
-        "Curry leaves", "Tamarind paste", "Garam masala", "Vanilla extract", "Worcestershire sauce"
+        "Soy sauce", "Heavy whipping cream", "Fresh basil leaves",
+        "Parmesan cheese", "Lemon zest", "Toasted sesame oil",
+        "Balsamic vinegar", "Maple syrup", "Raw honey",
+        "Cornstarch", "Apple cider vinegar", "Vanilla extract", "Worcestershire sauce"
       ];
 
       const validDistractors = distractorPool.filter(d => {
@@ -2278,8 +2085,6 @@
       if (validDistractors.length === 0) return null;
 
       const oddOneOut = validDistractors[Math.floor(Math.random() * validDistractors.length)];
-
-      // Pick 3 distinct real ingredients
       const cleanedReal = recipe.ingredients
         .map(extractCleanIngredientLabel)
         .filter((v, i, arr) => v.length >= 3 && arr.indexOf(v) === i);
@@ -2293,11 +2098,10 @@
         options: [oddOneOut, ...shuffledReal],
         correctIndex: 0,
         hint: `Three of these are part of the ${recipe.ingredients.length}-ingredient mise en place list for this dish.`,
-        rationale: `${oddOneOut} is not used in "${recipe.name}". The recipe specifically calls for ${shuffledReal.join(", ")} (among its ${recipe.ingredients.length} total ingredients).`
+        rationale: `${oddOneOut} is not used in "${recipe.name}". The recipe calls for ${shuffledReal.join(", ")} among its ${recipe.ingredients.length} total ingredients.`
       });
     }
 
-    // Build an Ingredient Proportions & Quantities question (exact 1x batch measurement)
     function buildIngredientProportionQuestion(recipe) {
       if (!recipe.ingredients || recipe.ingredients.length === 0) return null;
 
@@ -2312,13 +2116,12 @@
         const restPart = m[3].trim();
         if (!restPart || restPart.length < 3) return;
         const originalMeasure = unitPart ? `${numPart} ${unitPart}` : numPart;
-        candidates.push({ ing, numPart, unitPart, restPart, originalMeasure });
+        candidates.push({ ing, restPart, originalMeasure });
       });
 
       if (candidates.length === 0) return null;
       const picked = candidates[Math.floor(Math.random() * candidates.length)];
 
-      // Generate 3 realistic wrong proportions using the same unit
       const scaleMeasure = (measureStr, mult) =>
         measureStr.replace(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/g, tok => {
           let val = 0;
@@ -2335,9 +2138,8 @@
           return isNaN(val) ? tok : formatScaledNumber(Math.max(0.25, val * mult));
         });
 
-      const multipliers = [0.5, 2, 3, 1.5, 4, 0.25];
       const distractors = [];
-      for (const mult of multipliers) {
+      for (const mult of [0.5, 2, 3, 1.5, 4, 0.25]) {
         const wrong = scaleMeasure(picked.originalMeasure, mult);
         if (wrong !== picked.originalMeasure && !distractors.includes(wrong)) {
           distractors.push(wrong);
@@ -2353,11 +2155,10 @@
         options: [picked.originalMeasure, ...distractors],
         correctIndex: 0,
         hint: `Think carefully about the balance of ${picked.restPart} relative to the other core ingredients.`,
-        rationale: `A standard 1× batch of "${recipe.name}" calls for "${picked.ing}". Maintaining this proportion keeps the texture and flavor balanced.`
+        rationale: `A standard 1× batch of "${recipe.name}" calls for "${picked.ing}".`
       });
     }
 
-    // Build a Step Timing & Duration question from explicit times mentioned in the steps (or prep/cook metadata)
     function buildStepTimingQuestion(recipe) {
       const timeRegex = /\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
       const matches = [];
@@ -2367,14 +2168,13 @@
         timeRegex.lastIndex = 0;
         while ((m = timeRegex.exec(step.text)) !== null) {
           const amount = parseFloat(m[1]);
-          const unitRaw = m[2];
           if (!isNaN(amount) && amount > 0) {
             matches.push({
               stepIdx: idx,
               stepName: step.name || `Step ${idx + 1}`,
               stepText: step.text,
               amount,
-              unitRaw,
+              unitRaw: m[2],
               fullMatch: m[0]
             });
           }
@@ -2384,46 +2184,21 @@
       if (matches.length > 0) {
         const picked = matches[Math.floor(Math.random() * matches.length)];
         const unitLower = picked.unitRaw.toLowerCase();
-        const isHour = unitLower.startsWith("h");
-        const isMin = unitLower.startsWith("m");
-
-        // Extract the specific sentence containing the timing and mask the duration
         const sentences = picked.stepText.match(/[^.!?]+[.!?]*/g) || [picked.stepText];
         const targetSentence = sentences.find(s => s.includes(picked.fullMatch)) || picked.stepText;
         const maskedSentence = targetSentence.trim().replace(picked.fullMatch, "_____");
 
-        // Generate 3 plausible alternative durations
         const formatDur = (val, unit) => {
           const clean = Number.isInteger(val) ? val : Number(val.toFixed(1));
           const plural = clean === 1 ? unit.replace(/s$/, "") : unit.endsWith("s") ? unit : unit + "s";
           return `${clean} ${plural}`;
         };
 
-        const wrongCandidates = [];
-        if (isHour) {
-          wrongCandidates.push(
-            formatDur(Math.max(1, Math.round(picked.amount / 2)), "hours"),
-            formatDur(Math.round(picked.amount * 2), "hours"),
-            "30 minutes",
-            formatDur(picked.amount + 2, "hours"),
-            "45 minutes"
-          );
-        } else if (isMin) {
-          wrongCandidates.push(
-            formatDur(Math.max(1, Math.round(picked.amount / 3)), "minutes"),
-            formatDur(Math.round(picked.amount * 2), "minutes"),
-            formatDur(picked.amount + 10, "minutes"),
-            picked.amount <= 5 ? "45 seconds" : "1 hour",
-            formatDur(picked.amount + 5, "minutes")
-          );
-        } else {
-          wrongCandidates.push(
-            formatDur(Math.max(10, Math.round(picked.amount / 3)), "seconds"),
-            formatDur(Math.round(picked.amount * 2), "seconds"),
-            "5 minutes",
-            "10 minutes"
-          );
-        }
+        const wrongCandidates = unitLower.startsWith("h")
+          ? [formatDur(Math.max(1, Math.round(picked.amount / 2)), "hours"), formatDur(Math.round(picked.amount * 2), "hours"), "30 minutes", formatDur(picked.amount + 2, "hours")]
+          : unitLower.startsWith("m")
+            ? [formatDur(Math.max(1, Math.round(picked.amount / 3)), "minutes"), formatDur(Math.round(picked.amount * 2), "minutes"), formatDur(picked.amount + 10, "minutes"), picked.amount <= 5 ? "45 seconds" : "1 hour"]
+            : [formatDur(Math.max(10, Math.round(picked.amount / 3)), "seconds"), formatDur(Math.round(picked.amount * 2), "seconds"), "5 minutes", "10 minutes"];
 
         const distractors = wrongCandidates
           .filter((v, i, arr) => v.toLowerCase() !== picked.fullMatch.toLowerCase() && arr.indexOf(v) === i)
@@ -2434,12 +2209,11 @@
           question: `Timing Check (${picked.stepName}): How much time is required in this step?\n"${maskedSentence}"`,
           options: [picked.fullMatch, ...distractors],
           correctIndex: 0,
-          hint: `Consider whether this step involves quick active cooking, gentle simmering, or extended resting/soaking.`,
+          hint: "Consider whether this step involves quick active cooking, gentle simmering, or extended resting.",
           rationale: `In Step ${picked.stepIdx + 1} (${picked.stepName}), the recipe specifies ${picked.fullMatch}: "${targetSentence.trim()}"`
         });
       }
 
-      // Fallback to cookTime / totalTime metadata if no step mentions an inline duration
       const metaTime = recipe.cookTime || recipe.totalTime || recipe.prepTime;
       const metaLabel = recipe.cookTime ? "cook time" : recipe.totalTime ? "total time" : "prep time";
       if (!metaTime) return null;
@@ -2458,7 +2232,6 @@
       });
     }
 
-    // Build a 3-Step Chronological Sequence question from any recipe with >= 4 steps
     function buildThreeStepOrderQuestion(recipe) {
       if (!recipe.steps || recipe.steps.length < 4) return null;
 
@@ -2476,49 +2249,31 @@
       const a = summarize(recipe.steps[i]);
       const b = summarize(recipe.steps[j]);
       const c = summarize(recipe.steps[k]);
-
       if (a === b || b === c || a === c) return null;
-
-      const correctOrder = `${a} → ${b} → ${c}`;
-      const distractors = [
-        `${b} → ${a} → ${c}`,
-        `${a} → ${c} → ${b}`,
-        `${c} → ${b} → ${a}`
-      ];
 
       return shuffleQuestionOptions({
         category: "Step Sequence",
         question: `Which of the following shows the correct chronological sequence of steps for "${recipe.name}"?`,
-        options: [correctOrder, ...distractors],
+        options: [`${a} → ${b} → ${c}`, `${b} → ${a} → ${c}`, `${a} → ${c} → ${b}`, `${c} → ${b} → ${a}`],
         correctIndex: 0,
         hint: "Trace the dish from initial preparation through cooking and finishing.",
-        rationale: `The correct workflow progresses from Step ${i + 1} (${a}), then Step ${j + 1} (${b}), and finally Step ${k + 1} (${c}).`
+        rationale: `The workflow progresses from Step ${i + 1} (${a}), then Step ${j + 1} (${b}), and finally Step ${k + 1} (${c}).`
       });
     }
 
-    // Build a Method Sequencing question from any recipe with >= 3 steps
     function buildMethodSequenceQuestion(recipe) {
       if (recipe.steps.length < 3) return null;
       const idx = Math.min(recipe.steps.length - 1, Math.max(1, Math.floor(recipe.steps.length / 2)));
-      const targetStep = recipe.steps[idx];
-      const prevStep = recipe.steps[idx - 1];
-
-      const summarizeStep = (s, i) => s.name || s.text.split(/[.!?]/)[0].slice(0, 72) + (s.text.length > 72 ? "…" : "");
-      const correctLabel = summarizeStep(prevStep, idx - 1);
-      const targetLabel = summarizeStep(targetStep, idx);
+      const summarizeStep = (s) => s.name || s.text.split(/[.!?]/)[0].slice(0, 72) + (s.text.length > 72 ? "…" : "");
+      const correctLabel = summarizeStep(recipe.steps[idx - 1]);
+      const targetLabel = summarizeStep(recipe.steps[idx]);
 
       const otherSteps = recipe.steps
-        .map((s, i) => ({ label: summarizeStep(s, i), i }))
+        .map((s, i) => ({ label: summarizeStep(s), i }))
         .filter(item => item.i !== idx && item.i !== idx - 1)
         .map(item => item.label);
 
-      const fallbackDistractors = [
-        "Serve immediately without resting",
-        "Discard all reserved cooking oil",
-        "Freeze the mixture overnight before mixing"
-      ];
-
-      const distractors = [...otherSteps, ...fallbackDistractors]
+      const distractors = [...otherSteps, "Serve immediately without resting", "Discard all reserved cooking oil", "Freeze the mixture overnight"]
         .filter((v, i, arr) => v !== correctLabel && arr.indexOf(v) === i)
         .slice(0, 3);
 
@@ -2528,26 +2283,19 @@
         options: [correctLabel, ...distractors],
         correctIndex: 0,
         hint: "Review the mise en place and cooking progression from prep to finish.",
-        rationale: `Completing "${correctLabel}" right before "${targetLabel}" ensures the components are properly prepared and at the right temperature for the next stage.`
+        rationale: `Completing "${correctLabel}" right before "${targetLabel}" ensures the components are prepared properly.`
       });
     }
 
-    // Build a Web-Enriched Concept Question from a live Wikipedia summary
     function buildWebConceptQuestion(fact, allFacts) {
       if (!fact || !fact.extract || fact.extract.length < 40) return null;
 
-      // Mask the concept title in the summary to create a conceptual identification question
       const escapedTitle = fact.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const masked = fact.extract.replace(new RegExp(`\\b${escapedTitle}\\b`, "gi"), "this culinary concept");
 
       const distractorPool = [
         ...allFacts.filter(f => f.title !== fact.title).map(f => f.title),
-        "Emulsification",
-        "Caramelization",
-        "Blanching",
-        "Fermentation",
-        "Sous-vide",
-        "Braising"
+        "Emulsification", "Caramelization", "Blanching", "Fermentation", "Sous-vide", "Braising"
       ].filter((v, i, arr) => v.toLowerCase() !== fact.title.toLowerCase() && arr.indexOf(v) === i);
 
       return shuffleQuestionOptions({
@@ -2562,14 +2310,6 @@
       });
     }
 
-    function detectPresetKeyForRecipe(recipe) {
-      const lowerName = recipe.name.toLowerCase();
-      if (lowerName.includes("kalathappam")) return "kalathappam";
-      if (lowerName.includes("sourdough")) return "sourdough";
-      if (lowerName.includes("shakshuka")) return "shakshuka";
-      return null;
-    }
-
     async function generateRecipeQuiz() {
       const r = state.recipe;
       if (!r) return;
@@ -2582,8 +2322,7 @@
 
       renderQuizModalView();
 
-      // 1. Determine web lookup terms and fetch live culinary facts in parallel (if enabled)
-      const presetKey = detectPresetKeyForRecipe(r);
+      const presetKey = r.name.toLowerCase().includes("kalathappam") ? "kalathappam" : null;
       const curatedBase = presetKey ? CURATED_RECIPE_QUIZZES[presetKey] : [];
       const webFactsMap = {};
 
@@ -2612,28 +2351,22 @@
         });
       }
 
-      // 2. Assemble balanced 8-question mastery quiz covering Ingredients, Proportions, Timing, Sequence, Science, Math & Web Facts
       const assembled = [];
 
-      // (A) Ingredient Recall
       const recallQ = buildIngredientRecallQuestion(r);
       if (recallQ) assembled.push(recallQ);
 
-      // (B) Ingredient Proportions & Quantities
       const propQ = buildIngredientProportionQuestion(r);
       if (propQ) assembled.push(propQ);
 
-      // (C) Step Timing & Duration
       const timingQ = buildStepTimingQuestion(r);
       if (timingQ) assembled.push(timingQ);
 
-      // (D) Step Sequencing (alternates between 3-step chronological order and immediate-before workflow)
       const seqQ = (r.steps.length >= 4 && Math.random() > 0.35)
         ? buildThreeStepOrderQuestion(r) || buildMethodSequenceQuestion(r)
         : buildMethodSequenceQuestion(r);
       if (seqQ) assembled.push(seqQ);
 
-      // (E) Curated or Dynamic Culinary Science Questions (pick up to 2 for variety on refresh)
       const sciencePool = [];
       curatedBase.forEach(q => {
         const matchedFact = q.webTerm ? webFactsMap[q.webTerm.toLowerCase()] : null;
@@ -2667,22 +2400,18 @@
       const selectedScience = [...sciencePool].sort(() => Math.random() - 0.5).slice(0, 2);
       assembled.push(...selectedScience);
 
-      // (F) Kitchen Math / Batch Scaling
       const mathQ = buildScalingMathQuestion(r);
       if (mathQ) assembled.push(mathQ);
 
-      // (G) Live Web-Enriched Concept Identification Question (if Wikipedia facts were fetched)
       if (state.quiz.webFacts.length > 0) {
         const pickedFact = state.quiz.webFacts[Math.floor(Math.random() * state.quiz.webFacts.length)];
         const webQ = buildWebConceptQuestion(pickedFact, state.quiz.webFacts);
         if (webQ) assembled.push(webQ);
       } else if (sciencePool.length > 2) {
-        // Fill slot with a 3rd culinary science question if web facts are disabled/offline
         const extraScience = sciencePool.find(q => !selectedScience.includes(q));
         if (extraScience) assembled.push(extraScience);
       }
 
-      // Fallback guarantee so every recipe always has at least 1 question
       if (assembled.length === 0) {
         assembled.push(shuffleQuestionOptions({
           category: "Recipe Overview",
@@ -2695,17 +2424,20 @@
           ],
           correctIndex: 0,
           hint: "Check the recipe header badges and description.",
-          rationale: `"${r.name}" is categorized under ${r.categories[0] || r.cuisines[0] || "this culinary tradition"} based on its Schema.org metadata.`
+          rationale: `"${r.name}" is categorized under ${r.categories[0] || r.cuisines[0] || "this culinary tradition"}.`
         }));
       }
 
-      // Shuffle final question order slightly so each category feels fresh on retake
       state.quiz.questions = assembled.slice(0, 8).sort(() => Math.random() - 0.5);
       state.quiz.loading = false;
       renderQuizModalView();
     }
 
     function openQuizModal() {
+      if (!state.recipe) {
+        showToast("Please load a recipe first.");
+        return;
+      }
       stopVoiceOver();
       state.quiz.open = true;
       document.getElementById("quizModal").classList.remove("hidden");
@@ -2741,7 +2473,6 @@
 
       loadingView.classList.add("hidden");
 
-      // Update Web Enrichment Status Badge
       if (state.quiz.webFacts.length > 0) {
         statusBadge.textContent = `🌐 ${state.quiz.webFacts.length} Web Fact${state.quiz.webFacts.length > 1 ? "s" : ""} Loaded`;
         statusBadge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200";
@@ -2754,9 +2485,7 @@
       }
 
       const total = state.quiz.questions.length;
-      const isFinished = state.quiz.currentIndex >= total;
-
-      if (isFinished) {
+      if (state.quiz.currentIndex >= total) {
         questionView.classList.add("hidden");
         summaryView.classList.remove("hidden");
         progressBar.style.width = "100%";
@@ -2766,7 +2495,6 @@
         return;
       }
 
-      // Render Active Question
       summaryView.classList.add("hidden");
       questionView.classList.remove("hidden");
       retryBtn.classList.add("hidden");
@@ -2782,20 +2510,16 @@
       document.getElementById("quizCategoryBadge").textContent = q.category;
       document.getElementById("quizLiveScore").textContent = `Score: ${currentScore}`;
       document.getElementById("quizSourceBadge").classList.toggle("hidden", !q.isWebEnriched);
-
       document.getElementById("quizQuestionText").textContent = q.question;
 
-      // Hint reset
       const hintBtn = document.getElementById("quizToggleHintBtn");
       const hintBox = document.getElementById("quizHintBox");
       hintBox.textContent = q.hint || "";
       hintBox.classList.add("hidden");
       hintBtn.classList.toggle("hidden", !q.hint || Boolean(existingAnswer));
 
-      // Options
       const letters = ["A", "B", "C", "D"];
-      const optionsList = document.getElementById("quizOptionsList");
-      optionsList.innerHTML = q.options.map((optText, optIdx) => {
+      document.getElementById("quizOptionsList").innerHTML = q.options.map((optText, optIdx) => {
         let btnClass = "bg-white border-stone-200 hover:border-terracotta hover:bg-terracotta-light/30 text-espresso cursor-pointer";
         let badgeClass = "bg-sand text-espresso";
 
@@ -2823,7 +2547,6 @@
         `;
       }).join("");
 
-      // Feedback & Web Fact Card
       const feedbackBox = document.getElementById("quizFeedbackBox");
       const webFactCard = document.getElementById("quizWebFactCard");
       if (existingAnswer) {
@@ -2876,7 +2599,6 @@
       const score = state.quiz.answers.filter(a => a && a.isCorrect).length;
       const pct = total > 0 ? Math.round((score / total) * 100) : 0;
 
-      // Save best score for current recipe
       const rName = state.recipe.name;
       const prevBest = state.quiz.bestScoresByRecipe[rName];
       if (!prevBest || score > prevBest.score) {
@@ -2901,7 +2623,6 @@
       document.getElementById("quizFinalScoreTitle").textContent = `${score} / ${total}`;
       document.getElementById("quizFinalMessage").textContent = msg;
 
-      // Category breakdown
       const catStats = {};
       state.quiz.questions.forEach((q, idx) => {
         if (!catStats[q.category]) catStats[q.category] = { correct: 0, total: 0 };
@@ -2915,7 +2636,6 @@
         </div>
       `).join("");
 
-      // Discovered web facts
       const factsBox = document.getElementById("quizDiscoveredFactsBox");
       const factsList = document.getElementById("quizDiscoveredFactsList");
       if (state.quiz.webFacts.length > 0) {
@@ -2933,7 +2653,6 @@
         factsBox.classList.add("hidden");
       }
 
-      // Question Review List
       document.getElementById("quizReviewList").innerHTML = state.quiz.questions.map((q, idx) => {
         const ans = state.quiz.answers[idx];
         const ok = ans && ans.isCorrect;
@@ -2942,7 +2661,7 @@
             <div class="flex items-start gap-2.5">
               <span class="text-sm mt-0.5">${ok ? "✅" : "❌"}</span>
               <div class="flex-1 min-w-0">
-                <p class="text-xs sm:text-sm font-semibold text-espresso">${escapeHtml(q.question)}</p>
+                <p class="text-xs sm:text-sm font-semibold text-espresso whitespace-pre-line">${escapeHtml(q.question)}</p>
                 <p class="text-xs text-sage font-medium mt-1">Correct: ${escapeHtml(q.options[q.correctIndex])}</p>
                 <p class="text-xs text-muted mt-1 leading-relaxed">${escapeHtml(q.rationale)}</p>
               </div>
@@ -2977,9 +2696,7 @@
         ? scaleYieldText(r.recipeYield, state.scaleFactor)
         : (isScaled ? `${state.scaleFactor}× Batch` : "—");
 
-      const overlineParts = [...r.categories, ...r.cuisines];
-      const overlineText = overlineParts.join("  •  ");
-
+      const overlineText = [...r.categories, ...r.cuisines].join("  •  ");
       const bylineParts = [];
       if (r.author) bylineParts.push(`By <strong>${escapeHtml(r.author)}</strong>`);
       if (r.datePublished) bylineParts.push(`Published ${escapeHtml(r.datePublished)}`);
@@ -3014,13 +2731,8 @@
       let nutritionBoxHtml = "";
       if (state.printOptions.includeNutrition && r.nutrition && typeof r.nutrition === "object") {
         const labelMap = {
-          calories: "Calories",
-          proteinContent: "Protein",
-          carbohydrateContent: "Carbs",
-          fatContent: "Fat",
-          fiberContent: "Fiber",
-          sugarContent: "Sugar",
-          sodiumContent: "Sodium"
+          calories: "Calories", proteinContent: "Protein", carbohydrateContent: "Carbs",
+          fatContent: "Fat", fiberContent: "Fiber", sugarContent: "Sugar", sodiumContent: "Sodium"
         };
         const entries = Object.entries(r.nutrition).filter(([k, v]) => k !== "@type" && v);
         if (entries.length > 0) {
@@ -3030,12 +2742,7 @@
                 Nutrition Facts <span style="font-weight:400;text-transform:none;">(Per Serving)</span>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px;">
-                ${entries.map(([k, v]) => `
-                  <div>
-                    <span style="color:#6B655E;">${escapeHtml(labelMap[k] || k)}:</span>
-                    <strong style="font-family:'JetBrains Mono',monospace;color:#1F1D1A;">${escapeHtml(v)}</strong>
-                  </div>
-                `).join("")}
+                ${entries.map(([k, v]) => `<div><span style="color:#6B655E;">${escapeHtml(labelMap[k] || k)}:</span> <strong style="font-family:'JetBrains Mono',monospace;color:#1F1D1A;">${escapeHtml(v)}</strong></div>`).join("")}
               </div>
             </div>
           `;
@@ -3238,13 +2945,8 @@
       const nutritionGrid = document.getElementById("nutritionGrid");
       if (r.nutrition && typeof r.nutrition === "object") {
         const labelMap = {
-          calories: "Calories",
-          proteinContent: "Protein",
-          carbohydrateContent: "Carbs",
-          fatContent: "Fat",
-          fiberContent: "Fiber",
-          sugarContent: "Sugar",
-          sodiumContent: "Sodium"
+          calories: "Calories", proteinContent: "Protein", carbohydrateContent: "Carbs",
+          fatContent: "Fat", fiberContent: "Fiber", sugarContent: "Sugar", sodiumContent: "Sodium"
         };
         const entries = Object.entries(r.nutrition).filter(([k, v]) => k !== "@type" && v);
         if (entries.length > 0) {
@@ -3271,6 +2973,7 @@
 
     function renderIngredients() {
       const r = state.recipe;
+      if (!r) return;
       const listEl = document.getElementById("ingredientsList");
       const total = r.ingredients.length;
       const checkedCount = state.checkedIngredients.size;
@@ -3318,6 +3021,7 @@
 
     function renderInstructions() {
       const r = state.recipe;
+      if (!r) return;
       const container = document.getElementById("instructionsContainer");
       const total = r.steps.length;
       const doneCount = state.completedSteps.size;
@@ -3415,6 +3119,10 @@
      * 10. DISTRACTION-FREE COOK MODE
      *************************************************************************/
     window.openCookModeAtStep = function(idx = 0) {
+      if (!state.recipe || state.recipe.steps.length === 0) {
+        showToast("Please load a recipe first.");
+        return;
+      }
       stopVoiceOver();
       state.cookMode.active = true;
       state.cookMode.currentStepIndex = Math.max(0, Math.min(idx, state.recipe.steps.length - 1));
@@ -3523,7 +3231,7 @@
         stopSpeaking();
         return;
       }
-      const step = state.recipe.steps[state.cookMode.currentStepIndex];
+      const step = state.recipe?.steps?.[state.cookMode.currentStepIndex];
       if (!step) return;
 
       const utterance = new SpeechSynthesisUtterance(
@@ -3545,7 +3253,7 @@
     }
 
     /*************************************************************************
-     * 11. CLIPBOARD, MARKDOWN EXPORT & EVENT HANDLERS
+     * 11. CLIPBOARD, MARKDOWN EXPORT, MANIFEST LOADER & EVENT HANDLERS
      *************************************************************************/
     function copyTextFallback(text, successMsg) {
       const textarea = document.createElement("textarea");
@@ -3565,6 +3273,7 @@
 
     function generateMarkdownExport() {
       const r = state.recipe;
+      if (!r) return "";
       const lines = [`# ${r.name}`];
       if (r.author) lines.push(`*By ${r.author}*`);
       if (r.description) lines.push(`\n${r.description}`);
@@ -3621,91 +3330,113 @@
       renderAll();
     }
 
-    async function loadDirectoryRecipe(filename, { isInitial = false } = {}) {
-      const desktopSel = document.getElementById("sampleSelect");
-      const mobileSel = document.getElementById("sampleSelectMobile");
-      if (desktopSel) desktopSel.value = filename;
-      if (mobileSel) mobileSel.value = filename;
-
-      // Return immediately from in-memory cache if already fetched
-      if (state.recipeFileCache[filename]) {
-        state.activeRecipeFile = filename;
-        loadRecipeObject(state.recipeFileCache[filename]);
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set("recipe", filename);
-          window.history.replaceState({}, "", url);
-        } catch (_) {}
-        if (!isInitial) showToast(`Loaded "${state.recipe.name}"`);
-        return;
-      }
-
-      // Try NFC path first, then NFD fallback for accented filenames on macOS filesystems
-      const candidateNames = [filename];
-      const nfdName = filename.normalize("NFD");
-      if (nfdName !== filename) candidateNames.push(nfdName);
-
-      try {
-        let response = null;
-        for (const candidate of candidateNames) {
-          const res = await fetch(`./${encodeURIComponent(candidate)}`, { cache: "no-cache" });
-          if (res.ok) {
-            response = res;
-            break;
-          }
-          response = res;
-        }
-
-        if (!response || !response.ok) {
-          throw new Error(`HTTP ${response ? response.status : "Error"} (${response?.statusText || "Unable to fetch file"})`);
-        }
-
-        const rawText = await response.text();
-        const extracted = extractRecipeFromInput(rawText);
-        state.recipeFileCache[filename] = extracted;
-        state.activeRecipeFile = filename;
-        loadRecipeObject(extracted);
-
-        try {
-          const url = new URL(window.location.href);
-          url.searchParams.set("recipe", filename);
-          window.history.replaceState({}, "", url);
-        } catch (_) {}
-
-        if (!isInitial) {
-          showToast(`Loaded "${state.recipe.name}"`);
-        }
-      } catch (err) {
-        if (state.activeRecipeFile) {
-          if (desktopSel) desktopSel.value = state.activeRecipeFile;
-          if (mobileSel) mobileSel.value = state.activeRecipeFile;
-        } else {
-          document.getElementById("recipeTitle").textContent = "Unable to Load Recipe";
-          document.getElementById("recipeDescription").textContent =
-            `Could not fetch "./${filename}" (${err.message}). Make sure the JSON files are in the same directory and served over HTTP (e.g., python3 -m http.server).`;
-          document.getElementById("recipeDescription").classList.remove("hidden");
-        }
-        showToast(`Failed to load "${filename}": ${err.message}`);
-      }
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
-      // Load recipe from ?recipe= query param if valid, otherwise default to the first directory JSON file
-      const params = new URLSearchParams(window.location.search);
-      const requestedFile = params.get("recipe");
-      const validRequested = DIRECTORY_RECIPES.find(r => r.file === requestedFile);
-      const initialFile = validRequested ? validRequested.file : DIRECTORY_RECIPES[0].file;
-      loadDirectoryRecipe(initialFile, { isInitial: true });
+      const desktopWrapper = document.getElementById("sampleSelectWrapper");
+      const desktopSelect = document.getElementById("sampleSelect");
+      const desktopMissing = document.getElementById("sampleSelectMissing");
+      const mobileSelect = document.getElementById("sampleSelectMobile");
+      const mobileMissing = document.getElementById("sampleSelectMobileMissing");
+      const mobileLabel = document.querySelector('label[for="sampleSelectMobile"]');
 
-      // Directory Recipe Switchers
-      const handleRecipeChange = (e) => {
-        const filename = e.target.value;
-        if (filename) {
-          loadDirectoryRecipe(filename);
+      const showManifestMissing = (msg = "recipes.json is missing") => {
+        if (desktopWrapper) desktopWrapper.classList.add("hidden");
+        if (desktopMissing) {
+          desktopMissing.textContent = msg;
+          desktopMissing.classList.remove("hidden");
+          desktopMissing.classList.add("lg:inline-flex");
+        }
+        if (mobileSelect) mobileSelect.classList.add("hidden");
+        if (mobileLabel) mobileLabel.classList.add("hidden");
+        if (mobileMissing) {
+          mobileMissing.textContent = msg;
+          mobileMissing.classList.remove("hidden");
+        }
+        if (!state.recipe) {
+          document.getElementById("recipeTitle").textContent = "No Recipe Loaded";
+          const descEl = document.getElementById("recipeDescription");
+          descEl.textContent = 'recipes.json could not be found in this directory. Use "Load Recipe" to import or paste a Schema.org Recipe JSON-LD file.';
+          descEl.classList.remove("hidden");
         }
       };
-      document.getElementById("sampleSelect").addEventListener("change", handleRecipeChange);
-      document.getElementById("sampleSelectMobile").addEventListener("change", handleRecipeChange);
+
+      const loadRecipeFromUrl = async (url, { isInitial = false } = {}) => {
+        if (!url) return;
+        if (desktopSelect) desktopSelect.value = url;
+        if (mobileSelect) mobileSelect.value = url;
+
+        if (state.recipeCache[url]) {
+          state.activeRecipeUrl = url;
+          loadRecipeObject(state.recipeCache[url]);
+          if (!isInitial) showToast(`Loaded "${state.recipe.name}"`);
+          return;
+        }
+
+        try {
+          const res = await fetch(url, { cache: "no-cache" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rawText = await res.text();
+          const extracted = extractRecipeFromInput(rawText);
+          state.recipeCache[url] = extracted;
+          state.activeRecipeUrl = url;
+          loadRecipeObject(extracted);
+          if (!isInitial) showToast(`Loaded "${state.recipe.name}"`);
+        } catch (err) {
+          showToast(`Failed to load "${url}": ${err.message}`);
+          if (!state.recipe) {
+            document.getElementById("recipeTitle").textContent = "Unable to Load Recipe";
+            const descEl = document.getElementById("recipeDescription");
+            descEl.textContent = `Could not fetch "${url}" (${err.message}).`;
+            descEl.classList.remove("hidden");
+          }
+        }
+      };
+
+      const loadManifest = async () => {
+        try {
+          const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const graph = Array.isArray(data?.["@graph"]) ? data["@graph"] : [];
+          const entries = graph
+            .filter(item => item && typeof item === "object" && item["@type"] === "Recipe" && item.url)
+            .map((item, idx) => ({
+              name: item.name || `Recipe ${idx + 1}`,
+              url: item.url
+            }));
+
+          if (entries.length === 0) {
+            showManifestMissing("No recipes found in recipes.json");
+            return;
+          }
+
+          state.manifestEntries = entries;
+          const optionsHtml = entries
+            .map(e => `<option value="${escapeHtml(e.url)}">${escapeHtml(e.name)}</option>`)
+            .join("");
+
+          if (desktopSelect) desktopSelect.innerHTML = optionsHtml;
+          if (mobileSelect) mobileSelect.innerHTML = optionsHtml;
+          if (desktopMissing) {
+            desktopMissing.classList.add("hidden");
+            desktopMissing.classList.remove("lg:inline-flex");
+          }
+          if (mobileMissing) mobileMissing.classList.add("hidden");
+
+          await loadRecipeFromUrl(entries[0].url, { isInitial: true });
+        } catch (_) {
+          showManifestMissing("recipes.json is missing");
+        }
+      };
+
+      // Fetch ./recipes.json on startup
+      loadManifest();
+
+      // Manifest Switchers
+      const handleSampleChange = (e) => {
+        if (e.target.value) loadRecipeFromUrl(e.target.value);
+      };
+      if (desktopSelect) desktopSelect.addEventListener("change", handleSampleChange);
+      if (mobileSelect) mobileSelect.addEventListener("change", handleSampleChange);
 
       document.getElementById("dismissWarningsBtn").addEventListener("click", () => {
         document.getElementById("schemaWarningsBar").classList.add("hidden");
@@ -3722,15 +3453,21 @@
 
       // Reset & Shopping List
       document.getElementById("resetIngredientsBtn").addEventListener("click", () => {
+        if (!state.recipe) return;
         state.checkedIngredients.clear();
         renderIngredients();
         syncPrintOutputs();
       });
       document.getElementById("resetStepsBtn").addEventListener("click", () => {
+        if (!state.recipe) return;
         state.completedSteps.clear();
         renderInstructions();
       });
       document.getElementById("copyShoppingListBtn").addEventListener("click", () => {
+        if (!state.recipe) {
+          showToast("Please load a recipe first.");
+          return;
+        }
         const unchecked = state.recipe.ingredients
           .filter((_, idx) => !state.checkedIngredients.has(idx))
           .map(ing => `• ${getPlainScaledIngredient(ing, state.scaleFactor)}`);
@@ -3743,9 +3480,17 @@
 
       // Markdown & JSON-LD Copy
       document.getElementById("copyMarkdownBtn").addEventListener("click", () => {
+        if (!state.recipe) {
+          showToast("Please load a recipe first.");
+          return;
+        }
         copyTextFallback(generateMarkdownExport(), "Copied formatted Markdown recipe!");
       });
       document.getElementById("copyJsonLdBtn").addEventListener("click", () => {
+        if (!state.rawSchema) {
+          showToast("Please load a recipe first.");
+          return;
+        }
         copyTextFallback(JSON.stringify(state.rawSchema, null, 2), "Copied Schema.org JSON-LD!");
       });
 
@@ -3771,6 +3516,10 @@
 
       // Voice-Over Narrator Controls
       document.getElementById("headerListenRecipeBtn").addEventListener("click", () => {
+        if (!state.recipe) {
+          showToast("Please load a recipe first.");
+          return;
+        }
         if (state.tts.active) {
           stopVoiceOver();
         } else {
@@ -3778,9 +3527,11 @@
         }
       });
       document.getElementById("readIngredientsBtn").addEventListener("click", () => {
+        if (!state.recipe) return;
         startVoiceQueue(buildIngredientsSpeechQueue());
       });
       document.getElementById("narrateStepsBtn").addEventListener("click", () => {
+        if (!state.recipe) return;
         startVoiceQueue(buildStepsSpeechQueue(0));
       });
       document.getElementById("ttsPlayPauseBtn").addEventListener("click", () => {
@@ -3822,6 +3573,10 @@
       // Print / Save PDF Preview Modal & Native Print Handling
       const printModal = document.getElementById("printPreviewModal");
       document.getElementById("openPrintPreviewBtn").addEventListener("click", () => {
+        if (!state.recipe) {
+          showToast("Please load a recipe first.");
+          return;
+        }
         syncPrintOutputs();
         printModal.classList.remove("hidden");
       });
@@ -3902,7 +3657,7 @@
       });
       document.getElementById("cookNextBtn").addEventListener("click", () => {
         stopSpeaking();
-        if (state.cookMode.currentStepIndex < state.recipe.steps.length - 1) {
+        if (state.recipe && state.cookMode.currentStepIndex < state.recipe.steps.length - 1) {
           state.cookMode.currentStepIndex += 1;
           renderCookModeStep();
         } else {
@@ -3916,7 +3671,7 @@
         toggleStepComplete(state.cookMode.currentStepIndex);
       });
 
-      // Global Keyboard Shortcuts (Escape, Cook Mode Arrows, Quiz Shortcuts)
+      // Global Keyboard Shortcuts
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           printModal.classList.add("hidden");
@@ -3962,6 +3717,10 @@
       document.getElementById("cancelImportBtn").addEventListener("click", closeImport);
 
       document.getElementById("loadCurrentToEditorBtn").addEventListener("click", () => {
+        if (!state.rawSchema) {
+          showToast("No recipe is currently loaded.");
+          return;
+        }
         rawInput.value = JSON.stringify(state.rawSchema, null, 2);
         errMsg.classList.add("hidden");
       });

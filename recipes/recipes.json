@@ -1,0 +1,55 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Recipe",
+      "name": "Chapathi",
+      "url": "./recipes/chapathi.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Chocolate Cake",
+      "url": "./recipes/chocolate_cake.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Eggless Suji Cake",
+      "url": "./recipes/Eggless_Suji_Cake.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Fluffy Japanese Souffle Pancakes",
+      "url": "./recipes/Fluffy_Japanese_Souffle_Pancakes.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "High Protein Moong Dal Veg Pizza",
+      "url": "./recipes/high_protein_moong_dal_veg_pizza.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Iyengar Style Rava Cake",
+      "url": "./recipes/Iyengar_Style_Rava_Cake.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Japanese No-Knead Bread",
+      "url": "./recipes/Japanese_No-Knead_Bread.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Kalathappam",
+      "url": "./recipes/kalathappam.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Madhurappam",
+      "url": "./recipes/madhurappam.json"
+    },
+    {
+      "@type": "Recipe",
+      "name": "Vattayappam",
+      "url": "./recipes/vattayappam.json"
+    }
+  ]
+}
